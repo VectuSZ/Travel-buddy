@@ -32,7 +32,7 @@ public class ApplicationService {
   if(TripApplication.count("tripId = ?1 and applicantId = ?2",id,u.id)>0)fail(409,"ALREADY_APPLIED");
   space(t);
   if(TripApplication.count("applicantId = ?1 and createdAt >= ?2",u.id,LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC))>=20)fail(429,"APPLICATION_LIMIT");
-  TripApplication a=new TripApplication();a.id=UUID.randomUUID();a.tripId=id;a.applicantId=u.id;a.message=message;a.status="PENDING";a.createdAt=a.updatedAt=Instant.now();a.persist();return view(a);
+  TripApplication a=new TripApplication();a.id=UUID.randomUUID();a.tripId=id;a.applicantId=u.id;a.message=message;a.status="PENDING";a.createdAt=a.updatedAt=Instant.now();a.persist();t.receivedApplication=true;return view(a);
  }
  @Transactional public List<View> mine(User u){return TripApplication.<TripApplication>list("applicantId = ?1 order by createdAt desc",u.id).stream().map(this::view).toList();}
  @Transactional public List<View> incoming(User u,UUID id){Trip t=Trip.findById(id);if(t==null||!u.id.equals(t.organizerId))fail(404,"TRIP_NOT_FOUND");return TripApplication.<TripApplication>list("tripId = ?1 order by createdAt",id).stream().map(this::view).toList();}

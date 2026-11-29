@@ -24,7 +24,7 @@ class ApplicationServiceTest {
  }
  @BeforeEach void setup(){QuarkusTransaction.requiringNew().run(()->{
   a=user();b=user();c=user();d=user();
-  Trip t=new Trip();t.id=UUID.randomUUID();trip=t.id;t.organizerId=a.id;t.title="Test";t.itinerary="Plan";t.lookingFor="Travelers";t.contentLanguage="pl";t.dateMode="EXACT";t.dateFrom=LocalDate.of(2027,1,1);t.dateTo=LocalDate.of(2027,1,4);t.budgetMin=java.math.BigDecimal.ZERO;t.budgetMax=java.math.BigDecimal.TEN;t.targetPeople=3;t.styles=new String[]{"trekking"};t.currency="PLN";t.status="OPEN";t.moderationStatus="VISIBLE";t.createdAt=t.updatedAt=t.publishedAt=Instant.now();t.persist();
+  Trip t=new Trip();t.id=UUID.randomUUID();trip=t.id;t.organizerId=a.id;t.title="Test";t.itinerary="Plan";t.lookingFor="Travelers";t.contentLanguage="pl";t.dateMode="EXACT";t.dateFrom=LocalDate.of(2027,1,1);t.dateTo=LocalDate.of(2027,1,4);t.budgetMin=java.math.BigDecimal.ONE;t.budgetMax=java.math.BigDecimal.TEN;t.targetPeople=3;t.styles=new String[]{"trekking"};t.currency="PLN";t.status="OPEN";t.moderationStatus="VISIBLE";t.createdAt=t.updatedAt=t.publishedAt=Instant.now();t.persist();
   TripLocation l=new TripLocation();l.id=UUID.randomUUID();l.tripId=trip;l.countryCode="PL";l.position=0;l.persist();
  });}
  @AfterEach void cleanup(){QuarkusTransaction.requiringNew().run(()->{TripApplication.delete("tripId",trip);TripLocation.delete("tripId",trip);Trip.deleteById(trip);for(User u:List.of(a,b,c,d))User.deleteById(u.id);});}
@@ -48,6 +48,17 @@ class ApplicationServiceTest {
   assertThrows(AuthProblem.class,()->service.contacts(c,trip,a.id));
   QuarkusTransaction.requiringNew().run(()->{Trip.update("moderationStatus='VISIBLE' where id=?1",trip);User.update("status='BLOCKED' where id=?1",a.id);});
   assertThrows(AuthProblem.class,()->service.contacts(c,trip,a.id));
+ }
+ @Test void unpublishApplicationRace() throws Exception {
+  int version=trips.mine(a,trip).version();
+  try(var pool=Executors.newFixedThreadPool(2)){
+   var start=new CountDownLatch(1);
+   var unpublish=pool.submit(()->{start.await();try{trips.unpublish(a,trip,json.createObjectNode().put("version",version));return true;}catch(AuthProblem e){assertEquals(409,e.status);return false;}});
+   var application=pool.submit(()->{start.await();try{apply(b);return true;}catch(AuthProblem e){assertEquals(404,e.status);return false;}});
+   start.countDown();
+   assertNotEquals(unpublish.get(10,TimeUnit.SECONDS),application.get(10,TimeUnit.SECONDS));
+   assertEquals(unpublish.get()?"DRAFT":"OPEN",trips.mine(a,trip).status());
+  }
  }
  @Test void lastPlaceRace() throws Exception {
   QuarkusTransaction.requiringNew().run(()->Trip.update("targetPeople=2 where id=?1",trip));
@@ -85,6 +96,7 @@ class ApplicationServiceTest {
   assertThrows(AuthProblem.class,()->apply(b));
   assertThrows(AuthProblem.class,()->apply(a));
   service.decide(a,ab.id(),"reject");
+  assertEquals("TRIP_HAS_APPLICATIONS",assertThrows(AuthProblem.class,()->trips.unpublish(a,trip,json.createObjectNode().put("version",trips.mine(a,trip).version()))).code);
   assertThrows(AuthProblem.class,()->service.contacts(b,trip,a.id));
   assertThrows(AuthProblem.class,()->service.decide(b,ab.id(),"withdraw"));
  }

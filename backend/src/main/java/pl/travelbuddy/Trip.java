@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 @Entity @Table(name="trips")
 public class Trip extends PanacheEntityBase {
+ @Column(columnDefinition="uuid[]") public UUID[] photos={};
  @Id public UUID id;
  @Column(length=200,nullable=true) public String title;
  @Column(length=100,nullable=true) public String country;
@@ -31,6 +32,7 @@ public class Trip extends PanacheEntityBase {
  @Column(name="closed_at") public java.time.Instant closedAt;
  @Column(name="created_at") public java.time.Instant createdAt;
  @Column(name="updated_at") public java.time.Instant updatedAt;
+ @Column(name="received_application") public boolean receivedApplication;
  @Column(name="first_accepted_at") public java.time.Instant firstAcceptedAt;
  @Version public int version;
  @Column(columnDefinition="text[]") public String[] styles = {};

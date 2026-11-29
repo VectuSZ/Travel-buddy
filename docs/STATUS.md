@@ -1,12 +1,19 @@
 # Status projektu
 
-## Stan na 28 listopada 2026
+## Stan na 29 listopada 2026
 
-Etapy 1–7B są zaimplementowane lokalnie. Autor odebrał 1, 2A, 2B i 3. Etap 4 oczekuje na ręczny odbiór. Udostępnianie kontaktów po zaakceptowaniu zgłoszenia autor sprawdzi w etapie 5. Dalej pozostają etapy 6, 7A i 7B. Dowody i otwarte próby pozostają w [historii odbiorów](ACCEPTANCE.md).
+**Aktualizacja po uwagach autora.** Autor przekazał 16 uwag. Ponowny odbiór obejmuje [wyłącznie poprawki](ODBIOR-4-POPRAWKI.md). Zachowaj adres, bazę i konta odbioru. Backend 39/39, zestaw retencji i cyklu wyprawy 15/15, końcowy cykl API 3/3. Przeszły Chromium PL/EN, wielokrajowy filtr SSR, lista uczestników, typecheck i build. [Raport techniczny 16 uwag](ACCEPTANCE.md#ponowny-odbiór-16-uwag--29-listopada-2026)
 
-Odbiór techniczny etapu 4 z 28 listopada: backend 6/6, E2E 5/5 po powtórzeniu, SSR 4/4, wąski ekran 4/4. W szczegółach brakuje części danych ogłoszenia i przejścia do profilu organizatora. Ręczny odbiór ma własną bazę travel_buddy_manual_4_20261128 i adres http://127.0.0.1:3104. Autor zaczyna od rejestracji dwóch nowych kont w 4-00, następnie wykonuje 4-01–4-09.
+**Wcześniejsze przekazanie przed zgłoszeniem uwag.** Codex zakończył sprawdzenia techniczne. Autor nie przekazał jeszcze decyzji ani uwag funkcjonalnych do wdrożenia. Jeżeli dopiero zaczyna, pierwszym krokiem jest 4-00, następnie „Twój odbiór UX — jedna podróż od szkicu do zamknięcia”. Jeżeli już zaczął, kontynuuje od swojego miejsca na tej samej bazie. [Instrukcja etapu 4](ACCEPTANCE.md#instrukcja-dla-autora--etap-4)
 
-W etapie 3 przeszły testy profilu (6/6), Google OIDC (14/14), relacji wyprawy przez klasę potomną (5/5) i scenariusz Chromium (1/1). Bezpośrednie uruchomienie klasy testów relacji dało pięć błędów inicjalizacji CDI. Wynik dodatkowej próby mobilnej Chromium pozostał niepotwierdzony.
+- **MVP:** etapy 1–7B zaimplementowano lokalnie. Autor odebrał 1, 2A, 2B i 3. Trwa odbiór 4. Etapy 5, 6, 7A i 7B czekają na osobne odbiory. Kontakty między organizatorem a zaakceptowanym uczestnikiem autor sprawdzi w etapie 5.
+- **Zmiany w sposobie pracy:** skrócono instrukcję autora do ścieżki UX i rozszerzono E2E PL/EN o czynności wykonywane przez formularze. Poprawiono oczekiwanie po rejestracji i selektor komunikatu przy próbie wejścia do cudzego edytora. Zmiany objęły testy i dokumentację. Każdy niezależny E2E ma świeżą bazę, każdy ręczny odbiór własne konta i osobną bazę zachowującą postęp. [Zasady odbioru](INSTRUKCJE-ODBIORU.md)
+- **Wyniki:** 28 XI backend 6/6, Chromium 5/5 po powtórzeniu, SSR 4/4, wąski ekran 4/4, typecheck i build poprawne. 29 XI rozszerzony cykl wyprawy w Chromium PL 1/1 i EN 1/1 na oddzielnych nowych bazach. [Pokrycie i wcześniejsze błędy prób](ACCEPTANCE.md#pokrycie-czynności-autora-przez-e2e)
+- **Otwarte ustalenia:** szczegóły wyprawy pomijają m.in. „Kogo szukam”, style i długość elastycznego wyjazdu; brak przejścia do profilu organizatora. Próba wejścia do cudzego edytora wyświetla dwa komunikaty. To obserwacje Codex oczekujące na ocenę autora. Pozostaje ocena wygody na fizycznym telefonie. Skrajne długości tekstów i limit 50 przystanków oceniono w kodzie.
+- **Następne zadanie:** utrzymać ręczny odbiór pod http://127.0.0.1:3104 na bazie `travel_buddy_manual_4_20261128`. Po uwagach autora odtworzyć wskazane przypadki, wykonać uzgodnione poprawki i sprawdzić dotknięte ścieżki. Po wyraźnym potwierdzeniu zapisać decyzję odbiorową. Etap 5 wymaga osobnego rozpoczęcia.
+- **Git przy przekazaniu:** gałąź `main`, HEAD `f583371` (General fixes/updates to documentation), zgodny z lokalnym wskaźnikiem `origin/main`. Niezacommitowane zmiany dotyczą wyłącznie `docs/STATUS.md` i `docs/ACCEPTANCE.md`; oba poza indeksem. Rozszerzone testy i zasady odbioru są już w HEAD.
+
+Etapy 8A–8H rozwijają bezpieczeństwo, zaufanie, dopasowanie i organizację podróży. Wdrożenie oraz zamknięta beta należą do etapu 9.
 
 | Etap | Zakres | Status |
 | --- | --- | --- |

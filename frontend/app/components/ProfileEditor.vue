@@ -6,6 +6,8 @@ const localePath = useLocalePath()
 const me = ref<Me | null>(null)
 const profile = reactive({ displayName:'', bio:'', languages:[] as string[], travelStyles:[] as string[], version:0 })
 const contacts = reactive({ contactEmail:'', instagramHandle:'', whatsappE164:'' })
+const readingPhotos=ref(false)
+const photos=ref<string[]>([])
 const profileBusy = ref(false), contactsBusy = ref(false)
 const profileError = ref(''), contactsError = ref(''), loadError = ref(false)
 const savedProfile = ref(false), savedContacts = ref(false)
@@ -17,9 +19,10 @@ async function handle(error: unknown, target: typeof profileError) {
  const e = error as { statusCode?:number; data?:{code?:string} }
  if (e.statusCode === 401) { useAuth().account.value = null; await navigateTo(localePath('/login')); return }
  const code = e.data?.code || 'UNKNOWN'
- target.value = ['INVALID_DISPLAY_NAME','INVALID_AGE','INVALID_BIO','INVALID_LANGUAGES','INVALID_TRAVEL_STYLES','INVALID_CONTACT_EMAIL','INVALID_INSTAGRAM','INVALID_WHATSAPP','PROFILE_VERSION_CONFLICT','INVALID_VERSION','INVALID_INPUT'].includes(code) ? code : 'UNKNOWN'
+ target.value = ['INVALID_PHOTOS','INVALID_DISPLAY_NAME','INVALID_AGE','INVALID_BIO','INVALID_LANGUAGES','INVALID_TRAVEL_STYLES','INVALID_CONTACT_EMAIL','INVALID_INSTAGRAM','INVALID_WHATSAPP','PROFILE_VERSION_CONFLICT','INVALID_VERSION','INVALID_INPUT'].includes(code) ? code : 'UNKNOWN'
 }
 function fillProfile(data: Me) {
+ photos.value=data.profile?.photo?[data.profile.photo]:[]
  if(data.profile) { Object.assign(profile,data.profile); ageEntered.value=data.profile.age }
  else { Object.assign(profile,{displayName:'',bio:'',languages:[],travelStyles:[],version:0}); ageEntered.value=undefined }
 }
@@ -35,7 +38,7 @@ onMounted(() => load(true))
 async function save(kind:'profile'|'contacts') {
  const busy = kind==='profile'?profileBusy:contactsBusy
  const error = kind==='profile'?profileError:contactsError
- if(busy.value) return
+ if(busy.value || (kind==='profile' && readingPhotos.value)) return
  error.value=''; savedProfile.value=false; savedContacts.value=false
  if(kind==='profile') {
   if(profile.displayName.trim().length<2 || profile.displayName.trim().length>60) { error.value='INVALID_DISPLAY_NAME'; return }
@@ -46,7 +49,7 @@ async function save(kind:'profile'|'contacts') {
  busy.value=true
  try {
   const csrf = await $fetch<{token:string}>('/api/v1/auth/csrf',{cache:'no-store',retry:0})
-  const body = kind==='profile' ? {displayName:profile.displayName,age:ageEntered.value,bio:profile.bio,languages:profile.languages,travelStyles:profile.travelStyles,version:profile.version} : {...contacts}
+  const body = kind==='profile' ? {photos:photos.value,displayName:profile.displayName,age:ageEntered.value,bio:profile.bio,languages:profile.languages,travelStyles:profile.travelStyles,version:profile.version} : {...contacts}
   const data = await $fetch<Me>('/api/v1/me/'+kind,{method:kind==='profile'?'PATCH':'PUT',body,headers:{'X-CSRF-TOKEN':csrf.token},retry:0})
   me.value=data
   if(kind==='profile') { fillProfile(data); savedProfile.value=true }
@@ -62,15 +65,16 @@ async function save(kind:'profile'|'contacts') {
   <NuxtLink v-if="me.profile" :to="localePath('/profiles/'+me.userId)">{{ t('profile.view') }}</NuxtLink>
   <section id="profile"><h2>{{ t('profile.public') }}</h2><p>{{ t('profile.publicHint') }}</p>
    <form @submit.prevent="save('profile')"><fieldset :disabled="profileBusy">
+    <PhotoPicker @reading="readingPhotos=$event" v-model="photos" :limit="1" :base="'/api/v1/profiles/'+me.userId+'/photos/'"/>
     <label>{{ t('profile.displayName') }}<input v-model="profile.displayName" name="displayName" required minlength="2" maxlength="60"><span v-if="profileError==='INVALID_DISPLAY_NAME'">{{ t('profile.errors.INVALID_DISPLAY_NAME') }}</span></label>
-    <label>{{ t('profile.age') }}<input v-model.number="ageEntered" name="age" type="number" required min="18" max="120" step="1"><span v-if="profileError==='INVALID_AGE'">{{ t('profile.errors.INVALID_AGE') }}</span></label>
+    <label>{{ t('profile.age') }}<NumericInput v-model.number="ageEntered" name="age" required :min="18" :max="120"/><span v-if="profileError==='INVALID_AGE'">{{ t('profile.errors.INVALID_AGE') }}</span></label>
     <fieldset><legend>{{ t('profile.languages') }}</legend><label v-for="code in languageCodes" :key="code" class="choice"><input v-model="profile.languages" type="checkbox" :value="code" name="languages">{{ t('profile.languageLabels.'+code) }}</label><p v-if="profileError==='INVALID_LANGUAGES'">{{ t('profile.errors.INVALID_LANGUAGES') }}</p></fieldset>
     <fieldset><legend>{{ t('profile.styles') }}</legend><label v-for="code in styleCodes" :key="code" class="choice"><input v-model="profile.travelStyles" type="checkbox" :value="code" name="travelStyles">{{ t('profile.styleLabels.'+code) }}</label><p v-if="profileError==='INVALID_TRAVEL_STYLES'">{{ t('profile.errors.INVALID_TRAVEL_STYLES') }}</p></fieldset>
     <label>{{ t('profile.bio') }}<textarea v-model="profile.bio" name="bio" maxlength="1000" rows="4"/><span v-if="profileError==='INVALID_BIO'">{{ t('profile.errors.INVALID_BIO') }}</span></label>
-    <p v-if="profileError" role="alert">{{ t('profile.errors.'+profileError) }}</p>
+    <p v-if="profileError" role="alert">{{ t(profileError==='INVALID_PHOTOS'?'owner.photoError':'profile.errors.'+profileError) }}</p>
     <button v-if="conflict" type="button" @click="load()">{{ t('profile.reload') }}</button>
     <p v-if="savedProfile" role="status">{{ t('profile.saved') }}</p>
-    <button type="submit">{{ profileBusy?t('loading'):t('profile.saveProfile') }}</button>
+    <button type="submit" :disabled="readingPhotos">{{ profileBusy?t('loading'):t('profile.saveProfile') }}</button>
    </fieldset></form>
   </section>
   <section id="contacts"><h2>{{ t('profile.contacts') }}</h2><p>{{ t('profile.contactsHint') }}</p><p>{{ t('profile.phoneHint') }}</p>

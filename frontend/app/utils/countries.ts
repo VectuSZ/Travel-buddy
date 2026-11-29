@@ -22,10 +22,10 @@ export const countryRegions = new Map(Object.entries(regions).flatMap(([region,c
 export function countryName(code:string,locale:string) {
   return countryRegions.has(code) ? display(code,locale) : code
 }
-export function routeSummary(locations:{countryCode:string}[],locale:string) {
+export function routeSummary(locations:{countryCode:string;city?:string|null}[],locale:string) {
   const codes = [...new Set(locations.map(location => location.countryCode))]
   const continents = [...new Set(codes.map(code => countryRegions.get(code)))].filter(Boolean)
-  return [codes.map(code => countryName(code,locale)).join(', '),
+  return [locations.map(l=>countryName(l.countryCode,locale)+(l.city?' ('+l.city+')':'')).join(' → '),
     continents.map(region => (continentNames[locale] || continentNames.en)![region!]).join(', ')
   ].filter(Boolean).join(' · ')
 }

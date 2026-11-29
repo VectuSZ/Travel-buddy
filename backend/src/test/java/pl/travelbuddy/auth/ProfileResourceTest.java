@@ -56,7 +56,7 @@ class ProfileResourceTest {
   write().body(Map.of("contactEmail"," contact@example.test ","instagramHandle","@some_one","whatsappE164","+48123456789")).put("/api/v1/me/contacts").then().statusCode(200).body("hasContact",is(true)).body("readyToParticipate",is(false));
   create().then().statusCode(200).body("readyToParticipate",is(true));
   Response pub=given().get("/api/v1/profiles/"+id);
-  pub.then().statusCode(200).header("Cache-Control",is("private, no-store")).body("keySet()",containsInAnyOrder("userId","displayName","age","bio","languages","travelStyles"));
+  pub.then().statusCode(200).header("Cache-Control",is("private, no-store")).body("keySet()",containsInAnyOrder("userId","displayName","age","bio","languages","travelStyles","photo"));
   assertFalse(pub.asString().contains(email));assertFalse(pub.asString().contains("contact@example.test"));assertFalse(pub.asString().contains("some_one"));assertFalse(pub.asString().contains("48123456789"));
   write().body(Map.of("instagramHandle","replacement")).put("/api/v1/me/contacts").then().statusCode(200).body("contacts.contactEmail",nullValue()).body("contacts.whatsappE164",nullValue());
   write().body(Map.of("contactEmail"," ")).put("/api/v1/me/contacts").then().statusCode(200).body("hasContact",is(false)).body("readyToParticipate",is(false));

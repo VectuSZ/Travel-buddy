@@ -19,6 +19,18 @@ class AccountDeletionTest extends ApplicationServiceTest {
  @Inject AccountDeletion deletion;
  @Inject Passwords passwords;
  @Inject DataRetention retention;
+ @Inject PhotoStore photoStore;
+ java.nio.file.Path attachPhoto(boolean avatar) throws java.io.IOException {
+  var path=QuarkusTransaction.requiringNew().call(()->{
+   String sample="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==";
+   var ids=photoStore.replace(json.createArrayNode().add(sample),new java.util.UUID[0],1);
+   if(avatar)TravelerProfile.<TravelerProfile>findById(a.id).photo=ids[0];
+   else Trip.<Trip>findById(trip).photos=ids;
+   return photoStore.file(ids[0]).toPath();
+  });
+  java.nio.file.Files.setLastModifiedTime(path,java.nio.file.attribute.FileTime.from(Instant.now().minusSeconds(7200)));
+  return path;
+ }
  String confirm(User user) {
   String token=QuarkusTransaction.requiringNew().call(()-> {
    User current=User.findById(user.id);current.passwordHash=passwords.hash("deletion-test-password");
@@ -41,7 +53,8 @@ class AccountDeletionTest extends ApplicationServiceTest {
    assertEquals(0,Session.count("user.id",b.id));assertEquals(0,AuthIdentity.count("user.id",b.id));assertEquals(0,AuthToken.count("user.id",b.id));
   });
  }
- @Test void organizerDeletionRemovesDependenciesAndDurableJob() {
+ @Test void organizerDeletionRemovesDependenciesAndDurableJob() throws Exception {
+  var avatar=attachPhoto(true);var cover=attachPhoto(false);
   apply(b);apply(c);String token=confirm(a);deletion.request(token);
   assertTrue(retention.jobs().contains(a.id));
   assertThrows(AuthProblem.class,()->trips.patch(a,trip,json.createObjectNode().put("version",0).put("title","Changed")));
@@ -51,6 +64,7 @@ class AccountDeletionTest extends ApplicationServiceTest {
    assertEquals(0,TripLocation.count("tripId",trip));assertEquals(0,TripApplication.count("tripId",trip));
    assertNotNull(User.findById(b.id));assertNotNull(User.findById(c.id));
   });
+  photoStore.clean();assertFalse(java.nio.file.Files.exists(avatar));assertFalse(java.nio.file.Files.exists(cover));
   assertFalse(retention.jobs().contains(a.id));assertTrue(service.mine(b).isEmpty());
  }
  @Test void failedTransactionRetainsJobAndMinimizesModeration() {
@@ -98,7 +112,8 @@ class AccountDeletionTest extends ApplicationServiceTest {
   TestDataClock.value=Instant.now().plusSeconds(300);
   assertThrows(AuthProblem.class,()->deletion.request(first));
  }
- @Test void closureUsesWarsawDayAndRetentionBoundary() {
+ @Test void closureUsesWarsawDayAndRetentionBoundary() throws Exception {
+  var cover=attachPhoto(false);
   apply(b);
   TestDataClock.value=Instant.parse("2027-01-04T22:59:59Z");
   retention.clean();
@@ -110,5 +125,6 @@ class AccountDeletionTest extends ApplicationServiceTest {
   retention.clean();QuarkusTransaction.requiringNew().run(()->assertNotNull(Trip.findById(trip)));
   TestDataClock.value=Instant.parse("2028-01-05T12:00:00Z");
   retention.clean();QuarkusTransaction.requiringNew().run(()->assertNull(Trip.findById(trip)));
+  photoStore.clean();assertFalse(java.nio.file.Files.exists(cover));
  }
 }

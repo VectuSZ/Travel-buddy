@@ -1,7 +1,8 @@
 import {test,expect} from '@playwright/test'
 for(const lang of ['pl','en']){
  test('trip lifecycle, contact rejection and conflict '+lang,async({page,browser})=>{
-  test.setTimeout(90_000)
+  test.setTimeout(180_000)
+  page.setDefaultTimeout(12_000)
   const prefix=lang==='en'?'/en':'',en=lang==='en',stamp=Date.now()
   const title='Trip UI '+lang+' '+stamp
   async function register(p:typeof page,suffix:string){
@@ -14,23 +15,50 @@ for(const lang of ['pl','en']){
    await expect(p.locator('[name=displayName]')).toBeVisible({timeout:20_000})
   }
   const button=(pl:string,english:string)=>page.getByRole('button',{name:en?english:pl,exact:true})
+  if(en)await page.setViewportSize({width:390,height:844})
   await register(page,'a')
   await page.locator('[name=displayName]').fill('Trip Organizer')
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGP4z8AARAwQCgAf7gP9i18U1AAAAABJRU5ErkJggg==','base64')
+  const picture=async(format:'jpeg'|'webp')=>{
+   const value=await page.evaluate(type=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=32;canvas.height=32
+    return canvas.toDataURL('image/'+type).split(',')[1]!
+   },format)
+   return {name:'sample.'+format,mimeType:'image/'+format,buffer:Buffer.from(value,'base64')}
+  }
+  await page.locator('#profile input[type=file]').setInputFiles(await picture('jpeg'))
   await page.locator('[name=age]').fill('30')
   await page.locator('[name=languages][value=pl]').check()
   await page.locator('[name=travelStyles][value=trekking]').check()
   await page.locator('#profile [type=submit]').click()
   await expect(page.locator('a[href*="/profiles/"]')).toBeVisible()
+  const account=async()=>await (await page.request.get('/api/v1/me')).json()
+  const firstAvatar=(await account()).profile.photo
+  expect(firstAvatar).toBeTruthy()
+  await page.locator('#profile').getByRole('button',{name:en?'Remove photo':'Usuń zdjęcie'}).click()
+  await page.locator('#profile [type=submit]').click()
+  await expect.poll(async()=>(await account()).profile.photo).toBeNull()
+  await page.locator('#profile input[type=file]').setInputFiles(await picture('webp'))
+  await page.locator('#profile [type=submit]').click()
+  await expect.poll(async()=>(await account()).profile.photo).toBeTruthy()
   await page.getByRole('link',{name:en?'My trips':'Moje wyprawy',exact:true}).click()
   await page.getByRole('link',{name:en?'Create trip':'Utwórz wyprawę'}).click()
   expect((await (await page.request.get('/api/v1/me/trips')).json()).length).toBe(0)
   await button('Zapisz szkic','Save draft').click()
-  await expect(page).toHaveURL(/edit\?id=/)
+  await expect(page.getByRole('alert')).toContainText(en?'at least one':'przynajmniej jedno')
   await button('Opublikuj','Publish').click()
+  await button('Anuluj','Cancel').click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await button('Opublikuj','Publish').click()
+  await button('Opublikuj wyprawę','Publish trip').click()
   await expect(page.locator('[name=title] + .field-error')).toBeVisible()
+  await page.locator('input[type=file]').setInputFiles([{name:'gallery.png',mimeType:'image/png',buffer:png},await picture('webp'),await picture('jpeg')])
+  await page.getByRole('button',{name:'↑',exact:true}).first().click()
+  await page.getByRole('button',{name:en?'Remove photo':'Usuń zdjęcie'}).last().click()
   await page.locator('[name=title]').fill(title)
   await button('Zapisz szkic','Save draft').click()
-  await expect(page.getByRole('status')).toContainText(en?'Saved.':'Zapisano.')
+  await expect(page.getByRole('status')).toContainText(en?'Draft saved':'Szkic został zapisany')
   const editUrl=page.url(),id=new URL(editUrl).searchParams.get('id')!
   for(const url of [prefix+'/trips/'+id,(en?'/en/trips/':'/pl/wyprawy/')+id+'/secret-slug']){
    const response=await page.request.get(url,{maxRedirects:0})
@@ -62,7 +90,7 @@ for(const lang of ['pl','en']){
   await page.locator('[name=dateFrom]').fill('2027-06-10')
   await page.locator('[name=dateTo]').fill('2027-06-10')
   await button('Zapisz szkic','Save draft').click()
-  await expect(page.getByRole('status')).toContainText(en?'Saved.':'Zapisano.')
+  await expect(page.getByRole('status')).toContainText(en?'Draft saved':'Szkic został zapisany')
   await page.reload()
   await expect(page.locator('[name=dateTo]')).toHaveValue('2027-06-10')
   await expect(page.locator('[name=durationDays]')).toHaveCount(0)
@@ -71,12 +99,19 @@ for(const lang of ['pl','en']){
   await page.locator('[name=dateTo]').fill('2027-06-10')
   await page.locator('[name=durationDays]').fill('3')
   await page.locator('[name=targetPeople]').fill('4')
+  await page.locator('[name=targetPeople]').focus()
+  await page.locator('[name=targetPeople]').hover()
+  const beforeWheel=await page.evaluate(()=>scrollY)
+  await page.mouse.wheel(0,beforeWheel>0?-150:150)
+  await expect.poll(()=>page.evaluate(()=>scrollY)).not.toBe(beforeWheel)
+  await expect(page.locator('[name=targetPeople]')).toBeFocused()
+  await expect(page.locator('[name=targetPeople]')).toHaveValue('4')
   await page.locator('[name=budgetMin]').fill('100')
   await page.locator('[name=budgetMax]').fill('500')
   for (const [field, invalid, valid] of [
    ['dateTo', '2027-05-31', '2027-06-10'],
    ['durationDays', '11', '3'],
-   ['targetPeople', '51', '4'],
+   ['targetPeople', '32768', '51'],
    ['budgetMax', '99', '500'],
   ] as const) {
    const input = page.locator('[name='+field+']')
@@ -86,9 +121,11 @@ for(const lang of ['pl','en']){
    await input.fill(valid)
   }
   await button('Opublikuj','Publish').click()
+  await button('Opublikuj wyprawę','Publish trip').click()
   await expect(page.getByRole('alert')).toContainText(en?'private contact':'prywatny kontakt')
   await expect(page).toHaveURL(editUrl)
   await button('Opublikuj','Publish').click()
+  await button('Opublikuj wyprawę','Publish trip').click()
   await expect(page.getByRole('alert')).toContainText(en?'private contact':'prywatny kontakt')
   expect((await (await page.request.get('/api/v1/me/trips')).json()).length).toBe(1)
   await page.getByRole('link',{name:en?'Go to the relevant account section':'Przejdź do właściwej sekcji konta'}).click()
@@ -103,7 +140,7 @@ for(const lang of ['pl','en']){
   await tab.goto(editUrl)
   await tab.locator('[name=title]').fill(title+' newer')
   await tab.getByRole('button',{name:en?'Save draft':'Zapisz szkic',exact:true}).click()
-  await expect(tab.getByRole('status')).toContainText(en?'Saved.':'Zapisano.')
+  await expect(tab.getByRole('status')).toContainText(en?'Draft saved':'Szkic został zapisany')
   await page.locator('[name=title]').fill(title+' unsaved')
   await button('Zapisz szkic','Save draft').click()
   await expect(page.getByRole('alert')).toContainText(en?'newer version':'nowsza wersja')
@@ -113,7 +150,23 @@ for(const lang of ['pl','en']){
   await tab.close()
   await page.locator('[name=title]').fill(title)
   await button('Opublikuj','Publish').click()
+  await button('Opublikuj wyprawę','Publish trip').click()
   await expect(page.getByRole('link',{name:en?'Public details':'Publiczne szczegóły'})).toBeVisible()
+  const gallery=(await (await page.request.get('/api/v1/trips/'+id)).json()).photos
+  expect((await (await page.request.get('/sitemap.xml')).text())).toContain(id)
+  await page.goto(prefix+'/my-trips')
+  page.once('dialog',dialog=>dialog.accept())
+  await button('Cofnij publikację','Unpublish').click()
+  await expect(page.locator('article')).toContainText(en?'Draft':'Szkic')
+  expect((await page.request.get('/api/v1/trips/'+id)).status()).toBe(404)
+  expect((await (await page.request.get('/sitemap.xml')).text())).not.toContain(id)
+  const afterUnpublish=await (await page.request.get('/api/v1/trips')).json()
+  expect(afterUnpublish.items.map((trip:{id:string})=>trip.id)).not.toContain(id)
+  await page.goto(editUrl)
+  await button('Opublikuj','Publish').click()
+  await button('Opublikuj wyprawę','Publish trip').click()
+  await expect(page.getByRole('link',{name:en?'Public details':'Publiczne szczegóły'})).toBeVisible()
+  expect((await (await page.request.get('/api/v1/trips/'+id)).json()).photos).toEqual(gallery)
   const second=await browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'})
   try{
    const b=await second.newPage()
@@ -122,19 +175,23 @@ for(const lang of ['pl','en']){
    await b.getByRole('button',{name:/Filtry|Filters/}).click()
    await b.locator('[name=country]').fill('Slova')
    await b.getByRole('option',{name:en?'Slovakia':'Słowacja',exact:true}).click()
+   await b.locator('[name=country]').fill('Poland')
+   await b.getByRole('option',{name:en?'Poland':'Polska',exact:true}).click()
    await b.locator('[name=budgetMin]').fill('500')
    await b.locator('[name=budgetMax]').fill('600')
    await b.locator('[name=style]').selectOption('trekking')
    await b.locator('form [type=submit]').click()
    await expect(b.getByRole('link',{name:title,exact:true})).toBeVisible()
-   await expect(b.locator('article').filter({hasText:title}).locator('.route-summary')).toHaveText(en?'Slovakia, Poland · Europe':'Słowacja, Polska · Europa')
+   await expect(b.locator('article').filter({hasText:title}).locator('.route-summary')).toHaveText(en?'Slovakia → Poland (Zakopane) · Europe':'Słowacja → Polska (Zakopane) · Europa')
    const searchUrl=b.url()
+   expect(new URL(searchUrl).searchParams.get('country')).toBe('SK,PL')
    const copied=await second.request.get(searchUrl)
    const ssr=(await copied.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'')
    expect(ssr).toContain(title)
    await b.reload()
    await b.getByRole('link',{name:title,exact:true}).click()
    await expect(b).toHaveURL(new RegExp(id+'/'))
+   await expect(b.locator('article').filter({has:b.getByRole('heading',{name:title,exact:true})})).toContainText(en?'From 01 June 2027 to 10 June 2027':'Od 01.06.2027 do 10.06.2027')
    const detailsUrl=b.url()
    const redirect=await b.request.get(prefix+'/trips/'+id,{maxRedirects:0})
    expect(redirect.status()).toBe(301)
@@ -143,6 +200,8 @@ for(const lang of ['pl','en']){
    const anonymous=await browser.newContext()
    try{const response=await anonymous.request.get(searchUrl);expect(await response.text()).toContain(title)}finally{await anonymous.close()}
 
+   await b.getByRole('button',{name:en?'Show participants':'Pokaż uczestników'}).click()
+   await expect(b.getByRole('listitem').filter({hasText:'Trip Organizer'})).toContainText(en?'Trip organizer':'Organizator wyprawy')
    await expect(b.getByRole('heading',{name:title})).toBeVisible()
    await expect(b.locator('main')).toContainText(en?'Open':'Otwarta')
    const html=await (await b.request.get(prefix+'/trips/'+id)).text()
@@ -160,7 +219,7 @@ for(const lang of ['pl','en']){
    await expect(b.getByRole('heading',{name:revisedTitle})).toBeVisible()
    await expect(b).not.toHaveURL(detailsUrl)
    await b.goto(editUrl)
-   await expect(b.getByText(en?'Your trip was not found.':'Nie znaleziono Twojej wyprawy.',{exact:true})).toBeVisible()
+   await expect(b.getByRole('alert').filter({hasText:en?'Your trip was not found.':'Nie znaleziono Twojej wyprawy.'})).toBeVisible()
    await expect(b.locator('[name=title]')).toHaveCount(0)
    await page.locator('[name=itinerary]').fill('Unsaved before closing')
    page.once('dialog',dialog=>dialog.dismiss())

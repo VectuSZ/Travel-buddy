@@ -18,6 +18,7 @@ class TripSearchTest {
  @AfterEach void cleanup(){QuarkusTransaction.requiringNew().run(()->{for(UUID id:ids){TripLocation.delete("tripId",id);Trip.deleteById(id);}});}
  @Test void intersectionsAndPaging(){
   String query="/api/v1/trips?country=PT&style=comfort&from=2027-05-10&to=2027-05-20&budgetMin=2200&budgetMax=2500";
+  given().get("/api/v1/trips?country=PL,PT&size=1&page=5").then().statusCode(200).body("total",is(5)).body("items.size()",is(1));
   given().get(query).then().statusCode(200).body("total",is(3)).body("items.size()",is(3));
   given().get(query.replace("budgetMin=2200","budgetMin=2200.01")).then().body("total",is(0));
   given().get("/api/v1/trips?country=PT&style=comfort&budgetMax=1500&to=2027-05-01").then().body("total",is(3));

@@ -20,7 +20,7 @@ public class TripSearch {
    LocalDate a=from==null?null:LocalDate.parse(from),b=to==null?null:LocalDate.parse(to);
    BigDecimal low=min==null?null:new BigDecimal(min),high=max==null?null:new BigDecimal(max);
    if(a!=null&&b!=null&&a.isAfter(b)||low!=null&&(low.signum()<0||low.scale()>2)||high!=null&&(high.signum()<0||high.scale()>2)||low!=null&&high!=null&&low.compareTo(high)>0)throw new IllegalArgumentException();
-   if(country!=null){if(!Set.of(Locale.getISOCountries()).contains(country))throw new IllegalArgumentException();where.append(" AND EXISTS (SELECT 1 FROM {h-schema}trip_locations l WHERE l.trip_id=t.id AND l.country_code=:country)");args.put("country",country);}
+   if(country!=null){var countries=List.of(country.split(",",-1));if(!Set.of(Locale.getISOCountries()).containsAll(countries))throw new IllegalArgumentException();where.append(" AND EXISTS (SELECT 1 FROM {h-schema}trip_locations l WHERE l.trip_id=t.id AND l.country_code IN (:country))");args.put("country",countries);}
    if(style!=null){if(!ProfileService.STYLES.contains(style))throw new IllegalArgumentException();where.append(" AND :style = ANY(t.styles)");args.put("style",style);}
    if(a!=null){where.append(" AND t.date_to>=:from");args.put("from",a);}
    if(b!=null){where.append(" AND t.date_from<=:to");args.put("to",b);}

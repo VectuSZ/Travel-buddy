@@ -20,5 +20,11 @@ public class ProfileResource {
  @GET @Path("/me") public ProfileDtos.Me me() { return profiles.me(user()); }
  @PATCH @Path("/me/profile") @Consumes("application/json") public ProfileDtos.Me patch(JsonNode input) { return profiles.patch(user(),input); }
  @PUT @Path("/me/contacts") @Consumes("application/json") public ProfileDtos.Me contacts(JsonNode input) { return profiles.contacts(user(),input); }
+ @Inject pl.travelbuddy.PhotoStore photos;
+ @GET @Path("/profiles/{id}/photos/{photo}") @Produces("image/jpeg")
+ public java.io.File photo(@PathParam("id") UUID id,@PathParam("photo") UUID photo){
+  if(!photo.equals(profiles.publicProfile(id).photo()))throw new NotFoundException();
+  return photos.file(photo);
+ }
  @GET @Path("/profiles/{id}") public ProfileDtos.PublicProfile get(@PathParam("id") UUID id) { return profiles.publicProfile(id); }
 }

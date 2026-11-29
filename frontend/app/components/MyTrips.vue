@@ -9,11 +9,11 @@ async function load(){
  catch(e){error.value=(e as {statusCode?:number}).statusCode===401?'session':'error'}
  finally{loading.value=false}
 }
-async function close(trip:OwnedTrip){
- if(busy.value || !window.confirm(t('owner.confirmClose')))return
+async function transition(trip:OwnedTrip, action:'close'|'unpublish'){
+ if(busy.value || !window.confirm(t(action==='close'?'owner.confirmClose':'owner.confirmUnpublish')))return
  busy.value=trip.id;error.value=''
- try{const updated=await write<OwnedTrip>('/api/v1/trips/'+trip.id+'/close',{version:trip.version});trips.value=trips.value.map(v=>v.id===updated.id?updated:v)}
- catch(e){error.value=(e as {statusCode?:number}).statusCode===401?'session':(e as {statusCode?:number}).statusCode===409?'conflict':'error'}
+ try{const updated=await write<OwnedTrip>('/api/v1/trips/'+trip.id+'/'+action,{version:trip.version});trips.value=trips.value.map(v=>v.id===updated.id?updated:v)}
+ catch(e){error.value=(e as {data?:{code?:string}}).data?.code==='TRIP_HAS_APPLICATIONS'?'hasApplications':(e as {statusCode?:number}).statusCode===401?'session':(e as {statusCode?:number}).statusCode===409?'conflict':'error'}
  finally{busy.value=''}
 }
 onMounted(load)
@@ -28,7 +28,9 @@ onMounted(load)
  <p>{{ t('owner.'+trip.status) }}</p>
  <NuxtLink :to="path('/my-trips/edit')+'?id='+trip.id">{{ t(trip.status==='CLOSED'?'owner.view':'owner.edit') }}</NuxtLink>
  <template v-if="trip.status!=='DRAFT'"> · <NuxtLink :to="path('/trips/'+trip.id)">{{ t('owner.public') }}</NuxtLink></template>
- <button v-if="trip.status==='OPEN'" :disabled="!!busy" @click="close(trip)">{{ t('owner.close') }}</button>
+ <button v-if="trip.status==='OPEN'" :disabled="!!busy||trip.receivedApplication" @click="transition(trip,'unpublish')">{{ t('owner.unpublish') }}</button>
+ <button v-if="trip.status==='OPEN'" :disabled="!!busy" @click="transition(trip,'close')">{{ t('owner.close') }}</button>
+ <p v-if="trip.status==='OPEN'&&trip.receivedApplication">{{ t('owner.hasApplications') }}</p>
  </article>
  </template>
 </template>

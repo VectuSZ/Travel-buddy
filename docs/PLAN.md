@@ -51,7 +51,7 @@ Badania autora dotyczące wyboru towarzysza, zaufania, wsparcia społecznego ora
 8. Interfejs PL/EN od początku. Treść autora bez automatycznego tłumaczenia.
 9. Usunięcie konta i danych, retencja, regulamin, polityka prywatności, obsługa preferencji cookies przygotowana do przyszłych reklam.
 
-Poza MVP: zdjęcia, uploady, mapy, WYSIWYG, plan dnia, czat, opinie, weryfikacja dokumentów, zapisane filtry, powiadomienia o dopasowaniach, rozliczanie kosztów, Facebook, płatności i aplikacja natywna.
+W etapie 4 profil ma jedno opcjonalne zdjęcie, a wyprawa uporządkowaną galerię do pięciu zdjęć. Pierwsze trafia na kartę. Zapisywany szkic wymaga przynajmniej jednego świadomie wprowadzonego pola lub zdjęcia. Zdjęcia dziedziczą widoczność zasobu. Poza MVP: pozostałe uploady, mapy, WYSIWYG, plan dnia, czat, opinie, weryfikacja dokumentów, zapisane filtry, powiadomienia o dopasowaniach, rozliczanie kosztów, Facebook, płatności i aplikacja natywna.
 
 ### 1.3. Założenia produktowe do zatwierdzenia
 
@@ -186,8 +186,8 @@ Nie twórz osobnej tabeli uczestników. Uczestnicy to organizator i użytkownicy
 - Filtr dat sprawdza nachodzenie przedziałów. Dla FLEXIBLE UI informuje, że dopasowanie jest orientacyjne.
 - CHECK `date_from <= date_to`.
 - Dla FLEXIBLE długość jest dodatnia i mieści się w oknie, liczonym w dniach kalendarzowych z oboma końcami.
-- `target_people` od 2 do 50, obejmuje organizatora.
-- `0 <= budget_min <= budget_max`, waluta PLN.
+- `target_people` od 2 do technicznej granicy SMALLINT, obejmuje organizatora.
+- `0 < budget_min <= budget_max`, waluta PLN.
 - Publikacja wymaga co najmniej jednej lokalizacji i stylu oraz kompletnego profilu i kontaktu organizatora.
 - Język treści jest niezależny od języka UI; np. `pl`, `en`, `de`.
 
@@ -276,6 +276,7 @@ Prefiks `/api/v1`. Globalne role USER/ADMIN. **Organizator jest właścicielem k
 | `GET /me/trips/{id}` | Własny model edycyjny |
 | `PATCH /trips/{id}` | Organizator, zgodność wersji |
 | `POST /trips/{id}/publish` | Organizator, DRAFT → OPEN |
+| `POST /trips/{id}/unpublish` | Organizator, OPEN → DRAFT przed pierwszym zgłoszeniem |
 | `POST /trips/{id}/close` | Organizator, OPEN → CLOSED |
 | `GET /trips/{id}/participants` | Publiczna minimalna lista uczestników |
 | `POST /trips/{id}/applications` | Aktywny użytkownik z profilem i kontaktem |
@@ -586,6 +587,8 @@ Autor zakończył odbiór 1 i 2A. Trwa odbiór 2B, w tym próba z rzeczywistym G
 
 Punktem wyjścia są migracje V1–V13, moduły auth, profiles i moderation oraz TripService i ApplicationService. Rozdziały 2–4 i polecenia dla etapów 1–7 opisują pierwotny zakres. Poniższe reguły wprowadzamy kolejno w modularnym monolicie Quarkusa, PostgreSQL i Nuxt. Ścieżki API są względne wobec `/api/v1`.
 
+Etapy 8A–8H korzystają ze zdjęć z etapu 4. Awatar pełni funkcję prezentacyjną. Rozbudowa profili, moderacji i retencji musi uwzględniać widoczność plików i usuwanie powiązań.
+
 **Wspólne warunki odbioru.** Każdy etap wymaga migracji Flyway sprawdzonej na kopii schematu z danymi poprzedniego etapu, walidacji Hibernate, testów integracyjnych na PostgreSQL i przeglądarkowych PL/EN. Stosujemy istniejące sesje, CSRF/Origin przy zapisie i kontrolę aktywności konta. Prywatne odpowiedzi wymagają kontroli relacji przy każdym żądaniu, osobnych DTO i Cache-Control: no-store. Sprawdzamy anonimowy HTML, payload SSR i logi pod kątem prywatnych danych. Rozszerzamy zadania 7A i kolejność kasowania zależności w tej samej zmianie co tabela. Testujemy DELETION_PENDING, ponowienie zadania i sprzątanie po terminie. Aktualizujemy obie wersje regulaminu i polityki prywatności przy zmianach celu, odbiorców, widoczności lub czasu przechowywania danych. Każde polecenie poniżej obejmuje też wspólną instrukcję z §5.1. Szacunki obejmują implementację i odbiór techniczny jednej osoby. Wszystkie 8A–8H można wykonać lokalnie bez zakupu usług.
 
 #### Etap 8A — Wiarygodność konta (12–18 h)
@@ -740,7 +743,7 @@ Nie twórz teraz pustych tabel i usług pod przyszłe funkcje. Zachowaj identyfi
 | Weryfikacja telefonu | P3 | Wykazany problem uzasadniający koszt SMS |
 | Kolejne metody logowania / Facebook | P3 | Ponowne uwierzytelnienie i bezpieczny workflow |
 
-Do walidacji pozostają zdjęcia profilowe, personalizowane rekomendacje i ranking kandydatów, społeczność i wymiana doświadczeń, real-time, załączniki oraz integracja wideo. Przed każdą płatną integracją sprawdź zapotrzebowanie, prywatność i pełny koszt przy spodziewanym wolumenie.
+Do walidacji pozostają personalizowane rekomendacje i ranking kandydatów, społeczność i wymiana doświadczeń, real-time, załączniki oraz integracja wideo. Przed każdą płatną integracją sprawdź zapotrzebowanie, prywatność i pełny koszt przy spodziewanym wolumenie.
 
 Poza zakresem są publiczny safety score, profilowanie psychologiczne, automatyczna ocena bezpieczeństwa osoby, kopie dokumentów tożsamości, GPS, własny system alarmowy i infrastruktura wideo, background checki, płatności i przechowywanie środków.
 

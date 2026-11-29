@@ -831,3 +831,20 @@ PORT=3104 NUXT_BACKEND_URL=http://127.0.0.1:8084 NUXT_PUBLIC_SITE_URL=http://loc
 ```sh
 E2E_BASE_URL=http://localhost:3104 E2E_SETUP_ADMIN=1 E2E_STAGE7B=1 ./node_modules/.bin/playwright test tests/legal.spec.ts tests/search.spec.ts tests/deletion-relations.spec.ts tests/moderation.spec.ts tests/deletion.spec.ts
 ```
+
+Zdjęcia są zapisywane lokalnie przez backend pod `.travel-buddy-photos/` w katalogu roboczym procesu. Można wskazać inny trwały katalog przez `-Dphotos.directory=/ścieżka/do/katalogu`. Kopia danych powinna obejmować bazę i odpowiadający jej katalog zdjęć. Uruchamiaj backend z tego samego katalogu lub podaj stałą ścieżkę.
+
+Aktualny lokalny odbiór 16 poprawek etapu 4 korzysta z zachowanej bazy i portu 3104. Poniższe polecenia służą do wznowienia serwerów po ich zatrzymaniu. W katalogu projektu uruchom PostgreSQL i Mailpit przez `docker compose up -d postgres mailpit`, a następnie backend:
+
+```sh
+./scripts/backend.sh quarkus:dev -Dquarkus.http.port=28104 -Dauth.frontend-url=http://127.0.0.1:3104 -Dauth.google.enabled=false -Ddebug=false -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_manual_4_20261128
+```
+
+W osobnym terminalu z katalogu projektu:
+
+```sh
+cd frontend
+NUXT_BACKEND_URL=http://127.0.0.1:28104 NUXT_PUBLIC_SITE_URL=http://127.0.0.1:3104 npm run dev -- --port 3104
+```
+
+[Instrukcja ponownego odbioru](docs/ODBIOR-4-POPRAWKI.md)

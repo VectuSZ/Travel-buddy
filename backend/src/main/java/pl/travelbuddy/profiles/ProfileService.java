@@ -13,6 +13,7 @@ import java.util.*;
 public class ProfileService {
  public static final Set<String> LANGUAGES=Set.of("pl","en","de","fr","es","it","pt","uk","cs","sk","nl","sv","no","da","fi","el","tr","ar","zh","ja","ko","hi");
  public static final Set<String> STYLES=Set.of("backpacking","comfort","trekking","city_break");
+ @Inject pl.travelbuddy.PhotoStore photos;
  @Inject Validator validator;
  public record EmailValue(@Email String value) {}
  static void invalid(String field) { throw new AuthProblem(400,"INVALID_"+field); }
@@ -46,7 +47,7 @@ public class ProfileService {
   if(current==null || !"ACTIVE".equals(current.status)) throw new AuthProblem(401,"UNAUTHENTICATED");
  }
  @Transactional public ProfileDtos.Me patch(User user,JsonNode n) {
-  lock(user); fields(n,Set.of("displayName","age","bio","languages","travelStyles","version"));
+  lock(user); fields(n,Set.of("displayName","age","bio","languages","travelStyles","version","photos"));
   TravelerProfile p=TravelerProfile.findById(user.id); boolean fresh=p==null;
   if(!n.has("version") || !n.get("version").isIntegralNumber() || !n.get("version").canConvertToInt()) invalid("VERSION");
   if(n.get("version").intValue()!=(fresh?0:p.version)) throw new AuthProblem(409,"PROFILE_VERSION_CONFLICT");
@@ -60,6 +61,10 @@ public class ProfileService {
   if(n.has("bio")) p.bio=text(n.get("bio"),"bio",false,1000,"BIO");
   if(fresh || n.has("languages")) p.languages=codes(n.get("languages"),LANGUAGES,10,"LANGUAGES");
   if(fresh || n.has("travelStyles")) p.travelStyles=codes(n.get("travelStyles"),STYLES,4,"TRAVEL_STYLES");
+  if(n.has("photos")){
+   UUID[] selection=photos.replace(n.get("photos"),p.photo==null?new UUID[0]:new UUID[]{p.photo},1);
+   p.photo=selection.length==0?null:selection[0];
+  }
   p.updatedAt=Instant.now();
   if(fresh) p.persist();
   try { TravelerProfile.getEntityManager().flush(); } catch(jakarta.persistence.OptimisticLockException e) { throw new AuthProblem(409,"PROFILE_VERSION_CONFLICT"); }

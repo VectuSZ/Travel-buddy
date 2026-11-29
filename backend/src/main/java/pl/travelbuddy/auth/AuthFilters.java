@@ -11,8 +11,24 @@ public class AuthFilters implements ContainerRequestFilter, ContainerResponseFil
  @Override public void filter(ContainerRequestContext r) {
   if (auth(r) && !java.util.Set.of("GET","HEAD","OPTIONS").contains(r.getMethod())) {
    if (!origin.equals(r.getHeaderString("Origin"))) { r.abortWith(Problems.response(403,"ORIGIN_REJECTED")); return; }
-   if (!Tokens.valid(r.getHeaderString("X-CSRF-TOKEN"))) r.abortWith(Problems.response(403,"CSRF_INVALID"));
+   if (!Tokens.valid(r.getHeaderString("X-CSRF-TOKEN"))) { r.abortWith(Problems.response(403,"CSRF_INVALID")); return; }
+   limitBody(r);
   }
+ }
+ // Photo writes carry base64 data. Keep the existing request limit for other APIs,
+ // including chunked requests without a Content-Length header.
+ private void limitBody(ContainerRequestContext request) {
+  if(!request.hasEntity())return;
+  String path=request.getUriInfo().getPath().replaceFirst("^/","");
+  boolean tripPhoto=("POST".equals(request.getMethod()) && path.equals("api/v1/trips"))
+      || ("PATCH".equals(request.getMethod()) && path.matches("api/v1/trips/[0-9a-fA-F-]+"));
+  boolean profilePhoto="PATCH".equals(request.getMethod()) && path.equals("api/v1/me/profile");
+  if(tripPhoto || profilePhoto)return;
+  try{
+   byte[] body=request.getEntityStream().readNBytes(16385);
+   if(body.length>16384)request.abortWith(Problems.response(413,"REQUEST_TOO_LARGE"));
+   else request.setEntityStream(new java.io.ByteArrayInputStream(body));
+  }catch(java.io.IOException e){request.abortWith(Problems.response(400,"INVALID_INPUT"));}
  }
  @Override public void filter(ContainerRequestContext r, ContainerResponseContext s) {
   if (!auth(r)) return;

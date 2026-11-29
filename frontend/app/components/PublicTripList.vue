@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {routeSummary} from '~/utils/countries'
+import {countryName,routeSummary} from '~/utils/countries'
 import {styleCodes} from '~/utils/profileCodes'
 import {tripUrl} from '~/utils/tripUrl'
 import type {TripResults} from '../../shared/trip'
@@ -17,7 +17,7 @@ async function clearFilters(){
  for(const key of keys) form[key]=''
  await apply()
 }
-async function apply(){expanded.value=false;await navigateTo({path:route.path,query:Object.fromEntries(keys.filter(k=>form[k]).map(k=>[k,form[k]]))})}
+async function apply(){expanded.value=false;await navigateTo({path:route.path,query:Object.fromEntries(keys.filter(k=>form[k]).map(k=>[k,k.startsWith('budget')?form[k].replace(',','.'):form[k]]))})}
 function pageLink(page:number){return {path:route.path,query:{...route.query,page:String(page)}}}
 usePublicHead('trips','legal.list','/pl/wyprawy','/en/trips')
 useHead({meta:()=>[{name:'robots',content:Object.keys(route.query).length?'noindex,follow':'index,follow'}]})
@@ -26,10 +26,11 @@ onMounted(()=>{interactive.value=true})
 </script>
 <template>
 <h1>{{ t('trips') }}</h1>
-<button type="button" :disabled="!interactive" aria-controls="trip-filters" :aria-expanded="expanded" @click="expanded=!expanded">{{ t('search.filters') }}{{ activeFilters ? ' ('+activeFilters+')' : '' }}</button>
+<button type="button" :disabled="!interactive" aria-controls="trip-filters" :aria-expanded="expanded" @click="expanded=!expanded">{{ t('search.filters') }}{{ activeFilters ? ' ('+activeFilters+')' : '' }} <span aria-hidden="true">{{ expanded?'▴':'▾' }}</span></button>
 <form v-if="expanded" id="trip-filters" @submit.prevent="apply">
-<CountryPicker v-model="form.country" name="country" :label="t('search.country')" />
-<label v-for="key in (['from','to','budgetMin','budgetMax'] as const)" :key="key">{{ t('search.'+key) }}<input v-model="form[key]" :name="key" :type="key==='from'||key==='to'?'date':'number'" step="0.01"></label>
+<div v-if="form.country"><button v-for="code in form.country.split(',')" :key="code" type="button" @click="form.country=form.country.split(',').filter(c=>c!==code).join(',')">{{ countryName(code,locale) }} ×</button><button type="button" @click="form.country=''">{{ t('owner.clearCountries') }}</button></div>
+<CountryPicker model-value="" @update:model-value="code=>{if(code)form.country=[...new Set([...form.country.split(',').filter(Boolean),code])].join(',')}" name="country" :label="t('search.country')" />
+<label v-for="key in (['from','to','budgetMin','budgetMax'] as const)" :key="key">{{ t('search.'+key) }}<input v-if="key==='from'||key==='to'" v-model="form[key]" :name="key" type="date"><NumericInput v-else v-model="form[key]" :name="key" :min="0" :step="0.01"/></label>
 <label>{{ t('profile.styles') }}<select v-model="form.style" name="style"><option value="">{{ t('search.any') }}</option><option v-for="code in styleCodes" :key="code" :value="code">{{ t('profile.styleLabels.'+code) }}</option></select></label>
 <label>{{ t('search.size') }}<select v-model="form.size" name="size"><option value="">20</option><option value="1">1</option><option value="10">10</option><option value="50">50</option></select></label>
 <button type="submit">{{ t('search.apply') }}</button> <button type="button" @click="clearFilters">{{ t('search.clear') }}</button>
@@ -40,9 +41,9 @@ onMounted(()=>{interactive.value=true})
 <p>{{ t('search.total') }}: {{ data.total }}</p>
 <p v-if="!data.items.length">{{ t('empty') }}</p>
 <article v-for="trip in data.items" :key="trip.id">
-<h2><NuxtLink :to="tripUrl(trip,locale)" :lang="trip.contentLanguage">{{ trip.title }}</NuxtLink></h2>
+<img v-if="trip.photos[0]" :src="'/api/v1/trips/'+trip.id+'/photos/'+trip.photos[0]" alt="" style="width:100%;max-height:14rem;object-fit:cover"><h2><NuxtLink :to="tripUrl(trip,locale)" :lang="trip.contentLanguage">{{ trip.title }}</NuxtLink></h2>
 <p class="route-summary">{{ routeSummary(trip.locations,locale) }}</p>
-<p>{{ trip.startDate }} — {{ trip.endDate }}</p>
+<p>{{ t('owner.range',{from:tripDate(trip.startDate,locale),to:tripDate(trip.endDate,locale)}) }}</p>
 <p v-if="trip.dateMode==='FLEXIBLE'">{{ t('search.flexible') }}</p>
 <p>{{ trip.budgetMin }}–{{ trip.budgetMax }} PLN · {{ t('search.perPerson') }}</p>
 <p :lang="trip.contentLanguage">{{ trip.description }}</p>

@@ -8,12 +8,12 @@ public record TripView(UUID id, String slug, String title, String country, Strin
  java.time.LocalDate dateTo, Short durationDays, Short targetPeople,
  java.math.BigDecimal budgetMin, java.math.BigDecimal budgetMax, String currency,
  String[] styles, String status, int version, List<Location> locations,
- ProfileDtos.PublicProfile organizer) {
+ UUID[] photos, ProfileDtos.PublicProfile organizer) {
  public record Location(String countryCode,String city) {}
  static TripView of(Trip t, ProfileDtos.PublicProfile organizer) {
   return new TripView(t.id,TripSearch.slug(t.title),t.title,t.country,t.itinerary,t.dateFrom,t.dateTo,t.contentLanguage,
    t.itinerary,t.lookingFor,t.dateMode,t.dateFrom,t.dateTo,t.durationDays,t.targetPeople,
    t.budgetMin,t.budgetMax,t.currency,t.styles,t.status,t.version,
-   TripLocation.<TripLocation>list("tripId = ?1 order by position",t.id).stream().map(l->new Location(l.countryCode,l.city)).toList(),organizer);
+   TripLocation.<TripLocation>list("tripId = ?1 order by position",t.id).stream().map(l->new Location(l.countryCode,l.city)).toList(),t.photos,organizer);
  }
 }

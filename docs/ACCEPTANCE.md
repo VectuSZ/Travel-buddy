@@ -521,6 +521,63 @@ Uruchomiono aktualne źródła w kopii tymczasowej, na lokalnym PostgreSQL 17.6.
 
 Odtworzone poprawki UI etapu 1 obejmują kraje, kontynenty, aliasy, filtry i język. Historyczny test pierwszego odczytu po restarcie PostgreSQL jest w wynikach etapu 1 z 19 listopada. W tym odbiorze nie powtarzano restartu wspólnego serwera bazy. Oceny limitów tekstu, 50 przystanków i limitów publikacji wynikają z kodu; zestaw E2E nie wyczerpuje wszystkich kombinacji tych granic.
 
+### Pokrycie czynności autora przez E2E
+
+**29 listopada 2026 — rozszerzone E2E przeszły 2/2.** Uruchomiono osobno dwa warianty `frontend/tests/trips.spec.ts` w Chromium: PL na nowej bazie PostgreSQL 17.6 `tb4_pl_1129` (26,9 s) oraz EN na nowej `tb4_en_1129` (27,4 s). Każdy przebieg dostał własny backend, frontend i migracje, rejestrował własne konta i wykonywał operacje przez formularze. Ręczna instancja autora korzysta z odrębnej bazy.
+
+| Kroki | Czynności sprawdzane w Chromium | Inne dowody i ograniczenia |
+| --- | --- | --- |
+| 4-00–4-01 | Dwie rejestracje przez formularz w osobnych sesjach, profil organizatora, zapis pustego szkicu, próba niekompletnej publikacji, ponowne otwarcie szkicu z tytułem. | Konto uczestnika pozostaje osobne od organizatora. |
+| 4-02–4-03 | Dodanie krajów i miasta, zmiana kolejności, usunięcie przystanku, wybór języka i stylu, zapis dokładnego terminu jednodniowego, przejście na termin elastyczny, odrzucenie odwróconych dat, za długiego wyjazdu, 51 osób i odwróconego budżetu. | Próba UI obejmuje reprezentatywne błędy. Limity długości wszystkich tekstów i 50 przystanków oceniono w kodzie. |
+| 4-04–4-05 | Konflikt dwóch kart, zachowany szkic, jawne wczytanie, odmowa publikacji bez kontaktu, uzupełnienie kontaktu na koncie, publikacja, zmiana tytułu i wejście starym adresem. Drugie konto próbuje wejść do cudzego edytora. | Odmowa publikacji bez profilu oraz odmowa zapisu cudzej wyprawy mają również asercje backendowe. |
+| 4-06–4-08 | Otwarcie szczegółów znalezionych przez drugiego użytkownika, trasa wielokrajowa, jednoczesny filtr kraju, budżetu i stylu; warianty PL i EN. | Stronicowanie, język, adres filtrów i szerokości 320/390 px mają osobne wyniki z 28 listopada. Czytelność na fizycznym telefonie pozostaje oceną UX. |
+| 4-09 | Anulowanie zamknięcia z wpisaną zmianą planu, potwierdzenie zamknięcia, zniknięcie z wyników i zachowanie ostatniego zapisanego planu pod publicznym linkiem. | Wyprawa bez zgłoszeń. Pełna ścieżka uczestnika należy do odbioru etapu 5. |
+
+W pierwszych rozszerzonych próbach z 28 listopada test PL zatrzymał się po 5 s oczekiwania na ekran po rejestracji. W EN przy wejściu do cudzego edytora aplikacja wyświetliła dwa alerty: o braku własnej wyprawy oraz ogólny błąd panelu zgłoszeń. Selektor oczekujący pojedynczego alertu był niejednoznaczny. W teście wydłużono oczekiwanie po rejestracji do 20 s i wskazano konkretny komunikat odmowy. Dodatkowy komunikat w tym widoku pozostaje uwagą UX.
+
+### Przekazanie odbioru — 29 listopada 2026
+
+Sprawdzenia Codex zakończone. **Otwarta jest decyzja autora po przejściu ścieżki UX etapu 4.** Brak zgłoszonych przez autora poprawek funkcjonalnych. Do chwili przekazania autor nie wskazał ostatniego wykonanego kroku. Przy pierwszym wejściu zacząć od 4-00 poniżej; przy kontynuacji zachować własne konta, szkic i bazę tego odbioru. Po otrzymaniu uwag zapisać numer próby, oczekiwanie autora i wynik ponownego sprawdzenia. Pełny przebieg zgłoszenia i udostępniania kontaktów jest zarezerwowany dla etapu 5.
+
+### Ponowny odbiór 16 uwag — 29 listopada 2026
+
+**Aktualny punkt wznowienia.** Autor przekazał 16 uwag. Poprawki wdrożono lokalnie. Do decyzji autora pozostaje ponowny odbiór UX. [Instrukcja ograniczona do zgłoszonych uwag](ODBIOR-4-POPRAWKI.md)
+
+| Uwaga | Status implementacji | Weryfikacja techniczna Codex |
+| --- | --- | --- |
+| 1. Zdjęcia | Wdrożona | Chromium zapisał JPEG, PNG i WebP, usunął i zastąpił awatar, przestawił oraz usunął zdjęcie galerii. API sprawdziło szkic z samym zdjęciem, izolację właściciela, ukrytą wyprawę, format, limit 5 MiB, maksymalnie pięć pozycji i odpięcie zdjęcia. |
+| 2. Pusty szkic | Wdrożona | Brak danych zwraca INVALID_EMPTY_DRAFT. Samo zdjęcie lub liczba uczestników 51 wystarcza do utworzenia szkicu bez tytułu. E2E sprawdził odmowę pustego formularza w PL/EN. |
+| 3. Daty | Wdrożona | E2E odwrócił daty, sprawdził błąd pola i poprawił termin. |
+| 4. Pola liczbowe | Wdrożona | API sprawdziło minima i ułamki, E2E poprawił długość elastycznego wyjazdu. |
+| 5. Liczba osób | Wdrożona | Zapis 51 i odmowa dla 32768. PostgreSQL zachował SMALLINT. |
+| 6. Budżet | Wdrożona | Testy API objęły zero, wartości ujemne, nadmiar miejsc po przecinku i przepełnienie. Chromium poprawił odwrócony przedział. Przed migracją 2 z 2 budżetów bazy ręcznej zawierały zero. V15 obejmuje wyłącznie wskazane przykłady demonstracyjne. |
+| 7. Cofnięcie publikacji | Wdrożona | Testy serwisu rozstrzygnęły wyścig ze zgłoszeniem i sprawdziły odmowę po odrzuceniu. E2E cofnął publikację i opublikował wyprawę z zachowanym zdjęciem i UUID. Końcowy E2E sprawdził obecność UUID w sitemap przed cofnięciem i jego brak w sitemap oraz na publicznej liście po cofnięciu. |
+| 8. Powiadomienia | Wdrożona | W obu językach test przeglądarkowy zapisał szkic i poprawił oznaczone pola po błędzie na dole formularza. |
+| 9. Kółko myszy | Wdrożona | Chromium ustawił fokus na liczbie osób, przewinął kółkiem, sprawdził zachowanie wartości i dalszą edycję. Końcowy E2E sprawdził także zmianę scrollY i zachowanie fokusu. Pola używają wspólnego NumericInput. |
+| 10. Potwierdzenie publikacji | Wdrożona | E2E otworzył i anulował modal, następnie potwierdził publikację. |
+| 11. Braki w koncie | Wdrożona | API odróżniło brak obu danych od braku kontaktu. E2E skorzystał z powiadomienia, zapisał kontakt i wrócił do tego samego szkicu. |
+| 12. Trasa | Wdrożona | Chromium porównał dokładny tekst trasy z krajem bez miasta i z Zakopanem, łącznie z kolejnością. |
+| 13. Termin | Wdrożona | Chromium sprawdził zlokalizowany zakres w szczegółach PL/EN. Wariant elastyczny zachowuje osobne oznaczenie. |
+| 14. Uczestnicy | Wdrożona | E2E rozwinął listę z oznaczeniem organizatora. Testy serwisu sprawdziły zaakceptowanych, wycofanie i brak kontaktów w publicznej odpowiedzi. |
+| 15. Panel filtrów | Wdrożona | Test przeglądarkowy otworzył panel, zastosował filtry i ponownie go rozwinął. Strzałka i aria-expanded korzystają z tej samej wartości. |
+| 16. Wiele krajów | Wdrożona | PostgreSQL zwrócił prawidłową sumę i rozmiar strony z powtarzającymi się przystankami. E2E sprawdził pojedynczy kraj, kombinację PL/PT, drugą stronę, kopię SSR, odświeżenie, zmianę języka oraz usuwanie wyboru. |
+
+**Środowisko i wyniki.** macOS, Java 21, PostgreSQL 17.6, Node 24 i Chromium. Migracje V14–V18 wykonano na zachowanej bazie ręcznej. GET pod http://127.0.0.1:3104 z country=PL,PT i size=1 zwrócił total=2 i jeden rekord. Ręczny odbiór ma osobne konta i dane. Testy API korzystały z `tb_fix4_api_0657`. Zestaw ModerationTest, TripResourceTest, TripSearchTest, AuthResourceTest, ProfileResourceTest i TripLifecycleTest zakończył się wynikiem 39/39. Przez ModerationTest wykonano także dziedziczone testy zgłoszeń.
+
+Chromium przeszedł cykl PL na `tb_fix4_pl_0717` i EN przy 390 px na `tb_fix4_en_0713` (po 1/1), a niezależny scenariusz filtrów na `tb_fix4_filters_0715` (1/1). Anonimowy odczyt HTML pod adresem ręcznym sprawdzono po usunięciu skryptów i nagłówka dokumentu. Wszystkie pięć odpowiedzi zawierało oczekiwaną treść, w tym druga strona filtra PL/PT oraz obie wersje szczegółów.
+
+Dodatkowy zestaw AccountDeletionTest i TripLifecycleTest przeszedł 15/15. Dekoder przetworzył JPEG o szerokości 2000 px do 1600 px, odrzucił metadane z testowym znacznikiem GPS i zachował obraz powiązany z rekordem podczas sprzątania. Po odpięciu, skasowaniu konta i po retencji wyprawy zadanie usunęło osierocone pliki. Zegar pliku w teście przesunięto poza godzinny okres ochronny.
+
+W osobnej próbie Chromium na `tb_fix4_roster_0720` (1/1) organizator i zaakceptowany uczestnik zajęli dwie pierwsze pozycje, odrzucony kandydat pozostał poza listą. Zwinięcie listy oraz wyłączony przycisk cofania publikacji sprawdzono w UI. Techniczna próba nie zmienia statusu ręcznego odbioru etapu 5.
+
+Test migracji w izolowanej transakcji na PostgreSQL zachował wcześniejszy przedział 0–500 w fikcyjnym rekordzie spoza demo, dopuścił edycję tytułu i zmianę minimum na 125, a następnie odmówił przywrócenia zera. Transakcję zakończono ROLLBACK. Końcowe `npm run typecheck`, `npm run build` i `git diff --check` zakończyły się poprawnie.
+
+Po doprecyzowaniu obsługi niezmienionego zera w starszych ogłoszeniach ponownie wykonano TripLifecycleTest (3/3) oraz pełny scenariusz Chromium PL na końcowych buildach i bazie `tb_fix4_final_0723` (1/1).
+
+**Wcześniejsze nieudane próby.** Bezpośrednie uruchomienie klasy bazowej ApplicationServiceTest dało 5 błędów wyboru beana CDI. Wariant dziedziczący przeszedł. Pierwszy E2E PL przekroczył czas po próbie publikacji. Poprawiono zamykanie dialogu przed wysyłką. Kolejne próby ujawniły nieaktualny selektor komunikatu z przyciskiem zamknięcia i niejednoznaczne wskazanie karty podczas nawigacji (PL i EN). W jednej próbie skrypt zakończył się przed startem Chromium, w kolejnej polski frontend wyświetlił błąd pobierania listy. Pełne powtórzenie na świeżej bazie i osobnych portach przeszło. Pierwsza próba SSR przez Node zakończyła się timeoutem nagłówków, ponowne odczyty przez HTTP przeszły. Wyniki z 28–29 XI sprzed poprawek pozostają powyżej jako historia.
+
+**Otwarte.** Fizyczny telefon i subiektywna ocena komunikatów, zdjęć i wygody formularza należą do ponownego odbioru autora. Ręczne sprawdzanie zgłoszeń i wymiany kontaktów czeka na etap 5.
+
 ### Instrukcja dla autora — etap 4
 
 #### 4-00. Zaczynam z nowymi kontami
