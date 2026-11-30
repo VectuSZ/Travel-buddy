@@ -1,5 +1,11 @@
 # Odbiór lokalnego MVP
 
+## Decyzja autora i punkt wznowienia
+
+30 listopada 2026 autor potwierdził zakończenie odbioru etapów **1, 2A, 2B, 3 i 4**. Odbiór etapu 4 obejmuje wszystkie 17 uwag. Tabela poprawek 1–16 poniżej opisuje rozwiązania i sprawdzenia każdej uwagi. Osobny wpis dla uwagi 17 dokumentuje końcowy wygląd listy uczestników. [Poprawki 1–16](#ponowny-odbiór-16-uwag--29-listopada-2026) · [Pełne profile i oznaczenie organizatora](#uwaga-17--pełne-profile-na-wyprawie-30-listopada-2026)
+
+**Punkt wznowienia:** [ręczny odbiór etapu 5](#ręczny-odbiór--konta-kolejność-i-oczekiwane-skutki), w tym ręczne sprawdzenie kontaktów przeniesione z etapu 3. Zweryfikuj, kto widzi kontakt po akceptacji, na dwóch zaakceptowanych osobach w tej samej wyprawie. Prywatne dane są dostępne między organizatorem a każdą z tych osób. Odczyt kontaktu drugiego uczestnika przez pierwszego powinien zakończyć się odmową. Decyzja odbiorowa etapu 5 pozostaje otwarta. [Zakres i kolejność prób](STATUS.md#zakres-ponownego-odbioru-etapu-5)
+
 ## Etap 1 — 19 listopada 2026
 
 **Etap 1 odebrany 24 listopada 2026.** Autor potwierdził poprawne działanie po pięciu poprawkach. Poniższe wpisy z 19 listopada dokumentują przebieg audytu.
@@ -539,9 +545,17 @@ W pierwszych rozszerzonych próbach z 28 listopada test PL zatrzymał się po 5 
 
 Sprawdzenia Codex zakończone. **Otwarta jest decyzja autora po przejściu ścieżki UX etapu 4.** Brak zgłoszonych przez autora poprawek funkcjonalnych. Do chwili przekazania autor nie wskazał ostatniego wykonanego kroku. Przy pierwszym wejściu zacząć od 4-00 poniżej; przy kontynuacji zachować własne konta, szkic i bazę tego odbioru. Po otrzymaniu uwag zapisać numer próby, oczekiwanie autora i wynik ponownego sprawdzenia. Pełny przebieg zgłoszenia i udostępniania kontaktów jest zarezerwowany dla etapu 5.
 
+### Uwaga 17 — pełne profile na wyprawie, 30 listopada 2026
+
+**Wdrożona, sprawdzona technicznie i odebrana przez autora w ramach etapu 4.** Po rozwinięciu listy każda osoba ma pełną kartę publicznego profilu i odsyłacz do osobnej strony. Oba widoki korzystają z PublicTravelerProfile. Kolejne publiczne pola z etapów 8A–8H można dodać w jednym komponencie. Organizator ma pierwszą kartę z oznaczeniem roli. [Instrukcja odbioru wyłącznie uwagi 17](ODBIOR-4-UWAGA-17.md)
+
+**Próba Chromium.** Lokalny Nuxt, Quarkus i PostgreSQL. Wyprawa „Trzy profile UX17” zawiera organizatorkę ze zdjęciem, dwie aktywne osoby zaakceptowane, jedno zgłoszenie oczekujące i jedno zaakceptowane z konta zablokowanego. Wszystkie pięć fikcyjnych kont ma prywatny e-mail kontaktowy. Gość zobaczył dokładnie trzy karty, ułożone pionowo, z organizatorką na początku. Porównano pseudonim, cztery akapity danych oraz typografię nagłówków z osobnymi stronami profili. Potwierdzono dekodowanie zdjęcia, działanie linków, rozwijania i zwijania oraz brak poziomego przewijania. W anonimowym HTML z payloadem SSR sprawdzono brak kontaktów, wiadomości zgłoszeniowych i obu wykluczonych osób.
+
+**Wyniki.** PL przy 1100 px i EN przy 390 px przeszły na świeżej bazie testowej `travel_buddy_ux17_repeat_1130`. Pierwszy skrypt zatrzymał się na błędnym otwarciu drugiej karty Playwright. Po poprawce przeszedł w obu językach. Kontrola adresu ręcznego ujawniła możliwość kliknięcia przed zakończeniem hydratacji w trybie developerskim. Przycisk staje się dostępny po zamontowaniu komponentu. Powtórzenie na adresie ręcznym przeszło w obu wariantach. Końcowe npm run typecheck, npm run build i git diff --check zakończyły się poprawnie. Na zachowanej bazie `travel_buddy_manual_4_20261128` do tej próby dodano osobne dane demonstracyjne. Ocena wygody na fizycznym telefonie pozostaje po stronie autora.
+
 ### Ponowny odbiór 16 uwag — 29 listopada 2026
 
-**Aktualny punkt wznowienia.** Autor przekazał 16 uwag. Poprawki wdrożono lokalnie. Do decyzji autora pozostaje ponowny odbiór UX. [Instrukcja ograniczona do zgłoszonych uwag](ODBIOR-4-POPRAWKI.md)
+**Odbiór zakończony.** Autor odebrał poprawki 1–16 oraz późniejsze doprecyzowanie uwagi 14 (uwaga 17). [Instrukcja ograniczona do zgłoszonych uwag](ODBIOR-4-POPRAWKI.md)
 
 | Uwaga | Status implementacji | Weryfikacja techniczna Codex |
 | --- | --- | --- |
@@ -576,7 +590,7 @@ Po doprecyzowaniu obsługi niezmienionego zera w starszych ogłoszeniach ponowni
 
 **Wcześniejsze nieudane próby.** Bezpośrednie uruchomienie klasy bazowej ApplicationServiceTest dało 5 błędów wyboru beana CDI. Wariant dziedziczący przeszedł. Pierwszy E2E PL przekroczył czas po próbie publikacji. Poprawiono zamykanie dialogu przed wysyłką. Kolejne próby ujawniły nieaktualny selektor komunikatu z przyciskiem zamknięcia i niejednoznaczne wskazanie karty podczas nawigacji (PL i EN). W jednej próbie skrypt zakończył się przed startem Chromium, w kolejnej polski frontend wyświetlił błąd pobierania listy. Pełne powtórzenie na świeżej bazie i osobnych portach przeszło. Pierwsza próba SSR przez Node zakończyła się timeoutem nagłówków, ponowne odczyty przez HTTP przeszły. Wyniki z 28–29 XI sprzed poprawek pozostają powyżej jako historia.
 
-**Otwarte.** Fizyczny telefon i subiektywna ocena komunikatów, zdjęć i wygody formularza należą do ponownego odbioru autora. Ręczne sprawdzanie zgłoszeń i wymiany kontaktów czeka na etap 5.
+**Zakres dowodów.** Próby mobilne Codex wykonano w Chromium z wąskim ekranem. Osobnej próby na fizycznym telefonie nie udokumentowano. Ręczne sprawdzanie zgłoszeń i wymiany kontaktów czeka na etap 5.
 
 ### Instrukcja dla autora — etap 4
 
@@ -663,3 +677,127 @@ Po 4-00 możesz wykonać poniższą ścieżkę w swoim tempie. Szczegółowa lis
 **Tutaj zatrzymaj odbiór.** Podaj ID próby, wykonaną czynność, widoczny wynik i oczekiwanie albo potwierdź odbiór bez uwag. Zgłoszenia i udostępnianie kontaktów sprawdzimy po osobnej decyzji o rozpoczęciu etapu 5.
 
 </details>
+
+## Etap 5 — zgłoszenia, uczestnicy i prywatne kontakty (30 XI 2026)
+
+**Oczekuje na ręczny odbiór autora.** Zakres obejmuje obecne MVP oraz poprawki 1–17 etapu 4. Dwukierunkowy dostęp do kontaktu po akceptacji jest częścią tej próby. Komunikator i osobne potwierdzanie wyjazdu mają własne etapy 8C–8D.
+
+### Analiza wymagań i ekranów
+
+- Publiczna strona otwartej wyprawy z wolnym miejscem pokazuje zalogowanej osobie bez wcześniejszego zgłoszenia formularz pod „Moje zgłoszenia”. Rzeczywisty przycisk to **„Wyślij zgłoszenie”** (EN „Apply”). Gość otrzymuje odsyłacz do logowania. Zgoda na publiczny udział i ujawnienie kontaktów odblokowuje przycisk w UI. Osobne pole zgody nie jest zapisywane w zgłoszeniu.
+- Wymagany jest zapisany profil (pseudonim, wiek, co najmniej jeden język i styl) oraz przynajmniej jeden prywatny kanał: e-mail kontaktowy, Instagram lub WhatsApp. E-mail logowania ma odrębną funkcję. Serwer usuwa skrajne białe znaki, wymaga 1–2000 jednostek UTF-16 i odrzuca znaki ostrego nawiasu. Formularz ma ograniczenie długości i wymaga tekstu. Jedno zgłoszenie na parę konto–wyprawa, także po odrzuceniu lub wycofaniu. Limit 20 nowych zgłoszeń dziennie na konto według UTC.
+- Kandydat odczytuje własne wpisy od najnowszego. Organizator odczytuje zgłoszenia konkretnej wyprawy od najstarszego. W obu panelach widać treść i status. W PENDING organizator może zaakceptować (z potwierdzeniem) lub odrzucić, kandydat może wycofać. W ACCEPTED obie strony mogą odsłonić kontakt, kandydat może zrezygnować. REJECTED i WITHDRAWN kończą zgłoszenie. Inna otwarta sesja odczytuje nowy stan po odświeżeniu.
+- **Dwie uwagi UX do decyzji autora.** Właściciel na publicznej stronie otwartej własnej wyprawy z miejscami widzi formularz i dostaje odmowę dopiero po próbie wysłania. W edytorze wiersz zgłoszenia pokazuje nazwę kandydata, wiadomość i link do wyprawy. Brakuje linku do profilu oczekującego kandydata. Po akceptacji link do profilu jest dostępny na publicznej liście.
+- ApplicationService i TripService serializują decyzje przez blokadę rekordu wyprawy. Jedno miejsce zajmuje organizator, dalsze miejsca zajmują ACCEPTED. Pełna wyprawa pozostaje otwarta. Wycofanie przywraca miejsce. Pierwsze skuteczne zgłoszenie trwale blokuje cofnięcie publikacji. Pierwsza akceptacja trwale blokuje zmianę krajów, terminu i budżetu oraz zmniejszanie limitu. Zamknięcie odrzuca oczekujących w tej samej transakcji, zachowuje zaakceptowanych.
+- Publiczna lista i pełne karty korzystają z PublicProfile. Aplikacja pokazuje organizatora jako pierwszego, dalej aktywnych zaakceptowanych, ze zdjęciem lub inicjałami. Prywatne wiadomości i kontakty pobiera osobny panel ClientOnly. Odczyt kontaktu sprawdza za każdym razem konkretną wyprawę, jej widoczność, aktywność kont i aktualną relację. Przy ukrytej wyprawie lub zablokowanym koncie pary odczyt jest odrzucany. Już przeczytane dane mogą pozostać na ekranie drugiej osoby do odświeżenia.
+
+### Weryfikacja techniczna — 30 XI 2026
+
+| Próba | Wynik bieżącej sesji |
+| --- | --- |
+| Maven, Java 21, PostgreSQL 17.6, baza `travel_buddy_stage5_backend_1130` | Pełny przebieg: 73 testy, 67 zaliczonych, 6 błędów tworzenia instancji ApplicationServiceTest. CDI rozpoznaje zarówno klasę bazową, jak i dziedziczącą ModerationTest. Błąd wystąpił przed wejściem do metod testowych. ModerationTest zaliczył 9/9, w tym odziedziczone scenariusze. Osobne powtórzenie `-Dtest=ApplicationServiceTest -Dquarkus.arc.exclude-types=pl.travelbuddy.ModerationTest` zaliczyło 6/6. Pełny zestaw w domyślnej konfiguracji pozostaje czerwony. |
+| Reguły transakcyjne i prywatność (5-03–5-08) | W osobnym przebiegu przeszły m.in. rywalizacja o ostatnie miejsce i wyścig cofnięcia publikacji ze zgłoszeniem, odrzucenie/wycofanie, blokada warunków, zamknięcie z oczekującymi, odmowa cudzej decyzji, dane publicznych uczestników i kontrakt prywatnej odpowiedzi HTTP. ModerationTest potwierdził odmowę odczytu po ukryciu wyprawy i zablokowaniu organizatora. |
+| Frontend | `npm run typecheck` i `npm run build` zakończone poprawnie, Node 24.22.3. |
+| Istniejący Chromium `tests/applications.spec.ts` (5-03–5-05 i 5-08) | PL 1/1 i EN 1/1 na oddzielnych bazach `travel_buddy_stage5_pl_1130` i `travel_buddy_stage5_en_1130`. Konta i wyprawy przygotowuje przez API. Przez UI sprawdza wysłanie wiadomości, obie decyzje, obustronne ujawnienie kontaktu, pełną wyprawę, skład, zwijanie, blokadę cofnięcia publikacji i wycofanie. Sprawdza też brak wiadomości, kontaktu i e-maila konta w HTML szczegółów. |
+| Rozszerzona próba X (5-00–5-07, 5-09) | Chromium, cztery niezależne konta założone formularzem i gość. A utworzył i opublikował wyprawę w edytorze. UI potwierdził odmowę własnego zgłoszenia, brak kontaktu B, odmowę tekstu ze znakami ostrego nawiasu, obie akceptacje, rezygnację B i automatyczne odrzucenie D po zamknięciu. Zmiana kraju, daty, budżetu i obniżenie limitu zostały zatrzymane, zwiększenie limitu do 5 zapisane. EN 390 × 844: trzy karty, pierwsza z etykietą „Trip organizer”, kontakt A dla C, szerokość dokumentu 390 px. Anonimowy HTML wolny od badanych adresów i wiadomości. |
+| Bezpośrednie odczyty kontaktów na X (5-02–5-07) | Przy każdym punkcie kontrolnym odpytano wszystkie uporządkowane pary różnych kont A–D oraz gościa o każde z czterech kont. Przed zgłoszeniami i w PENDING: wszystkie zalogowane pary 403. Po akceptacji B i C: 200 wyłącznie A↔B i A↔C. Po rezygnacji B oraz po zamknięciu z odrzuceniem D: 200 wyłącznie A↔C. Dozwolone odpowiedzi miały właściwy adres kontaktowy oraz `Cache-Control: private, no-store`. Gość za każdym razem otrzymał 401. |
+| Rozszerzona próba Y (5-01, 5-03, 5-06–5-08) | Osobna baza `travel_buddy_stage5_ui_y_1130`. Przez UI: rejestracja, publikacja, cofnięcie i ponowna publikacja, wysłanie tekstu długości 2000, odmowa drugiej akceptacji, rezygnacja zaakceptowanego, wycofanie oczekującego, odrzucenie i zamknięcie. Przez API: odmowa dla samych spacji i 2001 znaków, pełnej i zamkniętej wyprawy oraz ponawiania po odrzuceniu i obu rodzajach wycofania. |
+| Zachowany wynik wcześniejszy | 14 XI backend 44/44, E2E PL/EN 2/2. 30 XI w odbiorze uwagi 17 sprawdzono karty ze zdjęciem i profilami w PL 1100 px i EN 390 px, również w anonimowym SSR. |
+
+**Przebiegi wymagające powtórzenia.** Pierwsza dodatkowa próba X na `travel_buddy_stage5_ui_1130` przekroczyła 5 s oczekiwania na zmianę statusu B. Przyczyny pierwszego opóźnienia nie ustalono. Na kolejnej bazie (`travel_buddy_stage5_ui_repeat_1130`) obie akceptacje zwróciły 200. Skrypt zakończył się na błędnym oczekiwaniu napisu „Organizer” zamiast „Trip organizer”. Po korekcie asercji pełna ścieżka i macierz kontaktów przeszły na `travel_buddy_stage5_ui_final_1130`.
+
+**Ocena zgodności i granice sprawdzeń.** Przebiegi potwierdzają główne reguły PLAN.md dla miejsc, decyzji i udostępniania kontaktów. Pełne karty używają publicznego DTO z polami userId, displayName, age, bio, languages, travelStyles i photo. Codex sprawdził prywatność odpowiedzi uczestników i HTML z tymi kartami. Limit 20/dzień i kontrolę aktywności zablokowanego adresata sprawdzono w kodzie; test moderacji wykonał blokadę organizatora. Ocena czytelności komunikatów, wygody formularzy oraz korzystania na fizycznym telefonie pozostaje otwarta. Adres odbioru działa lokalnie na Macu.
+
+Baza ręczna ma migracje V1–V18 z danymi demonstracyjnymi. Sprawdzono `/register` (HTTP 200) oraz listę demonstracyjnych wypraw przez proxy Nuxta. Po zatrzymaniu instancji możesz wznowić odbiór na tej samej bazie. Z katalogu głównego, przy działającym PostgreSQL i Mailpit, w dwóch terminalach:
+
+```sh
+./scripts/backend.sh quarkus:dev -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_manual_5_1130 -Dquarkus.http.port=28555 -Dauth.frontend-url=http://localhost:3155 -Dauth.google.enabled=false -Ddebug=false
+```
+
+```sh
+HOST=127.0.0.1 PORT=3155 NUXT_BACKEND_URL=http://127.0.0.1:28555 NUXT_PUBLIC_SITE_URL=http://localhost:3155 node frontend/.output/server/index.mjs
+```
+
+### Ręczny odbiór — konta, kolejność i oczekiwane skutki
+
+Korzystaj z lokalnego adresu **http://localhost:3155** i bazy **travel_buddy_manual_5_1130**. Otwórz osobne profile przeglądarki A, B, C i D oraz okno gościa G. Dwie karty tego samego profilu współdzielą sesję. Przy wznowieniu zaloguj się ponownie danymi danej roli i wróć do tych samych wypraw przez „Moje wyprawy” lub „Moje zgłoszenia”. Nie rejestruj tych samych kont ponownie.
+
+#### 5-00 · Zakładam konto
+
+1. W każdej sesji A–D otwórz `/register`. Użyj kolejno `odbior5-a@example.test`, `odbior5-b@example.test`, `odbior5-c@example.test`, `odbior5-d@example.test` i fikcyjnego hasła `Podroze lokalne 2027!`.
+2. Powtórz hasło, zaakceptuj regulamin i zarejestruj się.
+3. W „Konto” użyj osobno „Zapisz profil” i „Zapisz kontakty”. Pseudonimy: „Ada Góry”, „Bartek Las”, „Celina Szlak”, „Darek Miasto”. Wiek 30, język polski, trekking, opis „Lubię szlaki” z imieniem danej osoby. A dodaje własny przykładowy obraz JPEG, C zostawia inicjały. E-maile kontaktowe to kolejno `kontakt5-a@example.test` do `kontakt5-d@example.test`.
+4. **B na razie pomija profil i kontakt.** Zostaw G bez logowania. Efekt: każda sesja widzi własne konto.
+
+#### 5-01 · Przygotowuję dwie niezależne wyprawy
+
+1. A → „Moje wyprawy” → „Utwórz wyprawę”. Tytuł X „Tatry – kontakty”, opis „Spacer doliną”, szukam „Towarzystwa na szlak”, „Dodaj lokalizację” → wybierz Polskę, miasto Zakopane. Język treści polski, styl trekking, dokładne daty 10–12 lipca 2027, budżet 100–500 PLN, limit 4.
+2. Kliknij „Opublikuj” i „Opublikuj wyprawę”. Powtórz dla Y „Beskidy – ostatnie miejsce” z limitem 2. Zachowaj oba publiczne adresy.
+3. Na Y w „Moje wyprawy” kliknij „Cofnij publikację” i potwierdź. G po odświeżeniu Y nie zobaczy szkicu.
+4. A otwiera edytor Y i publikuje ponownie. Obie wyprawy mają tylko organizatora.
+
+#### 5-02 · Rozpoznaję kto może się zgłosić
+
+1. G otwiera X i rozwija „Pokaż uczestników”. Oczekuj 1/4, profilu A ze zdjęciem i wezwania do zalogowania w sekcji zgłoszeń.
+2. W publicznym widoku X jako A wpisz „To moja wyprawa”, zaznacz „Rozumiem zasady udostępniania.” i wybierz „Wyślij zgłoszenie”. Obecny rezultat to „To Twoja wyprawa.”, nadal 1/4.
+3. B otwiera X, wysyła „Chętnie dołączę” ze zgodą.
+4. Po „Uzupełnij profil i kontakt.” skorzystaj z linku do konta i zapisz profil z 5-00. Powtórz próbę przed dodaniem kontaktu, oczekuj tej samej odmowy.
+5. Zapisz też kontakt B i wróć do X.
+
+#### 5-03 · Wysyłam wiadomość
+
+1. Na X jako B sprawdź pusty tekst, brak zaznaczenia zgody, następnie same spacje i tekst „<hej>” ze zgodą. Oczekuj zatrzymania wysyłki lub komunikatu walidacji. Pole przyjmuje do 2000 znaków.
+2. Wpisz „Mogę zabrać mapę – Bartek”, zaznacz zgodę i wyślij.
+3. C analogicznie wysyła „Wezmę termos – Celina”.
+4. Po odświeżeniu szczegółów oraz w „Moje zgłoszenia” każdy widzi swoją wiadomość i „Oczekujące”. Formularz znika. G nadal widzi tylko A. D otwiera X bez zgłaszania. Żadna z tych ról nie ma przycisku kontaktu z innymi osobami na X.
+5. U A → edytor X → „Zgłoszenia do wyprawy” sprawdź oba pseudonimy, wiadomości i dostępność profilu przed decyzją. W „Moje wyprawy” A po odświeżeniu ma nieaktywną opcję cofnięcia publikacji.
+
+#### 5-04 · Widzę kontakt dopiero po decyzji
+
+1. W edytorze X A klika „Akceptuj” przy B, najpierw anuluje (nadal oczekujące), następnie potwierdza. „Pokaż kontakt” przy B odsłania adres kontaktowy B, „Ukryj kontakt” zamyka panel.
+2. B odświeża X i odsłania adres A. C nadal oczekuje bez kontaktu.
+3. G widzi 2/4, A pierwsza z oznaczeniem organizatora i B poniżej.
+4. A akceptuje C. Po odświeżeniu G widzi 3/4, A, B i C w osobnych pełnych kartach.
+5. Porównaj zdjęcie lub inicjały, wiek, opis, języki i styl z osobną stroną każdej osoby. Zwiń listę. D widzi taki sam publiczny skład.
+
+#### 5-05 · Rozumiem granice ujawnienia
+
+1. X, A organizuje, B i C mają status „Zaakceptowane”, D i G poza grupą.
+2. U A otwórz kolejno kontakt B i C i porównaj z dwoma różnymi adresami z 5-00.
+3. B oraz C w „Moje zgłoszenia” otwierają „Pokaż kontakt” — w obu oknach pojawia się wyłącznie `kontakt5-a@example.test`.
+4. B otwiera z listy profil C, C profil B, D i G profil A. Sprawdź, czy karty wyglądają jak publiczne i czy widać, komu ujawniono dane. Prywatne adresy i wiadomości nie powinny pojawić się na żadnej z kart. Bezpośrednie próby odczytu API należą do Codex.
+
+#### 5-06 · Zmieniam ustalenia i rezygnuję
+
+1. A edytuje otwartą X po akceptacji.
+2. Spróbuj pojedynczo zmienić datę końca, kraj (wybierz inny z listy), maksymalny budżet i limit z 4 na 3. Po każdej zmianie kliknij „Zapisz zmiany”, sprawdź odmowę i odśwież edytor, żeby przywrócić zapisane wartości.
+3. Podnieś limit z 4 do 5 i zapisz — oczekuj sukcesu.
+4. B w „Moje zgłoszenia” odsłania kontakt A i klika „Wycofaj zgłoszenie”. Oczekuj „Wycofane”, zniknięcia kontaktu i przycisku wycofania.
+5. Odśwież X jako A i G: 2/5, tylko A i C. B nie może wysłać drugiego zgłoszenia, A nie może ponownie odsłonić kontaktu B. Kontakt A↔C nadal działa. Cofnięcie publikacji pozostaje zablokowane.
+
+#### 5-07 · Zamykam nabór
+
+1. Teraz D zgłasza się na X z tekstem „Dołączę później”.
+2. A w „Moje wyprawy” wybiera X → „Zamknij wyprawę” → potwierdza.
+3. Po odświeżeniu D w „Moje zgłoszenia” widzi „Odrzucone” bez kontaktu i dalszych działań. B nadal widzi „Wycofane”, C „Zaakceptowane”.
+4. A i C ponownie odsłaniają wzajemny kontakt. G widzi zamkniętą wyprawę z A i C, bez formularza.
+
+#### 5-08 · Rozstrzygam o ostatnim miejscu
+
+1. Na świeżo opublikowanej Y, wciąż 1/2, B i C wysyłają po jednej wiadomości („Jadę w Beskidy B/C”).
+2. A akceptuje B. Przy wciąż oczekującej C próbuje „Akceptuj”: oczekuj „Brak wolnych miejsc”, status C bez zmian.
+3. D otwiera Y, widzi pełną wyprawę bez formularza.
+4. B rezygnuje. Po odświeżeniu jest 1/2, kontakt A↔B wygasł. Kraje, daty i budżet wciąż są zablokowane mimo braku zaakceptowanych.
+5. D zgłasza się na Y i klika „Wycofaj zgłoszenie” jeszcze przed decyzją.
+6. A odrzuca C przez „Odrzuć”. C i D odświeżają „Moje zgłoszenia”: odpowiednio „Odrzucone” i „Wycofane”, bez ponownego zgłoszenia i kontaktu.
+7. Na Y znów jest 1/2, a „Cofnij publikację” pozostaje nieaktywne. A zamyka Y. Wyścigi dwóch operacji sprawdza test transakcyjny Codex.
+
+#### 5-09 · Czytam wynik po angielsku na małym ekranie
+
+1. W sesji C przełącz PL → EN i otwórz „My applications”. Na X sprawdź „Accepted”, „Show contact” i adres A.
+2. W szczegółach wybierz „Show participants”, potem „Hide participants”.
+3. W narzędziach przeglądarki na Macu ustaw szerokość 390 px i sprawdź czy można przeczytać pełne karty, rozpoznać organizatora, otworzyć profil i wrócić bez przewijania na boki.
+4. Na Y sprawdź „Rejected”.
+5. Wróć do PL; język interfejsu powinien się zmienić, a wpisane wiadomości i stan udziału pozostać takie same.
+
+**Miejsce zatrzymania.** Zgłoś ID próby, rolę, czynność, rezultat i oczekiwaną zmianę albo potwierdź odbiór. Próby równoległe, nagłówki odpowiedzi, ukrywanie wypraw i blokady kont pozostają po stronie Codex. Etap 6 czeka na decyzję autora.

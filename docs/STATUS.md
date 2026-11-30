@@ -1,17 +1,33 @@
 # Status projektu
 
-## Stan na 29 listopada 2026
+## Przekazanie do nowej sesji — 30 listopada 2026
 
-**Aktualizacja po uwagach autora.** Autor przekazał 16 uwag. Ponowny odbiór obejmuje [wyłącznie poprawki](ODBIOR-4-POPRAWKI.md). Zachowaj adres, bazę i konta odbioru. Backend 39/39, zestaw retencji i cyklu wyprawy 15/15, końcowy cykl API 3/3. Przeszły Chromium PL/EN, wielokrajowy filtr SSR, lista uczestników, typecheck i build. [Raport techniczny 16 uwag](ACCEPTANCE.md#ponowny-odbiór-16-uwag--29-listopada-2026)
+**Następne zadanie to ponowny ręczny odbiór etapu 5.** Autor zakończył odbiór etapów 1, 2A, 2B, 3 i 4, włącznie z 17 uwagami do etapu 4. Decyzja autora i wyniki poszczególnych poprawek są w [rejestrze odbioru](ACCEPTANCE.md#decyzja-autora-i-punkt-wznowienia).
 
-**Wcześniejsze przekazanie przed zgłoszeniem uwag.** Codex zakończył sprawdzenia techniczne. Autor nie przekazał jeszcze decyzji ani uwag funkcjonalnych do wdrożenia. Jeżeli dopiero zaczyna, pierwszym krokiem jest 4-00, następnie „Twój odbiór UX — jedna podróż od szkicu do zamknięcia”. Jeżeli już zaczął, kontynuuje od swojego miejsca na tej samej bazie. [Instrukcja etapu 4](ACCEPTANCE.md#instrukcja-dla-autora--etap-4)
+| Etap | Implementacja lokalna | Odbiór autora |
+| --- | --- | --- |
+| 1 | Lista i szczegóły wypraw, SSR PL/EN, PostgreSQL | Zakończony |
+| 2A | Konta lokalne, sesje i reset hasła | Zakończony |
+| 2B | Google OIDC | Zakończony |
+| 3 | Publiczny profil i prywatne dane kontaktowe | Zakończony. Sprawdzenie udostępniania kontaktów po akceptacji przeniesiono do etapu 5. |
+| 4 | Szkice, publikacja, zarządzanie wyprawą i wyszukiwanie, poprawki 1–17 | Zakończony |
+| 5 | Zgłoszenia, decyzje organizatora, miejsca, uczestnicy i dostęp do kontaktów | Ponowny odbiór jako następne zadanie |
+| 6 | Zgłoszenia nadużyć, moderacja i audyt | Czeka |
+| 7A | Usuwanie kont i retencja | Czeka |
+| 7B | Dokumenty PL/EN, cookies i SEO | Czeka |
 
-- **MVP:** etapy 1–7B zaimplementowano lokalnie. Autor odebrał 1, 2A, 2B i 3. Trwa odbiór 4. Etapy 5, 6, 7A i 7B czekają na osobne odbiory. Kontakty między organizatorem a zaakceptowanym uczestnikiem autor sprawdzi w etapie 5.
-- **Zmiany w sposobie pracy:** skrócono instrukcję autora do ścieżki UX i rozszerzono E2E PL/EN o czynności wykonywane przez formularze. Poprawiono oczekiwanie po rejestracji i selektor komunikatu przy próbie wejścia do cudzego edytora. Zmiany objęły testy i dokumentację. Każdy niezależny E2E ma świeżą bazę, każdy ręczny odbiór własne konta i osobną bazę zachowującą postęp. [Zasady odbioru](INSTRUKCJE-ODBIORU.md)
-- **Wyniki:** 28 XI backend 6/6, Chromium 5/5 po powtórzeniu, SSR 4/4, wąski ekran 4/4, typecheck i build poprawne. 29 XI rozszerzony cykl wyprawy w Chromium PL 1/1 i EN 1/1 na oddzielnych nowych bazach. [Pokrycie i wcześniejsze błędy prób](ACCEPTANCE.md#pokrycie-czynności-autora-przez-e2e)
-- **Otwarte ustalenia:** szczegóły wyprawy pomijają m.in. „Kogo szukam”, style i długość elastycznego wyjazdu; brak przejścia do profilu organizatora. Próba wejścia do cudzego edytora wyświetla dwa komunikaty. To obserwacje Codex oczekujące na ocenę autora. Pozostaje ocena wygody na fizycznym telefonie. Skrajne długości tekstów i limit 50 przystanków oceniono w kodzie.
-- **Następne zadanie:** utrzymać ręczny odbiór pod http://127.0.0.1:3104 na bazie `travel_buddy_manual_4_20261128`. Po uwagach autora odtworzyć wskazane przypadki, wykonać uzgodnione poprawki i sprawdzić dotknięte ścieżki. Po wyraźnym potwierdzeniu zapisać decyzję odbiorową. Etap 5 wymaga osobnego rozpoczęcia.
-- **Git przy przekazaniu:** gałąź `main`, HEAD `f583371` (General fixes/updates to documentation), zgodny z lokalnym wskaźnikiem `origin/main`. Niezacommitowane zmiany dotyczą wyłącznie `docs/STATUS.md` i `docs/ACCEPTANCE.md`; oba poza indeksem. Rozszerzone testy i zasady odbioru są już w HEAD.
+**Model, API i reguły po etapie 4.** V14 zachowuje minimum dwóch osób łącznie z organizatorem i granicę SMALLINT (32767). Nowe kwoty PLN są dodatnie z dokładnością do grosza. Historyczne zera pozostają do korekty zgodnej z blokadą warunków, V15 poprawia budżety demo. V16 zapisuje UUID awatara i uporządkowane UUID zdjęć wyprawy. PhotoStore przechowuje lokalnie przeskalowane JPEG bez EXIF, a odczyt pliku sprawdza widoczność zasobu. Szkic wymaga pola lub zdjęcia. V17 utrwala fakt zgłoszenia, V18 uzupełnia profil demonstracyjny. POST /api/v1/trips/{id}/unpublish przywraca OPEN do DRAFT przed pierwszym zgłoszeniem pod blokadą wyprawy, z kontrolą sesji, właściciela, CSRF i wersji. Ponowna publikacja wymaga pełnej walidacji. GET /api/v1/trips przyjmuje m.in. country=PL,SK (OR między krajami). GET /api/v1/trips/{id}/participants zasila pełne publiczne profile wprost na stronie wyprawy. Wspólny komponent pokazuje organizatora na początku z oznaczeniem roli.
+
+**Ostatnie dowody.** 29 XI backend 39/39, osobny zestaw retencji i cyklu wyprawy 15/15, końcowe powtórzenie cyklu 3/3. Przeszły scenariusze Chromium PL/EN, filtry, skład grupy, pięć odczytów SSR, typecheck i build. 30 XI Chromium sprawdził uwagę 17 w PL przy 1100 px i EN przy 390 px oraz na adresie odbioru. Typecheck, build i git diff --check przeszły. Fizyczny telefon pozostaje osobną próbą. Wcześniejsze sprawdzenia etapów zebrano w archiwum poniżej.
+
+**Git.** main i lokalny wskaźnik origin/main wskazują eaac244. Poprawki 1–16 są w HEAD. W indeksie są dodane docs/ODBIOR-4-UWAGA-17.md i frontend/app/components/PublicTravelerProfile.vue. Poza indeksem są zmiany w docs/ACCEPTANCE.md, docs/STATUS.md, frontend/app/components/ParticipantsList.vue i frontend/app/pages/profiles/[id].vue. Przy wznowieniu sprawdź git status --short --branch i zachowaj oba zestawy zmian.
+
+### Zakres ponownego odbioru etapu 5
+
+1. Przeczytaj AGENTS.md i docs/INSTRUKCJE-ODBIORU.md. Zachowaj bazę etapu 4 travel_buddy_manual_4_20261128 i jej zdjęcia. Przygotuj osobną lokalną bazę ręcznego odbioru etapu 5, wykonaj migracje i zapisz sprawdzony adres oraz nazwę bazy w ACCEPTANCE.md.
+2. Przygotuj oddzielne sesje organizatora A, podróżników B i C oraz gościa. Przejdź od rejestracji i publikacji przez zgłoszenie, decyzje, wycofanie i zamknięcie. Sprawdź licznik miejsc, skład publicznej listy oraz odmowę cofnięcia publikacji od pierwszego zgłoszenia. Sprawdź ostatnie miejsce i blokadę warunków po pierwszej akceptacji.
+3. Dokończ próbę kontaktów odłożoną z etapu 3. Po akceptacji B i C sprawdź dostęp A↔B i A↔C oraz odmowę B↔C. Przed decyzją, po odrzuceniu i po wycofaniu sprawdź odmowę. Po zamknięciu wyprawy zaakceptowana relacja zachowuje dostęp. Gość widzi wyłącznie publiczne dane. Codex sprawdza też prywatność HTML/SSR i API.
+4. Wykorzystaj wcześniejsze wyniki etapu 5 (14 XI backend 44/44 i E2E PL/EN 2/2). Zapisz nowy wynik techniczny i luki, przekaż autorowi krótką ścieżkę UX PL/EN według wzoru odbioru i poczekaj na jego decyzję. Etapy 6–9 mają odrębny zakres.
 
 Etapy 8A–8H rozwijają bezpieczeństwo, zaufanie, dopasowanie i organizację podróży. Wdrożenie oraz zamknięta beta należą do etapu 9.
 
