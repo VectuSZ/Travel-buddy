@@ -457,3 +457,19 @@ Liczba osób obejmuje organizatora i mieści się w zakresie 2–32767. Nowe kwo
 PhotoStore zapisuje wyłącznie przeskalowane obrazy JPEG, bez metadanych wejścia. PostgreSQL przechowuje identyfikator awatara i uporządkowaną tablicę maksymalnie pięciu zdjęć wyprawy. Usunięcie rekordu lub zastąpienie zdjęcia od razu odbiera dostęp przez API. Co godzinę zadanie usuwa niepowiązane pliki starsze niż godzina, także po wycofanym zapisie. Każdy schemat otrzymuje własny katalog. Zdjęcie profilowe jest opcjonalne i nie potwierdza tożsamości.
 
 Przy edycji opublikowanego ogłoszenia z historycznym zerem formularz pomija niezmienioną granicę w PATCH. Organizator może zmienić inne dozwolone pola. Jawne przesłanie zera jest błędem. Blokada warunków po pierwszej akceptacji obejmuje również taki historyczny budżet. Przy ponownej publikacji obie granice muszą być dodatnie.
+
+## 2 XII 2026 — poprawki odbiorowe etapu 5
+
+Publiczny spis uczestników zawiera profile. Prywatną listę z kontaktami pobiera zalogowany klient dla jednej wyprawy. Nowe zgłoszenie przekazuje zgodę z formularza. Zgłoszenie bez tej zgody, również historyczne, zachowuje dotychczasowy zakres organizator–uczestnik. Osoba przyjęta wcześniej może rozszerzyć zgodę w prywatnym widoku danej wyprawy. Zgoda dotyczy jednej próby udziału.
+
+Po wycofaniu oczekującej prośby można złożyć kolejną z nową wiadomością. Odrzucenie i rezygnacja po przyjęciu są ostateczne. Częściowy indeks chroni jedną blokującą próbę, a pierwotny rekord pozostaje w historii do usunięcia zgodnie z retencją.
+
+Wyprawa z zaakceptowanymi uczestnikami ma jedną prywatną propozycję opartą na wersji wyprawy. Zastąpienie propozycji tworzy nową rewizję i nowy zestaw głosów. Negatywna decyzja, anulowanie, zmiana składu i zamknięcie kończą propozycję bez modyfikowania publicznej treści. Limit miejsc można zmienić od razu w granicach zajętości. Zmiana limitu unieważnia propozycję opartą na poprzedniej wersji. Akceptacja wszystkich uczestników stosuje nową treść atomowo.
+
+### Do przemyślenia
+
+- **8C** — komu i kiedy udostępniać kontakty po wprowadzeniu komunikatora?
+- **8C** — czy po uruchomieniu czatu grupowego zewnętrzne kanały powinny być udostępniane wyłącznie z inicjatywy użytkownika?
+- **8D** — czy moment ujawnienia kontaktu powiązać ze wzajemnym potwierdzeniem wyjazdu?
+- **8C/8H** — jak powinny wyglądać panel organizatora i prywatna grupa po zmianie UI?
+- **8D/8H** — jak wykorzystać wersje ustaleń w planowaniu, prezentować zmiany dużej grupie, powiadamiać o nich i określać ich istotność? Wymaga dalszej walidacji UX.

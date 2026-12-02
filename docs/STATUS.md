@@ -1,6 +1,10 @@
 # Status projektu
 
-## Przekazanie do nowej sesji — 30 listopada 2026
+## 2 grudnia 2026 — ponowny odbiór poprawek 5
+
+Autor zgłosił 14 uwag. Bieżące zasady obejmują prywatną grupę ze zgodami, głosowania i możliwość ponowienia wycofanego oczekującego zgłoszenia. Punkt wznowienia to [scenariusze 5R-A–5R-G](ACCEPTANCE.md#ponowny-odbiór-14-uwag-etapu-5--2-xii-2026). Etap 5 oczekuje na decyzję autora, etap 6 czeka.
+
+## Archiwalne przekazanie — 30 listopada 2026
 
 **Następne zadanie to ponowny ręczny odbiór etapu 5.** Autor zakończył odbiór etapów 1, 2A, 2B, 3 i 4, włącznie z 17 uwagami do etapu 4. Decyzja autora i wyniki poszczególnych poprawek są w [rejestrze odbioru](ACCEPTANCE.md#decyzja-autora-i-punkt-wznowienia).
 

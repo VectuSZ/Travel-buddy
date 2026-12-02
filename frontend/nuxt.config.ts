@@ -2,6 +2,10 @@ export default defineNuxtConfig({
  compatibilityDate: '2026-11-06',
  modules: ['@nuxtjs/i18n'],
  routeRules: {
+   '/group/**': { headers: { 'Cache-Control': 'private, no-store' } },
+   '/en/group/**': { headers: { 'Cache-Control': 'private, no-store' } },
+   '/my-applications': { headers: { 'Cache-Control': 'private, no-store' } },
+   '/en/my-applications': { headers: { 'Cache-Control': 'private, no-store' } },
    '/moderation': { headers: { 'Cache-Control': 'private, no-store' } },
    '/en/moderation': { headers: { 'Cache-Control': 'private, no-store' } },
    '/report': { headers: { 'Cache-Control': 'private, no-store' } },

@@ -10,6 +10,7 @@ import java.time.*;
 import java.util.*;
 @ApplicationScoped
 public class TripService {
+ @Inject ProposalService proposals;
  @Inject PhotoStore photoStore;
  @Inject ProfileService profiles;
  @org.eclipse.microprofile.config.inject.ConfigProperty(name="trips.publish-per-day",defaultValue="3") int perDay;
@@ -47,9 +48,10 @@ public class TripService {
   if(s.length()>max || s.contains("<") || s.contains(">"))bad(key);
   return s.isEmpty()?null:s;
  }
- void content(Trip t,JsonNode n) {
+ void content(Trip t,JsonNode n) { content(t,n,t.photos); }
+ void content(Trip t,JsonNode n,UUID[] availablePhotos) {
   fields(n,Set.of("version","title","itinerary","lookingFor","contentLanguage","dateMode","dateFrom","dateTo","durationDays","targetPeople","budgetMin","budgetMax","styles","locations","photos"));
-  if(n.has("photos"))t.photos=photoStore.replace(n.get("photos"),t.photos,5);
+  if(n.has("photos"))t.photos=photoStore.replace(n.get("photos"),availablePhotos,5);
   for(String key:List.of("title","itinerary","lookingFor","contentLanguage","dateMode")) if(n.has(key)) {
    int max=switch(key){case "title"->120;case "itinerary"->10000;case "lookingFor"->2000;case "contentLanguage"->35;default->16;};
    String value=text(n.get(key),max,key);
@@ -101,12 +103,21 @@ public class TripService {
  }
  @Transactional public TripView patch(User u,UUID id,JsonNode n) {
   lock(u);Trip t=own(u,id);version(t,n);if("CLOSED".equals(t.status))throw new AuthProblem(409,"TRIP_CLOSED");
-  if(t.firstAcceptedAt!=null){
-   var before=view(t);var oldTarget=t.targetPeople;
-   content(t,n);
-   var after=view(t);
-   if(!java.util.Objects.equals(before.dateMode(),after.dateMode())||!java.util.Objects.equals(before.dateFrom(),after.dateFrom())||!java.util.Objects.equals(before.dateTo(),after.dateTo())||!java.util.Objects.equals(before.durationDays(),after.durationDays())||(after.budgetMin()==null||before.budgetMin().compareTo(after.budgetMin())!=0)||(after.budgetMax()==null||before.budgetMax().compareTo(after.budgetMax())!=0)||!before.locations().stream().map(TripView.Location::countryCode).toList().equals(after.locations().stream().map(TripView.Location::countryCode).toList())||t.targetPeople==null||t.targetPeople<oldTarget)throw new AuthProblem(409,"TRIP_TERMS_LOCKED");
-  }else content(t,n);
+  long occupied=1+TripApplication.count("tripId=?1 and status='ACCEPTED'",id);
+  if(occupied>1){
+   TripProposal previous=TripProposal.findById(id);
+   var input=(com.fasterxml.jackson.databind.node.ObjectNode)n;
+   var allowed=new HashSet<>(ProposalService.FIELDS);allowed.add("version");allowed.add("targetPeople");fields(input,allowed);
+   if(input.has("targetPeople") && (!input.path("targetPeople").isIntegralNumber() || !input.path("targetPeople").canConvertToInt()))bad("TARGET_PEOPLE");
+   if(input.has("targetPeople") && input.path("targetPeople").intValue()!=t.targetPeople){
+    var capacity=input.deepCopy().retain("targetPeople");content(t,capacity);
+    if(t.targetPeople==null || t.targetPeople<occupied)throw new AuthProblem(409,"TRIP_FULL");
+    TripProposal.delete("tripId",id);
+    Trip.getEntityManager().flush();
+   }
+   proposals.propose(t,input,previous);return view(t);
+  }
+  content(t,n);
   if(t.targetPeople!=null && t.targetPeople<1+TripApplication.count("tripId = ?1 and status = 'ACCEPTED'",id))throw new AuthProblem(409,"TRIP_FULL");
   if("OPEN".equals(t.status))complete(t,false);else requireDraftContent(t);t.updatedAt=Instant.now();Trip.getEntityManager().flush();return view(t);
  }
@@ -129,6 +140,7 @@ public class TripService {
   t.status="DRAFT"; t.updatedAt=Instant.now(); Trip.getEntityManager().flush(); return view(t);
  }
  public static void close(Trip t,Instant now) {
+  TripProposal.delete("tripId",t.id);
   t.status="CLOSED";t.closedAt=now;t.updatedAt=now;
   TripApplication.update("status = 'REJECTED', decidedAt = ?1, updatedAt = ?1 where tripId = ?2 and status = 'PENDING'",now,t.id);
  }

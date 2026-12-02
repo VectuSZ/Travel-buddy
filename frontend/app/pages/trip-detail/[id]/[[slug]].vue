@@ -3,6 +3,9 @@ import {countryName} from '~/utils/countries'
 import {tripUrl} from '~/utils/tripUrl'
 import type {Trip} from '../../../../shared/trip'
 defineI18nRoute({paths:{pl:'/pl/wyprawy/[id]/[[slug]]',en:'/trips/[id]/[[slug]]'}})
+const {account,ready}=useAuth()
+const viewer=ref<string|null>(null)
+watch(account,async (session,_,cleanup)=>{let current=true;cleanup(()=>{current=false});viewer.value=null;if(session){const me=await $fetch<{userId:string}>('/api/v1/me',{cache:'no-store'}).catch(()=>null);if(current)viewer.value=me?.userId??null}},{immediate:true})
 const path=useLocalePath()
 const route=useRoute(),{t,locale}=useI18n()
 const {data,error,refresh}=await useFetch<Trip & {remainingPlaces:number}>(()=>'/api/v1/trips/'+route.params.id)
@@ -18,7 +21,7 @@ useHead(()=>({title:(data.value?.title||t('trips'))+' — Travel Buddy',link:[{r
 <p v-if="data.organizer"><TravelerAvatar :person="data.organizer"/> {{ t('owner.organizer') }} · <NuxtLink :to="path('/profiles/'+data.organizer.userId)">{{ data.organizer.displayName }}</NuxtLink></p>
 <p>{{ data.locations.map(l=>countryName(l.countryCode,locale)+(l.city?' ('+l.city+')':'')).join(' → ') }}</p>
 <p>{{ t('owner.range',{from:tripDate(data.startDate,locale),to:tripDate(data.endDate,locale)}) }}</p><p v-if="data.dateMode==='FLEXIBLE'">{{ t('search.flexible') }}</p><p>{{ data.budgetMin }}–{{ data.budgetMax }} PLN · {{ t('search.perPerson') }}</p>
-<p :lang="data.contentLanguage">{{ data.description }}</p></article><ParticipantsList v-if="data" :trip-id="data.id" :capacity="data.targetPeople" :remaining-places="data.remainingPlaces" /><ClientOnly><ApplicationsPanel v-if="data" :trip-id="data.id" :trip-status="data.status" :remaining-places="data.remainingPlaces" @availability-changed="refresh()" /></ClientOnly></template>
+<p :lang="data.contentLanguage">{{ data.description }}</p></article><ParticipantsList v-if="data" :trip-id="data.id" :capacity="data.targetPeople" :remaining-places="data.remainingPlaces" /><ClientOnly><ApplicationsPanel v-if="data && ready && (!account || (viewer && viewer!==data.organizer?.userId))" :key="data.id+viewer" :trip-id="data.id" :trip-status="data.status" :remaining-places="data.remainingPlaces" @availability-changed="refresh()" /></ClientOnly></template>
 
 <style scoped>
 .gallery img{max-width:100%;max-height:25rem;object-fit:contain}h1{margin-bottom:.5rem}.trip-status{display:inline-block;padding:.25rem .8rem;border-radius:1rem;background:#e4e6e6;color:#353d3b}.available{background:#d8efdf;color:#17562b}

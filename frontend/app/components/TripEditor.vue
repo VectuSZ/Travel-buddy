@@ -1,4 +1,6 @@
 <script setup lang="ts">
+const confirmation=ref<InstanceType<typeof ConfirmDialog>>()
+import ConfirmDialog from "./ConfirmDialog.vue"
 import {languageCodes,styleCodes} from '~/utils/profileCodes'
 import type {OwnedTrip,TripFields} from '../../shared/owned-trip'
 const {t}=useI18n(),path=useLocalePath(),route=useRoute()
@@ -6,7 +8,15 @@ const {write}=useTripApi()
 const id=ref(typeof route.query.id==='string'?route.query.id:''),version=ref(0),state=ref('DRAFT')
 const loading=ref(true),loaded=ref(false),busy=ref(false),error=ref(''),saved=ref(false)
 const noticeAttempt=ref(0)
-const publishDialog=ref<HTMLDialogElement>()
+const occupied=ref(1),editingProposal=ref(false)
+function editProposal(fields:Record<string,unknown>,baseVersion:number){
+ if(version.value!==baseVersion){error.value='conflict';return}
+ fill({...payload(),...fields,id:id.value,status:'OPEN',version:baseVersion} as OwnedTrip)
+ editingProposal.value=true
+}
+async function publish(){
+ if(await confirmation.value?.ask(t('owner.confirmPublish'),t('owner.publishTrip')))await save(true)
+}
 const errors=ref<Record<string,string>>({})
 const form=reactive({title:'',itinerary:'',lookingFor:'',contentLanguage:'',dateMode:'',dateFrom:'',dateTo:'',durationDays:'' as string|number,targetPeople:'' as string|number,budgetMin:'' as string|number,budgetMax:'' as string|number,styles:[] as string[],locations:[] as {countryCode:string;city:string}[]})
 const readingPhotos=ref(false)
@@ -18,6 +28,7 @@ function preserveLegacyAmount(key:'budgetMin'|'budgetMax',value:number|null){
  return state.value==='OPEN' && legacyZero[key] && value===0
 }
 function fill(data:OwnedTrip){
+ editingProposal.value=false
  for(const key of ['budgetMin','budgetMax'] as const)legacyZero[key]=data[key]===0
  photos.value=[...data.photos];id.value=data.id;version.value=data.version;state.value=data.status
  for(const key of textFields)form[key]=data[key]||''
@@ -51,6 +62,10 @@ async function load(){
  try{
   if(id.value)fill(await $fetch<OwnedTrip>('/api/v1/me/trips/'+id.value,{cache:'no-store',retry:0}))
   else await $fetch('/api/v1/auth/session',{cache:'no-store',retry:0})
+  if(state.value==='OPEN'){
+   const inventory=await $fetch<{targetPeople:number;remainingPlaces:number}>('/api/v1/trips/'+id.value)
+   occupied.value=inventory.targetPeople-inventory.remainingPlaces
+  }
   loaded.value=true;errors.value={};saved.value=false
  }catch(e){handle(e)}finally{loading.value=false}
 }
@@ -69,6 +84,7 @@ function validate(complete:boolean){
  for(const key of textFields)if(/[<>]/.test(form[key]))errors.value[key]='invalid'
  if(p.locations.some(l=>!l.countryCode || /[<>]/.test(l.city||'')))errors.value.locations='invalid'
  if(p.targetPeople!==null && (!Number.isInteger(p.targetPeople)||p.targetPeople<2||p.targetPeople>32767))errors.value.targetPeople='peopleError'
+ if(p.targetPeople!==null && p.targetPeople<occupied.value)errors.value.targetPeople='capacityError'
  if(p.dateFrom&&p.dateTo&&p.dateFrom>p.dateTo)errors.value.dateTo='datesError'
  if(p.durationDays!==null && (!Number.isInteger(p.durationDays)||p.durationDays<1||p.durationDays>32767||(p.dateFrom&&p.dateTo&&p.durationDays>(Date.parse(p.dateTo)-Date.parse(p.dateFrom))/86400000+1)))errors.value.durationDays='durationError'
  for(const key of ['budgetMin','budgetMax'] as const)if(p[key]!==null && (!Number.isFinite(p[key])||p[key]!<0||p[key]!>99999999.99||Math.abs(p[key]!*100-Math.round(p[key]!*100))>0.00001))errors.value[key]='budgetError'
@@ -101,7 +117,7 @@ async function save(publish=false){
  }finally{busy.value=false}
 }
 async function close(){
- if(busy.value || !window.confirm(t('owner.confirmClose')))return
+ if(busy.value || !await confirmation.value?.ask(t('owner.confirmClose'),t('owner.close')))return
  busy.value=true;error.value=''
  try{fill(await write<OwnedTrip>('/api/v1/trips/'+id.value+'/close',{version:version.value}));saved.value=true}
  catch(e){handle(e)}finally{busy.value=false}
@@ -113,7 +129,7 @@ function move(index:number,delta:number){
 }
 onMounted(load)
 </script>
-<template>
+<template><ConfirmDialog ref="confirmation"/>
  <NuxtLink :to="path('/my-trips')">{{ t('owner.mine') }}</NuxtLink>
  <p v-if="loading" role="status">{{ t('loading') }}</p>
  <FormNotice :key="error+noticeAttempt" v-if="error" role="alert">{{ t('owner.'+error) }}
@@ -126,8 +142,9 @@ onMounted(load)
  <template v-if="loaded">
  <p>{{ t('owner.'+state) }}</p><FormNotice :key="noticeAttempt" v-if="saved" role="status">{{ t(state==='DRAFT'?'owner.draftSaved':'owner.saved') }}</FormNotice>
  <NuxtLink v-if="id&&state!=='DRAFT'" :to="path('/trips/'+id)">{{ t('owner.public') }}</NuxtLink>
+ <ProposalPanel v-if="occupied>1" :key="version" :trip-id="id" organizer editable @edit="editProposal"/><p v-if="occupied>1">{{ t('applications.voteHint') }}</p>
  <form novalidate @submit.prevent="save(false)"><fieldset :disabled="busy||state==='CLOSED'||loading">
- <PhotoPicker @reading="readingPhotos=$event" v-model="photos" :limit="5" :base="'/api/v1/trips/'+id+'/photos/'"/>
+ <PhotoPicker @reading="readingPhotos=$event" v-model="photos" :limit="5" :base="'/api/v1/trips/'+id+(editingProposal?'/proposal/photos/':'/photos/')"/>
  <label v-for="key in textFields" :key="key">{{ t('owner.'+key) }}
   <input v-if="key==='title'" v-model="form[key]" :name="key" maxlength="120">
   <textarea v-else v-model="form[key]" :name="key" :maxlength="key==='itinerary'?10000:2000" rows="4"/>
@@ -148,13 +165,12 @@ onMounted(load)
  <fieldset><legend>{{ t('profile.styles') }}</legend><label v-for="code in styleCodes" :key="code" class="choice"><input v-model="form.styles" type="checkbox" name="styles" :value="code">{{ t('profile.styleLabels.'+code) }}</label><p v-if="errors.styles" class="field-error">{{ t('owner.'+errors.styles) }}</p></fieldset>
  <label>{{ t('owner.dateMode') }}<select v-model="form.dateMode" name="dateMode"><option value="">{{ t('owner.choose') }}</option><option value="EXACT">{{ t('owner.EXACT') }}</option><option value="FLEXIBLE">{{ t('owner.FLEXIBLE') }}</option></select><span v-if="errors.dateMode" class="field-error">{{ t('owner.'+errors.dateMode) }}</span></label>
  <label v-for="key in (['dateFrom','dateTo'] as const)" :key="key">{{ t('owner.'+key) }}<input v-model="form[key]" :name="key" type="date"><span v-if="errors[key]" class="field-error">{{ t('owner.'+errors[key]) }}</span></label>
- <template v-for="key in numberFields" :key="key"><label v-if="key!=='durationDays'||form.dateMode==='FLEXIBLE'">{{ t('owner.'+key) }}<NumericInput v-model="form[key]" :name="key" :min="key.startsWith('budget')?0.01:key==='targetPeople'?2:1" :max="key.startsWith('budget')?99999999.99:32767" :step="key.startsWith('budget')?0.01:1"/><small v-if="key==='targetPeople'">{{ t('owner.peopleHint') }}</small><span v-if="errors[key]" class="field-error">{{ t('owner.'+errors[key]) }}</span></label></template>
- <button type="submit" :disabled="readingPhotos||error==='conflict'">{{ t(state==='DRAFT'?'owner.saveDraft':'owner.save') }}</button>
- <button v-if="state==='DRAFT'" type="button" :disabled="readingPhotos||error==='conflict'" @click="publishDialog?.showModal()">{{ t('owner.publish') }}</button>
+ <template v-for="key in numberFields" :key="key"><label v-if="key!=='durationDays'||form.dateMode==='FLEXIBLE'">{{ t('owner.'+key) }}<NumericInput v-model="form[key]" :name="key" :min="key.startsWith('budget')?0.01:key==='targetPeople'?Math.max(2,occupied):1" :max="key.startsWith('budget')?99999999.99:32767" :step="key.startsWith('budget')?0.01:1"/><small v-if="key==='targetPeople'">{{ t('owner.peopleHint') }}</small><span v-if="errors[key]" class="field-error">{{ t('owner.'+errors[key]) }}</span></label></template>
+ <button type="submit" :disabled="readingPhotos||error==='conflict'">{{ t(state==='DRAFT'?'owner.saveDraft':occupied>1?'applications.submitChanges':'owner.save') }}</button>
+ <button v-if="state==='DRAFT'" type="button" :disabled="readingPhotos||error==='conflict'" @click="publish()">{{ t('owner.publish') }}</button>
  </fieldset></form>
- <dialog ref="publishDialog" aria-labelledby="publish-question"><form method="dialog"><p id="publish-question">{{ t('owner.confirmPublish') }}</p><button autofocus>{{ t('owner.cancel') }}</button><button type="button" :disabled="busy" @click="publishDialog?.close();save(true)">{{ t('owner.publishTrip') }}</button></form></dialog>
  <button v-if="state==='OPEN'" type="button" :disabled="busy" @click="close">{{ t('owner.close') }}</button>
  </template>
-<ClientOnly><ApplicationsPanel v-if="id" :key="id+state" :trip-id="id" organizer /></ClientOnly>
+
 </template>
 <style scoped>textarea,select{box-sizing:border-box;width:100%;font:inherit;padding:10px}.choice{display:inline-flex;gap:6px;margin:8px}.field-error{display:block;color:#9b2525}.location{padding:12px;border:1px solid #ccc;margin:12px 0}button{margin:6px}small{display:block}</style>

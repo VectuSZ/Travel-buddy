@@ -1,68 +1,116 @@
-import {test,expect} from '@playwright/test'
-for(const lang of ['pl','en']){
- test('application acceptance, contacts and rejection '+lang,async({browser})=>{
-  const prefix=lang==='en'?'/en':'',en=lang==='en',stamp=Date.now()
-  const contexts=await Promise.all([browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'}),browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'}),browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'})])
+import {test, expect} from '@playwright/test'
+
+for(const language of ['pl','en']){
+ test('trip applications and group vote '+language,async({browser})=>{
+  test.setTimeout(180_000)
+  const en=language==='en',prefix=en?'/en':'',text=(pl:string,english:string)=>en?english:pl
+  const baseURL=process.env.E2E_BASE_URL||'http://localhost:3000'
+  const contexts=await Promise.all(['A','B','C','guest','D'].map(()=>browser.newContext({baseURL,viewport:{width:en?390:1100,height:844}})))
   try{
-   const pages=await Promise.all(contexts.map(c=>c.newPage()))
-   const write=async(index:number,url:string,data:object,method='POST')=>{
-    const request=contexts[index]!.request
-    const csrf=await (await request.get('/api/v1/auth/csrf')).json()
-    return request.fetch(url,{method,data,headers:{Origin:process.env.E2E_BASE_URL||'http://localhost:3000','X-CSRF-TOKEN':csrf.token}})
+   const pages=await Promise.all(contexts.map(ctx=>ctx.newPage()))
+   const [owner,b,c,guest]=pages as [typeof pages[number],typeof pages[number],typeof pages[number],typeof pages[number]]
+   const outsider=pages[4]!
+   for(const [index,page] of [owner,b,c,outsider].entries()){
+    await page.goto(prefix+'/register')
+    await page.locator('[name=email]').fill('user'+index+'@example.test')
+    for(const field of ['password','confirmation'])await page.locator('[name='+field+']').fill('Travel buddy testing 2027!')
+    await page.locator('[type=checkbox]').check();await page.locator('[type=submit]').click()
+    await page.locator('[name=displayName]').fill('Traveler '+index)
+    await page.locator('[name=age]').fill('32');await page.locator('[name=languages][value=pl]').check()
+    await page.locator('[name=travelStyles][value=trekking]').check();await page.locator('#profile [type=submit]').click()
+    await expect(page.locator('a[href*="/profiles/"]').first()).toBeVisible()
+    await page.locator('[name=contactEmail]').fill('secret'+index+'@example.test')
+    await page.locator('#contacts [type=submit]').click();await expect(page.locator('#contacts [role=status]')).toBeVisible()
    }
-   for(let i=0;i<3;i++){
-    const register=await write(i,'/api/v1/auth/register',{email:'application-'+stamp+'-'+i+'@example.test',password:'Long application password 123!',passwordConfirmation:'Long application password 123!',locale:lang,acceptTerms:true,termsVersion:'local-draft-2'})
-    expect(register.status()).toBe(201)
-    expect((await write(i,'/api/v1/me/profile',{version:0,displayName:'Participant '+i,age:30,languages:['pl'],travelStyles:['trekking']},'PATCH')).status()).toBe(200)
-    await write(i,'/api/v1/me/contacts',{contactEmail:'private-'+stamp+'-'+i+'@example.test'},'PUT')
+   await owner.goto(prefix+'/my-trips/edit')
+   for(const [field,value] of Object.entries({title:'Sudety',lookingFor:'Walkers',itinerary:'Walk together',dateFrom:'2027-07-01',dateTo:'2027-07-03',targetPeople:'3',budgetMin:'100',budgetMax:'300'}))await owner.locator('[name='+field+']').fill(value)
+   await owner.getByRole('button',{name:text('Dodaj lokalizację','Add location')}).click()
+   await owner.locator('[name=countryCode]').fill('PL');await owner.getByRole('option',{name:text('Polska','Poland'),exact:true}).click()
+   await owner.locator('[name=contentLanguage]').selectOption(language);await owner.locator('[name=dateMode]').selectOption('EXACT')
+   await owner.locator('[name=styles][value=trekking]').check()
+   await owner.getByRole('button',{name:text('Opublikuj','Publish'),exact:true}).click()
+   await owner.getByRole('dialog').getByRole('button',{name:text('Opublikuj wyprawę','Publish trip')}).click()
+   await expect(owner.locator('a[href*="/trips/"]').first()).toBeVisible()
+   const edit=owner.url(),id=new URL(edit).searchParams.get('id'),trip=prefix+'/trips/'+id
+   await owner.goto(trip);await expect(owner.getByRole('heading',{name:'Sudety'})).toBeVisible()
+   await expect(owner.locator('[name=applicationMessage]')).toHaveCount(0)
+   for(const page of [b,c,outsider]){
+    await page.goto(trip);await page.locator('[name=applicationMessage]').fill('Test message')
+    await page.locator('[name=applicationConsent]').check();await page.locator('button[type=submit]').filter({hasText:text('Wyślij zgłoszenie','Apply')}).click()
+    await expect(page.locator('main')).toContainText(text('Oczekujące','Pending'))
    }
-   const trip=await (await write(0,'/api/v1/trips',{title:'Application trip '+stamp,itinerary:'Walk together',lookingFor:'Travelers',contentLanguage:'en',dateMode:'EXACT',dateFrom:'2027-07-01',dateTo:'2027-07-03',targetPeople:2,budgetMin:100,budgetMax:500,styles:['trekking'],locations:[{countryCode:'PL'}]})).json()
-   expect((await write(0,'/api/v1/trips/'+trip.id+'/publish',{version:trip.version})).status()).toBe(200)
-   const [a,b,c]=pages
-   for(const p of [b!,c!]){
-    await p.goto(prefix+'/trips/'+trip.id)
-    await p.locator('[name=applicationMessage]').fill('Private message '+stamp)
-    await p.locator('[name=applicationConsent]').check()
-    await p.getByRole('button',{name:en?'Apply':'Wyślij zgłoszenie',exact:true}).click()
-    await expect(p.locator('main')).toContainText(en?'Pending':'Oczekujące')
+   await b.goto(prefix+'/my-applications')
+   const withdraw=text('Wycofaj zgłoszenie','Withdraw application')
+   await b.getByRole('button',{name:withdraw}).click()
+   await b.getByRole('dialog').getByRole('button',{name:withdraw}).click()
+   await expect(b.locator('main')).toContainText(text('Wycofane','Withdrawn'))
+   await b.goto(trip);await b.locator('[name=applicationMessage]').fill('Second message')
+   await b.locator('[name=applicationConsent]').check()
+   await b.getByRole('button',{name:text('Wyślij zgłoszenie','Apply'),exact:true}).click()
+   await expect(b.locator('[name=applicationMessage]')).toHaveCount(0)
+   await owner.goto(prefix+'/my-trips');await owner.locator('a[href*="/my-trips/applications/"]').click()
+   const stale=await contexts[0]!.newPage();await stale.goto(owner.url())
+   await expect(stale.locator('article').filter({hasText:'Traveler 3'})).toBeVisible()
+   for(const name of ['Traveler 1','Traveler 2']){
+    const row=owner.locator('article').filter({hasText:name}).filter({has:owner.getByRole('button',{name:text('Akceptuj','Accept'),exact:true})})
+    await row.getByRole('button',{name:text('Akceptuj','Accept'),exact:true}).click()
+    await owner.getByRole('dialog').getByRole('button',{name:text('Akceptuj','Accept'),exact:true}).click()
+    await expect(owner.locator('article').filter({hasText:name}).filter({hasText:text('Zaakceptowane','Accepted')})).toHaveCount(1)
    }
-   await a!.goto(prefix+'/my-trips/edit?id='+trip.id)
-   const incoming=a!.locator('article').filter({hasText:'Participant 1'})
-   await expect(incoming).toContainText('Private message '+stamp)
-   a!.once('dialog',d=>d.accept())
-   await incoming.getByRole('button',{name:en?'Accept':'Akceptuj',exact:true}).click()
-   await expect(incoming).toContainText(en?'Accepted':'Zaakceptowane')
-   await incoming.getByRole('button',{name:en?'Show contact':'Pokaż kontakt',exact:true}).click()
-   await expect(a!.locator('aside')).toContainText('private-'+stamp+'-1@example.test')
-   const rejected=a!.locator('article').filter({hasText:'Participant 2'})
-   await rejected.getByRole('button',{name:en?'Reject':'Odrzuć',exact:true}).click()
-   await expect(rejected).toContainText(en?'Rejected':'Odrzucone')
-   await b!.reload()
-   await expect(b!.locator('.trip-status')).toHaveText(en?'No places available':'Brak wolnych miejsc')
-   await a!.goto(prefix+'/trips/'+trip.id)
-   await expect(a!.locator('main')).toContainText(en?'No places available':'Brak wolnych miejsc')
-   await expect(a!.locator('[name=applicationMessage]')).toHaveCount(0)
-   await b!.getByRole('button',{name:en?'Show participants':'Pokaż uczestników'}).click()
-   await expect(b!.locator('main ul li').first()).toContainText('Participant 0')
-   await expect(b!.locator('main ul li').nth(1)).toContainText('Participant 1')
-   await expect(b!.locator('main ul li')).toHaveCount(2)
-   await b!.getByRole('button',{name:en?'Hide participants':'Ukryj uczestników'}).click()
-   await expect(b!.locator('main ul li')).toHaveCount(0)
-   await a!.goto(prefix+'/my-trips')
-   await expect(a!.getByRole('button',{name:en?'Unpublish':'Cofnij publikację'})).toBeDisabled()
-   await b!.getByRole('button',{name:en?'Show contact':'Pokaż kontakt',exact:true}).click()
-   await expect(b!.locator('aside')).toContainText('private-'+stamp+'-0@example.test')
-   const html=await (await b!.request.get(b!.url())).text()
-   expect(html).toContain('Participant 1')
-   expect(html).not.toContain('private-'+stamp)
-   expect(html).not.toContain('Private message '+stamp)
-   expect(html).not.toContain('application-'+stamp)
-   await b!.getByRole('button',{name:en?'Withdraw application':'Wycofaj zgłoszenie',exact:true}).click()
-   await expect(b!.locator('aside')).toHaveCount(0)
-   await expect(b!.locator('.trip-status')).toHaveText(en?'Open':'Otwarta')
-   await expect(b!.locator('main')).toContainText(en?'Withdrawn':'Wycofane')
-   await c!.goto(prefix+'/my-applications')
-   await expect(c!.locator('main')).toContainText(en?'Rejected':'Odrzucone')
-  }finally{await Promise.all(contexts.map(c=>c.close()))}
+   const otherRow=stale.locator('article').filter({hasText:'Traveler 3'})
+   await otherRow.getByRole('button',{name:text('Akceptuj','Accept'),exact:true}).click()
+   await stale.getByRole('dialog').getByRole('button',{name:text('Akceptuj','Accept'),exact:true}).click()
+   await expect(stale.getByRole('alert')).toContainText(text('Brak wolnych miejsc','No places available'))
+   await expect(otherRow.getByRole('button',{name:text('Akceptuj','Accept'),exact:true})).toBeDisabled()
+   await otherRow.getByRole('button',{name:text('Odrzuć','Reject'),exact:true}).click()
+   await outsider.goto(trip);await expect(outsider.locator('main')).toContainText(text('Odrzucone','Rejected'))
+   await guest.goto(trip);await guest.getByRole('link',{name:text('Pokaż uczestników','Show participants')}).click()
+   await expect(guest.locator('.traveler-profile')).toHaveCount(3)
+   await expect(guest.locator('.traveler-profile').first()).toContainText(text('Organizator wyprawy','Trip organizer'))
+   const html=await (await guest.request.get(guest.url())).text();expect(html).not.toContain('@example.test')
+   expect((await guest.request.get('/api/v1/trips/'+id+'/group')).status()).toBe(401)
+   await b.goto(prefix+'/my-applications');await b.locator('a[href*="/group/"]').click()
+   await expect(b.locator('main')).toContainText('secret2@example.test')
+   expect(await (await b.request.get(b.url())).text()).not.toContain('secret2@example.test')
+   await owner.goto(edit);await owner.locator('[name=title]').fill('New route')
+   const picture=await owner.evaluate(()=>{
+    const canvas=document.createElement('canvas')
+    canvas.width=16;canvas.height=16
+    return canvas.toDataURL('image/png').split(',')[1]!
+   })
+   await owner.locator('input[type=file]').setInputFiles({name:'route.png',mimeType:'image/png',buffer:Buffer.from(picture,'base64')})
+   await owner.locator('form[novalidate] button[type=submit]').click()
+   await expect(owner.getByRole('heading',{name:text('Propozycja zmiany wyprawy','Proposed trip changes')})).toBeVisible()
+   for(const voter of [b,c]){
+    await voter.goto(prefix+'/my-applications')
+    const preview=voter.locator('img[src*="/proposal/photos/"]')
+    await expect.poll(()=>preview.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBe(16)
+    const source=await preview.getAttribute('src')
+    expect((await guest.request.get(source!)).status()).toBe(401)
+    await voter.getByRole('button',{name:text('Akceptuj','Accept'),exact:true}).click()
+    await expect(voter.getByRole('status')).toContainText(text('Decyzja zapisana','Decision recorded'))
+   }
+   await guest.goto(trip);await expect(guest.getByRole('heading',{name:'New route'})).toBeVisible()
+   async function propose(title:string){
+    await owner.goto(edit);await owner.locator('[name=title]').fill(title)
+    await owner.locator('form[novalidate] button[type=submit]').click()
+    await expect(owner.getByRole('heading',{name:text('Propozycja zmiany wyprawy','Proposed trip changes')})).toBeVisible()
+   }
+   await propose('Declined title');await c.goto(prefix+'/my-applications')
+   await c.getByRole('button',{name:text('Odrzuć','Reject'),exact:true}).click()
+   await expect(c.getByRole('status')).toContainText(text('Decyzja zapisana','Decision recorded'))
+   await propose('Cancelled title');await owner.getByRole('button',{name:text('Anuluj','Cancel'),exact:true}).click()
+   await expect(owner.getByRole('heading',{name:text('Propozycja zmiany wyprawy','Proposed trip changes')})).toHaveCount(0)
+   await propose('Withdrawn voter')
+   await b.goto(prefix+'/my-applications')
+   await b.getByRole('button',{name:withdraw}).click();await b.keyboard.press('Escape')
+   await expect(b.getByRole('dialog')).toBeHidden();await b.getByRole('button',{name:withdraw}).click()
+   await b.getByRole('dialog').getByRole('button',{name:withdraw}).click()
+   await expect(b.locator('main')).toContainText(text('Wycofane','Withdrawn'))
+   expect((await b.request.get('/api/v1/trips/'+id+'/group')).status()).toBe(403)
+   await b.goto(trip);await expect(b.locator('[name=applicationMessage]')).toHaveCount(0)
+   await outsider.goto(trip);await expect(outsider.locator('[name=applicationMessage]')).toHaveCount(0)
+   await c.goto(prefix+'/my-applications');await expect(c.getByRole('button',{name:text('Akceptuj','Accept'),exact:true})).toHaveCount(0)
+  }finally{await Promise.all(contexts.map(ctx=>ctx.close()))}
  })
 }

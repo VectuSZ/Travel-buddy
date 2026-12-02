@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import static org.junit.jupiter.api.Assertions.*;
 import static io.restassured.RestAssured.given;
 @QuarkusTest
-class ModerationTest extends ApplicationServiceTest {
+class ModerationTest extends ApplicationFixture {
  @Inject ModerationService moderation;
  @Inject ReportChallenge challenge;
  @Inject io.quarkus.mailer.MockMailbox mailbox;

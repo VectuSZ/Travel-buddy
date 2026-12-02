@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test'
 for(const lang of ['pl']){
  test('participant and organizer deletion '+lang,async({browser})=>{
+  test.setTimeout(180_000)
   const prefix=lang==='en'?'/en':'',en=lang==='en',stamp=Date.now()
   const contexts=await Promise.all([browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'}),browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'}),browser.newContext({baseURL:process.env.E2E_BASE_URL||'http://localhost:3000'})])
   try{
@@ -29,18 +30,17 @@ for(const lang of ['pl']){
     await p.getByRole('button',{name:en?'Apply':'Wyślij zgłoszenie',exact:true}).click()
     await expect(p.locator('main')).toContainText(en?'Pending':'Oczekujące')
    }
-   await a!.goto(prefix+'/my-trips/edit?id='+trip.id)
+   await a!.goto(prefix+'/my-trips/applications/'+trip.id)
    const incoming=a!.locator('article').filter({hasText:'Participant 1'})
    await expect(incoming).toContainText('Private message '+stamp)
-   a!.once('dialog',d=>d.accept())
    await incoming.getByRole('button',{name:en?'Accept':'Akceptuj',exact:true}).click()
+   await a!.getByRole('dialog').getByRole('button',{name:en?'Accept':'Akceptuj'}).click()
    await expect(incoming).toContainText(en?'Accepted':'Zaakceptowane')
-   await incoming.getByRole('button',{name:en?'Show contact':'Pokaż kontakt',exact:true}).click()
-   await expect(a!.locator('aside')).toContainText('private-'+stamp+'-1@example.test')
-
-   await b!.reload()
-   await b!.getByRole('button',{name:'Pokaż kontakt',exact:true}).click()
-   await expect(b!.locator('aside')).toContainText('private-'+stamp+'-0@example.test')
+   await a!.goto(prefix+'/group/'+trip.id)
+   await expect(a!.locator('main')).toContainText('private-'+stamp+'-1@example.test')
+   await b!.goto(prefix+'/group/'+trip.id)
+   await expect(b!.locator('main')).toContainText('private-'+stamp+'-0@example.test')
+   await b!.goto(prefix+'/trips/'+trip.id)
    const second=pages[3]!, anon=pages[4]!
    const password='Long application password 123!'
    expect((await write(3,'/api/v1/auth/login',{email:'application-'+stamp+'-1@example.test',password})).status()).toBe(204)

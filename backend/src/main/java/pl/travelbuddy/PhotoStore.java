@@ -76,7 +76,7 @@ public class PhotoStore {
    for(Path path:entries){
     if(Files.getLastModifiedTime(path).toInstant().isAfter(Instant.now().minusSeconds(3600)))continue;
     UUID id=UUID.fromString(path.getFileName().toString().replace(".jpg",""));
-    var used=em.createNativeQuery("SELECT EXISTS(SELECT 1 FROM {h-schema}trips WHERE :id=ANY(photos) UNION ALL SELECT 1 FROM {h-schema}traveler_profiles WHERE photo=:id)",Boolean.class).setParameter("id",id).getSingleResult();
+    var used=em.createNativeQuery("SELECT EXISTS(SELECT 1 FROM {h-schema}trips WHERE :id=ANY(photos) UNION ALL SELECT 1 FROM {h-schema}trip_proposals WHERE :id=ANY(photos) UNION ALL SELECT 1 FROM {h-schema}traveler_profiles WHERE photo=:id)",Boolean.class).setParameter("id",id).getSingleResult();
     if(Boolean.FALSE.equals(used))Files.deleteIfExists(path);
    }
   }

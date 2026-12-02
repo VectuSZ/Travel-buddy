@@ -9,7 +9,7 @@ Docelowe miejsce w repozytorium: `docs/PLAN.md`.
 **Najpierw budujemy i testujemy produkt wyłącznie lokalnie na macOS. Wdrożenie nastąpi dopiero, gdy produkt będzie użyteczny.**
 
 - Setup narzędzi i lokalnego repozytorium został wykonany przez autora. Nie zakładaj, że istnieje już kod aplikacji — sprawdź repozytorium.
-- Etapy 1–7B są zaimplementowane lokalnie. Autor odebrał 1 i 2A, obecnie odbiera 2B. Stan odbiorów dokumentują STATUS.md i ACCEPTANCE.md.
+- Etapy 1–7B są zaimplementowane lokalnie. Autor odebrał 1, 2A, 2B, 3 i 4. Trwa ponowny odbiór poprawek etapu 5. Stan odbiorów dokumentują STATUS.md i ACCEPTANCE.md.
 - Ten dokument opisuje cały kierunek produktu. **Nie jest poleceniem implementacji całego MVP w jednym zadaniu.** Realizuj tylko etap wskazany w aktualnym poleceniu.
 - Instrukcje pracy z kodem znajdują się w głównym `AGENTS.md`.
 - Istotne decyzje i odstępstwa zapisuj w `docs/DECISIONS.md`, a rzeczywiste polecenia uruchamiania w `README.md`.
@@ -58,12 +58,12 @@ W etapie 4 profil ma jedno opcjonalne zdjęcie, a wyprawa uporządkowaną galeri
 - Użytkownicy 18+, wiek deklarowany; bez weryfikacji dokumentów.
 - Wyjazdy prywatne. Płatne oferty komercyjnych organizatorów poza MVP.
 - Organizator jest uczestnikiem. `target_people` obejmuje organizatora.
-- Kontakty po akceptacji widoczne w obu kierunkach **organizator ↔ zaakceptowany uczestnik**. Pozostali uczestnicy nie otrzymują automatycznie kontaktów do siebie.
+- Prywatną listę grupy widzą aktywny organizator i zaakceptowani uczestnicy tej wyprawy. Ujawnienie kontaktów między uczestnikami wymaga ich zgody na zasady grupowe. Starsze zgłoszenia zachowują dostęp w parze z organizatorem i mogą osobno wyrazić zgodę.
 - Publiczne uczestnictwo jest jasno komunikowane przed zgłoszeniem.
 - Budżet oznacza orientacyjny koszt całego wyjazdu na osobę; w MVP waluta PLN.
 - Plan to zwykły tekst i uporządkowane lokalizacje, bez szczegółowego harmonogramu dnia.
 - Brak ponownego zgłaszania po odrzuceniu lub wycofaniu w MVP.
-- Po pierwszej akceptacji nie można zmienić krajów, dat ani budżetu. Można edytować opis i zwiększyć liczbę miejsc.
+- Przy zaakceptowanych uczestnikach edycja treści wyprawy wymaga jednomyślnej akceptacji propozycji. Limit miejsc można zmienić od razu do liczby co najmniej równej zajętym miejscom.
 
 ### 1.4. Stack
 
@@ -173,7 +173,7 @@ Wiek jest deklarowany, z datą aktualizacji; bez dokładnej daty urodzenia. Po r
 | --- | --- | --- |
 | `trips` | `id uuid`, `organizer_id uuid → users`, `title varchar(120)?`, `slug varchar(160)?`, `content_language varchar(35)?`, `itinerary text?`, `looking_for varchar(2000)?`, `date_mode varchar(16)?` EXACT/FLEXIBLE, `date_from date?`, `date_to date?`, `duration_days smallint?`, `target_people smallint?`, `budget_min numeric(10,2)?`, `budget_max numeric(10,2)?`, `currency char(3)` PLN, `styles text[]`, `status varchar(16)` DRAFT/OPEN/CLOSED, `moderation_status varchar(16)` VISIBLE/HIDDEN, `published_at timestamptz?`, `closed_at timestamptz?`, `version integer`, znaczniki czasu | FK organizatora; CHECK zakresów; dodatkowe indeksy listy poniżej |
 | `trip_locations` | `id uuid`, `trip_id uuid → trips`, `position smallint`, `country_code char(2)`, `city varchar(120)?` | UNIQUE `(trip_id, position)`; indeks `(country_code, trip_id)` |
-| `applications` | `id uuid`, `trip_id uuid → trips`, `applicant_id uuid → users`, `message varchar(2000)`, `status varchar(16)` PENDING/ACCEPTED/REJECTED/WITHDRAWN, `decided_at timestamptz?`, znaczniki czasu | UNIQUE `(trip_id, applicant_id)`; indeksy `(trip_id, status, created_at)`, `(applicant_id, created_at DESC)` |
+| `applications` | `id uuid`, `trip_id uuid → trips`, `applicant_id uuid → users`, `message varchar(2000)`, `status varchar(16)` PENDING/ACCEPTED/REJECTED/WITHDRAWN, `decided_at timestamptz?`, znaczniki czasu | częściowy UNIQUE `(trip_id, applicant_id) WHERE NOT retry_allowed`; indeksy `(trip_id, status, created_at)`, `(applicant_id, created_at DESC)` |
 
 Nullable pola treści pozwalają zapisać niekompletny draft. Serwis publikacji sprawdza kompletność, a ograniczenia bazy w miarę możliwości wymuszają ją dla OPEN/CLOSED. `itinerary` ma limit aplikacyjny, np. 10 000 znaków.
 
@@ -242,13 +242,13 @@ Akceptacja:
 Zmiana limitu miejsc używa tej samej blokady i nie może zejść poniżej liczby uczestników. Akceptacja nie zamyka automatycznie ogłoszenia; pełna wyprawa ma oznaczenie i nie przyjmuje nowych zgłoszeń.
 
 - Organizator nie zgłasza się do własnej wyprawy.
-- UNIQUE blokuje duplikat zgłoszenia.
+- Częściowy indeks unikalny pozwala na kolejną próbę wyłącznie po wycofaniu PENDING. Historia wiadomości pozostaje. REJECTED, PENDING, ACCEPTED i rezygnacja po akceptacji blokują kolejną próbę.
 - Odrzucenie dotyczy tylko PENDING.
 - Wycofanie: PENDING lub ACCEPTED → WITHDRAWN; natychmiast odbiera kontakt i zwalnia miejsce.
 - Zamknięcie: blokuje nowe zgłoszenia/akceptacje, odrzuca PENDING, zachowuje ACCEPTED i dostęp do kontaktów.
 - Ukrycie wyprawy lub blokada któregokolwiek z kont odbierają kontakt.
 - Ukrycie i stan OPEN/CLOSED są niezależne; przywrócenie nie otwiera zamkniętej wyprawy.
-- Po pierwszej akceptacji istotne warunki są zablokowane. `decided_at` pozostaje także po wycofaniu, aby nie utracić informacji o wcześniejszej akceptacji.
+- Jedna prywatna propozycja na wyprawę. Opiera się na wersji obowiązujących danych. Nowa rewizja resetuje głosy. Jednomyślność zatwierdza zmiany w jednej transakcji. Odrzucenie, anulowanie, rezygnacja i zamknięcie kończą głosowanie. Do tego czasu przyjmowanie nowych osób jest wstrzymane.
 
 ## 3. Zarys REST API i uprawnienia
 
@@ -523,7 +523,7 @@ przedziałów oraz brak dostępu do draftów przez publiczne API.
 
 Zadania: wiadomość zgłoszenia, własne zgłoszenia, panel organizatora, decyzje/wycofanie, publiczni uczestnicy, prywatne kontakty, blokada rekordu przy akceptacji, reguły zamknięcia i zmiany warunków.
 
-DoD: A organizuje, B zgłasza się, A akceptuje; kontakty dopiero po akceptacji; C nie ma dostępu. Dwie jednoczesne akceptacje nie zajmują jednego miejsca. Wycofanie odbiera dostęp.
+DoD: A organizuje, B zgłasza się, A akceptuje; kontakty dopiero po akceptacji. C pozostający poza grupą nie ma dostępu. Przyjęty C może wymieniać kontakty z B po zgodzie na zasady grupowe. Dwie jednoczesne akceptacje nie zajmują jednego miejsca. Wycofanie odbiera dostęp.
 
 Ryzyko: IDOR i współbieżność. Wymagane testy integracyjne na PostgreSQL.
 

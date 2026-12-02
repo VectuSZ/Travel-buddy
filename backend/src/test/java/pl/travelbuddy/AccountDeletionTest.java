@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
 @io.quarkus.test.junit.TestProfile(AccountDeletionTest.Isolated.class)
-class AccountDeletionTest extends ApplicationServiceTest {
+class AccountDeletionTest extends ApplicationFixture {
  public static class Isolated implements io.quarkus.test.junit.QuarkusTestProfile {
   public java.util.Set<Class<?>> getEnabledAlternatives(){return java.util.Set.of(TestDataClock.class);}
   public java.util.Map<String,String> getConfigOverrides() { return java.util.Map.of("quarkus.flyway.schemas","privacy_test","quarkus.hibernate-orm.database.default-schema","privacy_test"); }

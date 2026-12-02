@@ -8,6 +8,8 @@ public class TripApplication extends PanacheEntityBase {
  @Id public UUID id;
  @Column(name="trip_id") public UUID tripId;
  @Column(name="applicant_id") public UUID applicantId;
+ @Column(name="retry_allowed") public boolean retryAllowed;
+ @Column(name="group_consent") public boolean groupConsent;
  public String message;
  public String status;
  @Column(name="decided_at") public Instant decidedAt;

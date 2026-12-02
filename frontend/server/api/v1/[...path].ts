@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
   const tripWrite = (event.method === 'POST' && (path === 'trips' || /^trips\/[0-9a-f-]+\/(publish|unpublish|close)$/i.test(path))) || (event.method === 'PATCH' && /^trips\/[0-9a-f-]+$/i.test(path))
   const photoRead=event.method==='GET' && /^(trips|profiles)\/[0-9a-f-]+\/photos\/[0-9a-f-]+$/i.test(path)
   if (photoRead || profileRead || profileWrite || tripRead || tripWrite) setHeader(event, 'Cache-Control', 'private, no-store')
-  const applications = (event.method === 'GET' && (path === 'me/applications' || /^trips\/[0-9a-f-]+\/(applications|participants|contacts\/[0-9a-f-]+)$/i.test(path))) || (event.method === 'POST' && (/^trips\/[0-9a-f-]+\/applications$/i.test(path) || /^applications\/[0-9a-f-]+\/(accept|reject|withdraw)$/i.test(path)))
+  const applications = (event.method === 'GET' && (path === 'me/applications' || /^trips\/[0-9a-f-]+\/(applications|participants|group|proposal|proposal\/photos\/[0-9a-f-]+|contacts\/[0-9a-f-]+)$/i.test(path))) || (event.method === 'POST' && (/^trips\/[0-9a-f-]+\/(applications|group-consent|proposal\/[0-9a-f-]+\/(approve|decline|cancel))$/i.test(path) || /^applications\/[0-9a-f-]+\/(accept|reject|withdraw)$/i.test(path)))
   if (applications) setHeader(event, 'Cache-Control', 'private, no-store')
   const moderation = (event.method === 'GET' && /^(reports\/config|admin\/(access|reports))$/.test(path)) || (event.method === 'POST' && (/^reports(?:\/challenge)?$/.test(path) || /^admin\/(reports\/[0-9a-f-]+\/resolve|trips\/[0-9a-f-]+\/(hide|unhide)|users\/[0-9a-f-]+\/(block|unblock))$/i.test(path)))
   if (moderation) setHeader(event, 'Cache-Control', 'private, no-store')
