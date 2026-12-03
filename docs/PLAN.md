@@ -63,7 +63,7 @@ W etapie 4 profil ma jedno opcjonalne zdjęcie, a wyprawa uporządkowaną galeri
 - Budżet oznacza orientacyjny koszt całego wyjazdu na osobę; w MVP waluta PLN.
 - Plan to zwykły tekst i uporządkowane lokalizacje, bez szczegółowego harmonogramu dnia.
 - Brak ponownego zgłaszania po odrzuceniu lub wycofaniu w MVP.
-- Przy zaakceptowanych uczestnikach edycja treści wyprawy wymaga jednomyślnej akceptacji propozycji. Limit miejsc można zmienić od razu do liczby co najmniej równej zajętym miejscom.
+- Przy zaakceptowanych uczestnikach edycja treści wyprawy wymaga jednomyślnej akceptacji propozycji. Zmniejszenie limitu działa od razu, do liczby zajętych miejsc łącznie z organizatorem. Zwiększenie przy zaakceptowanym uczestniku przechodzi przez głosowanie. Bez zaakceptowanych uczestników organizator sam zmienia limit.
 
 ### 1.4. Stack
 
@@ -265,6 +265,9 @@ Prefiks `/api/v1`. Globalne role USER/ADMIN. **Organizator jest właścicielem k
 | `POST /auth/password-reset/confirm` | Jednorazowy token i nowe hasło |
 | `GET /auth/session` | Użytkownik, rola, kompletność profilu; bez kontaktów |
 | `GET /me` | Własny pełny profil |
+| `PATCH /me` | Wspólny zapis profilu i kontaktów, transakcja i wersja profilu |
+| `GET /me/notifications` | Prywatna lista zdarzeń użytkownika |
+| `POST /me/notifications/{id}/read`, `POST /me/notifications/read-all` | Oznaczenie własnych powiadomień jako przeczytanych |
 | `PATCH /me/profile` | Własna edycja |
 | `PUT /me/contacts` | Własne kontakty |
 | `DELETE /me` | Świeże uwierzytelnienie; rozpoczęcie kasowania |
@@ -272,13 +275,13 @@ Prefiks `/api/v1`. Globalne role USER/ADMIN. **Organizator jest właścicielem k
 | `GET /trips` | Publiczna lista |
 | `GET /trips/{id}` | Publiczna widoczna opublikowana wyprawa |
 | `POST /trips` | Zalogowany; draft |
-| `GET /me/trips` | Własne wyprawy, także drafty i ukryte |
+| `GET /me/trips` | Własne wyprawy (także szkice i ukryte) oraz widoczne wyprawy z zaakceptowanym udziałem, z rolą użytkownika |
 | `GET /me/trips/{id}` | Własny model edycyjny |
 | `PATCH /trips/{id}` | Organizator, zgodność wersji |
 | `POST /trips/{id}/publish` | Organizator, DRAFT → OPEN |
 | `POST /trips/{id}/unpublish` | Organizator, OPEN → DRAFT przed pierwszym zgłoszeniem |
 | `POST /trips/{id}/close` | Organizator, OPEN → CLOSED |
-| `GET /trips/{id}/participants` | Publiczna minimalna lista uczestników |
+| `GET /trips/{id}/participants` | Pełne publiczne profile uczestników, organizator pierwszy |
 | `POST /trips/{id}/applications` | Aktywny użytkownik z profilem i kontaktem |
 | `GET /me/applications` | Własne zgłoszenia |
 | `GET /trips/{id}/applications` | Organizator danej wyprawy |
@@ -525,14 +528,17 @@ Zadania: wiadomość zgłoszenia, własne zgłoszenia, panel organizatora, decyz
 
 DoD: A organizuje, B zgłasza się, A akceptuje; kontakty dopiero po akceptacji. C pozostający poza grupą nie ma dostępu. Przyjęty C może wymieniać kontakty z B po zgodzie na zasady grupowe. Dwie jednoczesne akceptacje nie zajmują jednego miejsca. Wycofanie odbiera dostęp.
 
+„Moje wyprawy” obejmują organizatora i przyjętych uczestników. Głosy dotyczą jednej rewizji, organizator widzi decyzje, uczestnik głosuje raz. Zatwierdzenie pod blokadą wyprawy stosuje całą rewizję. Publiczny licznik i przyjęcie kandydata korzystają z obowiązującego limitu.
+
+Dzwonek PL/EN pobiera przez REST własne zdarzenia propozycji. W etapach 8A–8H kolejne zdarzenia dotyczące wypraw mogą użyć tego samego modelu po określeniu odbiorców, treści i celu odnośnika. Typ zdarzenia, klucz zdarzenia i odbiorca zapewniają idempotencję zapisu.
+
 Ryzyko: IDOR i współbieżność. Wymagane testy integracyjne na PostgreSQL.
 
 Prompt:
 
 ```text
 Zrealizuj etap 5: zgłoszenia, decyzje organizatora, wycofanie,
-publicznych uczestników i prywatne kontakty wyłącznie dla pary
-organizator–zaakceptowany uczestnik. Akceptację ostatniego miejsca
+publiczne profile uczestników i prywatne kontakty grupy z kontrolą zgód. Akceptację ostatniego miejsca
 zabezpiecz blokadą rekordu wyprawy w transakcji. Przetestuj wyścig
 akceptacji, cudze ID, wycofanie, zamknięcie, zmianę warunków oraz brak
 kontaktów w SSR. Nie dodawaj czatu ani powiadomień o dopasowaniach.

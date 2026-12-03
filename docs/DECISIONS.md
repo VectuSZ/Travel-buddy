@@ -473,3 +473,15 @@ Wyprawa z zaakceptowanymi uczestnikami ma jedną prywatną propozycję opartą n
 - **8D** — czy moment ujawnienia kontaktu powiązać ze wzajemnym potwierdzeniem wyjazdu?
 - **8C/8H** — jak powinny wyglądać panel organizatora i prywatna grupa po zmianie UI?
 - **8D/8H** — jak wykorzystać wersje ustaleń w planowaniu, prezentować zmiany dużej grupie, powiadamiać o nich i określać ich istotność? Wymaga dalszej walidacji UX.
+
+## 3 grudnia 2026 — uwagi 15–23 etapu 5
+
+Wspólny formularz wysyła profil i opcjonalne kontakty przez PATCH /api/v1/me. Blokada użytkownika, wersja profilu oraz jedna transakcja chronią obie części. Starsze operacje profilowe i kontaktowe pozostają dostępne. Osobny zapis kontaktów aktualizuje wersję istniejącego profilu.
+
+Publiczna lista używa pełnego DTO profilu. Prywatna karta pobiera dane po zamontowaniu przez chronione API grupy. GET /me/trips zwraca role ORGANIZER i PARTICIPANT. Akceptacja dodaje uczestnikowi wyprawę, rezygnacja usuwa ją z tego widoku i zachowuje zapis zgłoszenia.
+
+Zwiększenie limitu przy zaakceptowanym uczestniku jest polem propozycji. Zmniejszenie do granicy zajętości działa bezpośrednio i unieważnia wcześniejszą rewizję. Przy jednoczesnej edycji treści i zmniejszeniu limitu nowa propozycja treści opiera się na wersji po zmniejszeniu. Zwiększenie i inne proponowane zmiany wchodzą w życie w jednej transakcji po ostatniej zgodzie.
+
+Migracja V22 dodaje historię oddanych głosów według rewizji i głosującego. Istniejące pozytywne głosy aktywnych rewizji zachowuje bez przypisywania im fikcyjnej daty. Nowa rewizja ma osobny komplet głosów. Organizator widzi listę decyzji aktywnej rewizji.
+
+Tabela notifications wiąże odbiorcę, wyprawę, typ i UUID zdarzenia z datą powstania i odczytu. Wyzwalacz przy dodaniu lub usunięciu propozycji zapisuje zdarzenie w tej samej transakcji, również przy unieważnieniu przez zmianę składu. Uczestnicy dostają nową propozycję, a organizator i zaakceptowani uczestnicy otrzymują wynik. Ograniczenie UNIQUE chroni przed powtórzeniem. Klucze obce usuwają wpisy przy usunięciu odbiorcy lub wyprawy, także w ramach retencji wypraw. Historia decyzji podlega temu samemu cyklowi życia. Dzwonek odświeża REST przy otwarciu i co 30 sekund. Odczyt wymaga sesji, zapis dodatkowo Origin i CSRF. Rozszerzenie dla następnych etapów wymaga zdefiniowania nowego zdarzenia, jego odbiorców i etykiet PL/EN.

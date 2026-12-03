@@ -240,7 +240,7 @@
     "fullDecision": "Cannot accept the application. No places available.",
     "history": "Application history",
     "submitChanges": "Submit changes",
-    "voteHint": "Capacity updates immediately. Other changes need approval from every accepted participant.",
+    "voteHint": "Increasing capacity and changing trip details require approval from all accepted participants. You can reduce capacity to the number of occupied places.",
     "withdrawQuestion": "Withdraw your application to this trip?",
     "leave": "You will leave this trip and lose access to private participant information.",
     "group": "Private group members",
@@ -358,5 +358,21 @@
     "allow": "Allow optional technologies",
     "deny": "Reject optional technologies",
     "list": "Find a trip and meet travelers looking for companions."
+  },
+  "updates": {
+    "save": "Save",
+    "organizer": "Organizer",
+    "participant": "Participant",
+    "waiting": "Your vote is recorded. Waiting for the remaining decisions.",
+    "provisional": "Current terms apply until everyone approves the proposed changes.",
+    "notifications": "Notifications",
+    "read": "Mark as read",
+    "readAll": "Mark all as read",
+    "empty": "No notifications",
+    "proposed": "New trip proposal",
+    "approved": "Group approved the proposal",
+    "declined": "Proposal declined",
+    "cancelled": "Proposal cancelled",
+    "invalidated": "Proposal invalidated"
   }
 }

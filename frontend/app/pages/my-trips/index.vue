@@ -1,4 +1,5 @@
 <script setup lang="ts">
+definePageMeta({key:route=>route.fullPath})
 const {t}=useI18n()
 useHead({title:()=>t('owner.mine'),meta:[{name:'robots',content:'noindex'}]})
 </script>

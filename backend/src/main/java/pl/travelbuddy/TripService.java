@@ -34,8 +34,18 @@ public class TripService {
   TravelerProfile p=TravelerProfile.findById(t.organizerId);
   return TripView.of(t,p==null?null:profiles.publicProfile(t.organizerId));
  }
- public record Owned(@com.fasterxml.jackson.annotation.JsonUnwrapped TripView trip,boolean receivedApplication){}
- public List<Owned> mine(User u) {return Trip.<Trip>list("organizerId = ?1 order by createdAt desc, id",u.id).stream().map(t->new Owned(view(t),t.receivedApplication)).toList();}
+ public record Owned(@com.fasterxml.jackson.annotation.JsonUnwrapped TripView trip,boolean receivedApplication,String role,UUID applicationId){}
+ public List<Owned> mine(User u) {
+  List<Owned> result=new ArrayList<>();
+  for(Trip t:Trip.<Trip>list("organizerId = ?1 order by createdAt desc, id",u.id))
+   result.add(new Owned(view(t),t.receivedApplication,"ORGANIZER",null));
+  for(TripApplication app:TripApplication.<TripApplication>list("applicantId=?1 and status='ACCEPTED' order by createdAt desc",u.id)){
+   Trip t=Trip.findById(app.tripId);
+   if("VISIBLE".equals(t.moderationStatus) && User.count("id=?1 and status='ACTIVE'",t.organizerId)>0)
+    result.add(new Owned(view(t),true,"PARTICIPANT",app.id));
+  }
+  return result;
+ }
  @Transactional public TripView mine(User u,UUID id) {return view(own(u,id));}
  void version(Trip t,JsonNode n) {
   if(!n.has("version") || !n.get("version").isIntegralNumber() || !n.get("version").canConvertToInt())bad("VERSION");
@@ -109,7 +119,7 @@ public class TripService {
    var input=(com.fasterxml.jackson.databind.node.ObjectNode)n;
    var allowed=new HashSet<>(ProposalService.FIELDS);allowed.add("version");allowed.add("targetPeople");fields(input,allowed);
    if(input.has("targetPeople") && (!input.path("targetPeople").isIntegralNumber() || !input.path("targetPeople").canConvertToInt()))bad("TARGET_PEOPLE");
-   if(input.has("targetPeople") && input.path("targetPeople").intValue()!=t.targetPeople){
+   if(input.has("targetPeople") && input.path("targetPeople").intValue()<t.targetPeople){
     var capacity=input.deepCopy().retain("targetPeople");content(t,capacity);
     if(t.targetPeople==null || t.targetPeople<occupied)throw new AuthProblem(409,"TRIP_FULL");
     TripProposal.delete("tripId",id);

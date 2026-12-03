@@ -13,7 +13,7 @@ async function signOut() {
 }
 </script>
 <template><nav :aria-label="t('auth.account')">
-  <template v-if="account"><NuxtLink :to="localePath('/account')">{{ t('auth.account') }}</NuxtLink> <NuxtLink :to="localePath('/my-trips')">{{ t('owner.mine') }}</NuxtLink> <NuxtLink :to="localePath('/my-applications')">{{ t('applications.mine') }}</NuxtLink> <NuxtLink v-if="admin" :to="localePath('/moderation')">{{ t('moderation.panel') }}</NuxtLink> <button @click="signOut">{{ t('auth.logout') }}</button></template>
+  <template v-if="account"><NotificationBell :key="account.email"/> <NuxtLink :to="localePath('/account')">{{ t('auth.account') }}</NuxtLink> <NuxtLink :to="localePath('/my-trips')">{{ t('owner.mine') }}</NuxtLink> <NuxtLink :to="localePath('/my-applications')">{{ t('applications.mine') }}</NuxtLink> <NuxtLink v-if="admin" :to="localePath('/moderation')">{{ t('moderation.panel') }}</NuxtLink> <button @click="signOut">{{ t('auth.logout') }}</button></template>
   <template v-else><NuxtLink :to="localePath('/login')">{{ t('auth.login') }}</NuxtLink> · <NuxtLink :to="localePath('/register')">{{ t('auth.register') }}</NuxtLink></template>
   <span v-if="error" role="alert">{{ t('error') }}</span>
 </nav></template>

@@ -49,5 +49,5 @@ onMounted(load)
 <NuxtLink :to="path('/trips/'+row.tripId)">{{ t('owner.public') }}</NuxtLink>
 <template v-if="organizer&&row.status==='PENDING'"><p>{{ t('applications.notice') }}</p><button :disabled="busy||remainingPlaces===0" @click="action('accept',row)">{{ t('applications.accept') }}</button><button :disabled="busy" @click="action('reject',row)">{{ t('applications.reject') }}</button></template>
 <button v-if="!organizer&&['PENDING','ACCEPTED'].includes(row.status)" :disabled="busy" @click="action('withdraw',row)">{{ t('applications.withdraw') }}</button>
-<template v-if="row.status==='ACCEPTED'&&!organizer"><NuxtLink :to="path('/group/'+row.tripId)">{{ t('applications.group') }}</NuxtLink><ProposalPanel :trip-id="row.tripId"/></template>
+<template v-if="row.status==='ACCEPTED'&&!organizer"><NuxtLink :to="path('/group/'+row.tripId)">{{ t('applications.group') }}</NuxtLink></template>
 </article></section></template></template></section></template>

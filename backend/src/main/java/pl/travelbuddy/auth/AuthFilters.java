@@ -22,7 +22,7 @@ public class AuthFilters implements ContainerRequestFilter, ContainerResponseFil
   String path=request.getUriInfo().getPath().replaceFirst("^/","");
   boolean tripPhoto=("POST".equals(request.getMethod()) && path.equals("api/v1/trips"))
       || ("PATCH".equals(request.getMethod()) && path.matches("api/v1/trips/[0-9a-fA-F-]+"));
-  boolean profilePhoto="PATCH".equals(request.getMethod()) && path.equals("api/v1/me/profile");
+  boolean profilePhoto="PATCH".equals(request.getMethod()) && (path.equals("api/v1/me/profile") || path.equals("api/v1/me"));
   if(tripPhoto || profilePhoto)return;
   try{
    byte[] body=request.getEntityStream().readNBytes(16385);

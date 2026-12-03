@@ -37,6 +37,18 @@ class ProfileResourceTest {
   write().body(Map.of("age",31,"version",version)).patch("/api/v1/me/profile").then().statusCode(200).body("profile.ageUpdatedAt",is(LocalDate.now(ZoneOffset.UTC).toString()));
   write().body(Map.of("bio","stale","version",version)).patch("/api/v1/me/profile").then().statusCode(409).body("code",is("PROFILE_VERSION_CONFLICT"));
  }
+ @Test void jointUpdateIsAtomic(){
+  String url="/api/v1/me";
+  var profile=initial();
+  var contacts=Map.of("contactEmail","contact@example.test");
+  write().body(Map.of("profile",profile,"contacts",Map.of("instagramHandle","bad handle"))).patch(url).then().statusCode(400);
+  me().then().body("profile",nullValue());
+  write().body(Map.of("profile",profile,"contacts",contacts)).patch(url).then().statusCode(200).body("readyToParticipate",is(true));
+  write().body(Map.of("profile",profile,"contacts",Map.of())).patch(url).then().statusCode(409);
+  me().then().body("contacts.contactEmail",is("contact@example.test"));
+  profile.put("version",me().path("profile.version"));
+  write().body(Map.of("profile",profile,"contacts",Map.of())).patch(url).then().statusCode(200).body("hasContact",is(false));
+ }
  @Test void validationBoundariesAndUnknownFields() {
   write().body(Map.of("version",0,"bio","incomplete")).patch("/api/v1/me/profile").then().statusCode(400);
   for(var entry:Map.<String,Object>of("displayName","x","age",17,"languages",List.of("xx"),"travelStyles",List.of("unknown"),"bio","<b>html</b>","userId",UUID.randomUUID().toString(),"role","ADMIN").entrySet()) {

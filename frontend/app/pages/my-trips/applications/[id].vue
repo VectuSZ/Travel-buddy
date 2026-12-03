@@ -14,4 +14,4 @@ onMounted(load)
 <template><NuxtLink :to="path('/my-trips')">{{ $t('owner.mine') }}</NuxtLink><p v-if="failed">{{ $t('owner.missing') }}</p>
 <section v-else-if="trip"><h1>{{ trip.title }}</h1><p>{{ occupied }}/{{ trip.targetPeople }}</p><NuxtLink :to="path('/group/'+id)">{{ $t('applications.group') }}</NuxtLink>
 <ApplicationsPanel organizer :trip-id="id" :remaining-places="trip.targetPeople-occupied" @availability-changed="load"/>
-<ProposalPanel :trip-id="id" organizer/></section></template>
+<ProposalPanel :trip-id="id" @changed="load" organizer/></section></template>

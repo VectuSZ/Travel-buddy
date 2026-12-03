@@ -13,8 +13,9 @@ public class ProposalService {
  @Inject ObjectMapper mapper;
  @Inject TripService trips;
  @Inject ApplicationService applications;
- static final List<String> FIELDS=List.of("title","itinerary","lookingFor","contentLanguage","dateMode","dateFrom","dateTo","durationDays","budgetMin","budgetMax","styles","locations","photos");
- public record Preview(UUID revision,int baseVersion,JsonNode current,JsonNode proposed){}
+ static final List<String> FIELDS=List.of("title","itinerary","lookingFor","contentLanguage","dateMode","dateFrom","dateTo","durationDays","budgetMin","budgetMax","styles","locations","photos","targetPeople");
+ public record Voter(String name,boolean approved){}
+ public record Preview(UUID revision,int baseVersion,JsonNode current,JsonNode proposed,boolean voted,List<Voter> voters){}
  ObjectNode snapshot(Trip t){
   ObjectNode data=mapper.valueToTree(TripView.of(t,null));
   return data.retain(FIELDS);
@@ -54,7 +55,15 @@ public class ProposalService {
    if(TripApplication.count("tripId=?1 and applicantId=?2 and status='ACCEPTED'",id,user.id)==0)throw new AuthProblem(403,"CONTACT_FORBIDDEN");
   }
   TripProposal p=TripProposal.findById(id);
-  return p==null?null:new Preview(p.revision,p.baseVersion,snapshot(t),changes(p));
+  if(p==null)return null;
+  List<Object[]> rows=Trip.getEntityManager().createNativeQuery("""
+    SELECT v.voter,profile.display_name,v.approved FROM {h-schema}trip_votes v
+    JOIN {h-schema}traveler_profiles profile ON profile.user_id=v.voter
+    WHERE revision=:revision ORDER BY profile.display_name,v.voter
+    """,Object[].class).setParameter("revision",p.revision).getResultList();
+  boolean voted=rows.stream().anyMatch(row->user.id.equals(row[0]) && Boolean.TRUE.equals(row[2]));
+  var voters=t.organizerId.equals(user.id)?rows.stream().map(row->new Voter((String)row[1],(boolean)row[2])).toList():List.<Voter>of();
+  return new Preview(p.revision,p.baseVersion,snapshot(t),changes(p),voted,voters);
  }
  @Transactional public void decide(User user,UUID tripId,UUID revision,String action){
   Trip t=applications.locked(tripId);applications.open(t);applications.active(user.id);
@@ -64,15 +73,19 @@ public class ProposalService {
    if(!t.organizerId.equals(user.id))throw new AuthProblem(403,"CONTACT_FORBIDDEN");
   }else{
    var em=Trip.getEntityManager();
-   int count=em.createNativeQuery("UPDATE {h-schema}trip_votes SET approved=true WHERE revision=:revision AND voter=:voter")
+   int count=em.createNativeQuery("UPDATE {h-schema}trip_votes SET approved=true WHERE revision=:revision AND voter=:voter AND NOT approved")
     .setParameter("revision",revision).setParameter("voter",user.id).executeUpdate();
    if(count==0)throw new AuthProblem(403,"CONTACT_FORBIDDEN");
+   em.createNativeQuery("INSERT INTO {h-schema}trip_vote_history(revision,trip_id,voter,decision,decided_at) VALUES (:revision,:trip,:voter,:decision,now())")
+    .setParameter("revision",revision).setParameter("trip",tripId).setParameter("voter",user.id).setParameter("decision",action).executeUpdate();
    if(action.equals("approve")){
     long pending=((Number)em.createNativeQuery("SELECT count(*) FROM {h-schema}trip_votes WHERE revision=:revision AND NOT approved").setParameter("revision",revision).getSingleResult()).longValue();
     if(pending>0)return;
     t.photos=p.photos;trips.content(t,changes(p));trips.complete(t,false);t.updatedAt=java.time.Instant.now();
    }
   }
+  p.outcome=switch(action){case "approve"->"approved";case "decline"->"declined";default->"cancelled";};
+  Trip.getEntityManager().flush();
   p.delete();
  }
 }

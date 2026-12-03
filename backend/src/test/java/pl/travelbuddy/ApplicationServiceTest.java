@@ -83,6 +83,11 @@ class ApplicationServiceTest extends ApplicationFixture {
   proposals.decide(c,trip,propose("Rejected"),"decline");assertEquals("Updated",trips.mine(a,trip).title());
   proposals.decide(a,trip,propose("Cancelled"),"cancel");assertNull(proposals.read(a,trip));
   propose("Invalidated");service.decide(b,ab.id(),"withdraw");assertNull(proposals.read(a,trip));
+  var kinds=io.restassured.RestAssured.given().cookie("session",session(c)).get("/api/v1/me/notifications").jsonPath().getList("kind");
+  assertTrue(kinds.containsAll(List.of("proposed","approved","declined","cancelled","invalidated")));
+  assertEquals(2,QuarkusTransaction.requiringNew().call(()->((Number)Trip.getEntityManager()
+    .createNativeQuery("SELECT count(*) FROM {h-schema}trip_vote_history WHERE revision=:revision AND decision='approve'")
+    .setParameter("revision",updated).getSingleResult()).intValue()));
   service.decide(c,ac.id(),"withdraw");
   int version=trips.mine(a,trip).version();assertEquals("Direct",trips.patch(a,trip,json.createObjectNode().put("version",version).put("title","Direct")).title());
  }
@@ -111,15 +116,58 @@ class ApplicationServiceTest extends ApplicationFixture {
   var replacement=(com.fasterxml.jackson.databind.node.ObjectNode)preview.proposed().deepCopy();
   replacement.put("version",preview.baseVersion()).put("targetPeople",4).put("title","Revision with existing photo");
   trips.patch(a,trip,replacement);
-  assertEquals(4,trips.mine(a,trip).targetPeople().intValue());
+  assertEquals(3,trips.mine(a,trip).targetPeople().intValue());
   var current=proposals.read(b,trip);
   assertNotEquals(preview.revision(),current.revision());
   proposals.decide(b,trip,current.revision(),"approve");
   var accepted=trips.mine(a,trip);
+  assertEquals(4,accepted.targetPeople().intValue());
   assertEquals("SK",accepted.locations().getFirst().countryCode());
   assertEquals(45,accepted.budgetMax().intValue());
   assertEquals(LocalDate.of(2027,1,5),accepted.dateTo());
   io.restassured.RestAssured.given().get(url+"/photos/"+photo).then().statusCode(200);
+ }
+ String session(User u){
+  return QuarkusTransaction.requiringNew().call(()->sessions.create(User.findById(u.id)));
+ }
+ @Test void capacityNotificationsAndMembership(){
+  var ab=apply(b);var ac=apply(c);var ad=apply(d);
+  service.decide(a,ab.id(),"accept");service.decide(a,ac.id(),"accept");
+  assertEquals("PARTICIPANT",trips.mine(b).getFirst().role());
+  assertTrue(trips.mine(d).isEmpty());
+  assertEquals("ORGANIZER",trips.mine(a).getFirst().role());
+  String token=session(b),out=session(d),inbox="/api/v1/me/notifications";
+  io.restassured.RestAssured.given().get(inbox).then().statusCode(401);
+  for(String action:List.of("decline","approve")){
+   trips.patch(a,trip,json.createObjectNode().put("version",trips.mine(a,trip).version()).put("targetPeople",4));
+   var rev=proposals.read(b,trip).revision();
+   assertFalse(proposals.read(b,trip).voted());
+   proposals.decide(b,trip,rev,"approve");
+   assertTrue(proposals.read(b,trip).voted());
+   assertEquals(1,proposals.read(a,trip).voters().stream().filter(ProposalService.Voter::approved).count());
+   assertThrows(AuthProblem.class,()->proposals.decide(b,trip,rev,"decline"));
+   assertThrows(AuthProblem.class,()->service.decide(a,ad.id(),"accept"));
+   assertEquals(3,trips.mine(a,trip).targetPeople().intValue());
+   proposals.decide(c,trip,rev,action);
+   if(action.equals("decline"))assertThrows(AuthProblem.class,()->service.decide(a,ad.id(),"accept"));
+  }
+  var inboxB=io.restassured.RestAssured.given().cookie("session",token).get(inbox);
+  assertEquals(List.of("approved","proposed","declined","proposed"),inboxB.jsonPath().getList("kind"));
+  var csrf=io.restassured.RestAssured.given().get("/api/v1/auth/csrf");
+  var notice=inboxB.jsonPath().getLong("[0].id");
+  for(String reader:List.of(out,token)){
+   io.restassured.RestAssured.given().cookie("session",reader).cookies(csrf.cookies()).header("Origin","http://localhost:3000")
+    .header("X-CSRF-TOKEN",csrf.path("token")).post(inbox+"/"+notice+"/read").then().statusCode(204);
+   assertEquals(reader.equals(out),io.restassured.RestAssured.given().cookie("session",token).get(inbox).jsonPath().getBoolean("[0].unread"));
+  }
+  io.restassured.RestAssured.given().cookie("session",token).cookies(csrf.cookies()).header("Origin","http://localhost:3000")
+   .header("X-CSRF-TOKEN",csrf.path("token")).post(inbox+"/read-all").then().statusCode(204);
+  assertFalse(io.restassured.RestAssured.given().cookie("session",token).get(inbox).jsonPath().getList("unread").contains(true));
+  assertTrue(io.restassured.RestAssured.given().cookie("session",out).get(inbox).jsonPath().getList("kind").isEmpty());
+  service.decide(a,ad.id(),"accept");service.decide(d,ad.id(),"withdraw");
+  assertTrue(trips.mine(d).isEmpty());assertEquals("WITHDRAWN",service.mine(d).getFirst().status());
+  trips.patch(a,trip,json.createObjectNode().put("version",trips.mine(a,trip).version()).put("targetPeople",3));
+  assertNull(proposals.read(a,trip));assertEquals(3,trips.mine(a,trip).targetPeople().intValue());
  }
  @Test void concurrentVotesAndCapacity() throws Exception {
   var ab=apply(b);var ac=apply(c);service.decide(a,ab.id(),"accept");service.decide(a,ac.id(),"accept");

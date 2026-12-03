@@ -1,5 +1,13 @@
 # Status projektu
 
+## 3 grudnia 2026 — odbiór moderacji
+
+Autor odebrał etap 5 ze wszystkimi 23 poprawkami. Bieżące zadanie to [ręczny odbiór etapu 6, próby 6-A–6-G](ACCEPTANCE.md#etap-6--moderacja-i-zgłaszanie-nadużyć). Osobna instancja autora działa na http://localhost:3166 z bazą travel_buddy_6_manual_1203. Wyniki i rozbieżności po ukryciu wyprawy, blokadzie uczestnika i usunięciu celu są w rejestrze odbioru. Etap 7A czeka na decyzję autora.
+
+## 3 grudnia 2026 — odbiór uwag 15–23
+
+Zaimplementowano wspólny zapis profilu i kontaktów, role w „Moich wyprawach”, kompaktową grupę, głosowanie nad zwiększeniem limitu oraz dzwonek z historią zdarzeń. Punkt wznowienia autora obejmuje wyłącznie [próby 5N](ACCEPTANCE.md#uwagi-1523--3-grudnia-2026). Odbiór etapu 5 pozostaje otwarty. Etap 6 czeka na decyzję autora.
+
 ## 2 grudnia 2026 — ponowny odbiór poprawek 5
 
 Autor zgłosił 14 uwag. Bieżące zasady obejmują prywatną grupę ze zgodami, głosowania i możliwość ponowienia wycofanego oczekującego zgłoszenia. Punkt wznowienia to [scenariusze 5R-A–5R-G](ACCEPTANCE.md#ponowny-odbiór-14-uwag-etapu-5--2-xii-2026). Etap 5 oczekuje na decyzję autora, etap 6 czeka.

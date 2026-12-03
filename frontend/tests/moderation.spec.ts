@@ -7,6 +7,8 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
  const psql=process.env.E2E_STAGE7B==='1'
   ? 'PGOPTIONS="-c search_path=stage7b_e2e" psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d travel_buddy_stage4_test_20261114'
   : 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+ // Override only the database of the psql child process used for the fixture.
+ const databaseOption=process.env.E2E_POSTGRES_DB?['-e','POSTGRES_DB='+process.env.E2E_POSTGRES_DB]:[]
  const contexts=await Promise.all([browser.newContext({baseURL:base}),browser.newContext({baseURL:base}),browser.newContext({baseURL:base})])
  try{
   async function write(i:number,url:string,data:object,method='POST'){
@@ -22,7 +24,7 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
   adminId=admin.userId
   expect(admin.userId).toMatch(/^[0-9a-f-]{36}$/)
   // Promote only this freshly registered fixture, never an existing account.
-  execFileSync('docker',['compose','exec','-T','postgres','sh','-c',psql],{cwd:'..',input:"UPDATE users SET role='ADMIN' WHERE id='"+admin.userId+"' AND email='mod-"+stamp+"-1@example.test';",stdio:['pipe','pipe','pipe']})
+  execFileSync('docker',['compose','exec','-T',...databaseOption,'postgres','sh','-c',psql],{cwd:'..',input:"UPDATE users SET role='ADMIN' WHERE id='"+admin.userId+"' AND email='mod-"+stamp+"-1@example.test';",stdio:['pipe','pipe','pipe']})
   const trip=await (await write(0,'/api/v1/trips',{title:'Reported trip '+stamp,itinerary:'Travel plan',lookingFor:'People',contentLanguage:'pl',dateMode:'EXACT',dateFrom:'2027-08-01',dateTo:'2027-08-03',targetPeople:4,budgetMin:100,budgetMax:500,styles:['trekking'],locations:[{countryCode:'PL'}]})).json()
   const sitemap=async()=> (await contexts[2]!.request.get('/sitemap.xml')).text()
   expect(await sitemap()).not.toContain(trip.id)
@@ -81,10 +83,11 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
   await anonymous.getByRole('button',{name:'Verify locally'}).click()
   await anonymous.getByRole('button',{name:'Submit report'}).click()
   await expect(anonymous.getByRole('status')).toContainText('Your report was received')
+  await moderator.setViewportSize({width:390,height:844})
   await moderator.goto('/en/moderation')
   await expect(moderator.getByRole('heading',{name:'Moderation',exact:true})).toBeVisible()
  }finally{
-  if(/^[0-9a-f-]{36}$/.test(adminId))execFileSync('docker',['compose','exec','-T','postgres','sh','-c',psql],{cwd:'..',input:"UPDATE users SET role='USER' WHERE id='"+adminId+"' AND email='mod-"+stamp+"-1@example.test';",stdio:['pipe','pipe','pipe']})
+  if(/^[0-9a-f-]{36}$/.test(adminId))execFileSync('docker',['compose','exec','-T',...databaseOption,'postgres','sh','-c',psql],{cwd:'..',input:"UPDATE users SET role='USER' WHERE id='"+adminId+"' AND email='mod-"+stamp+"-1@example.test';",stdio:['pipe','pipe','pipe']})
   await Promise.all(contexts.map(c=>c.close()))
  }
 })

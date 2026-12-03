@@ -46,6 +46,11 @@ public class ProfileService {
   if(current!=null) User.getEntityManager().refresh(current);
   if(current==null || !"ACTIVE".equals(current.status)) throw new AuthProblem(401,"UNAUTHENTICATED");
  }
+ @Transactional public ProfileDtos.Me update(User user,JsonNode input) {
+  fields(input,Set.of("profile","contacts"));
+  replaceContacts(user,input.get("contacts"));
+  return patch(user,input.get("profile"));
+ }
  @Transactional public ProfileDtos.Me patch(User user,JsonNode n) {
   lock(user); fields(n,Set.of("displayName","age","bio","languages","travelStyles","version","photos"));
   TravelerProfile p=TravelerProfile.findById(user.id); boolean fresh=p==null;
@@ -71,6 +76,14 @@ public class ProfileService {
   return me(user);
  }
  @Transactional public ProfileDtos.Me contacts(User user,JsonNode n) {
+  replaceContacts(user,n);
+  // A legacy contacts-only write also invalidates an open combined editor.
+  TravelerProfile profile=TravelerProfile.findById(user.id);
+  if(profile!=null)profile.updatedAt=Instant.now();
+  TravelerProfile.getEntityManager().flush();
+  return me(user);
+ }
+ private void replaceContacts(User user,JsonNode n){
   lock(user); fields(n,Set.of("contactEmail","instagramHandle","whatsappE164"));
   String email=text(n.get("contactEmail"),"contactEmail",false,254,"CONTACT_EMAIL");
   if(email!=null && !validator.validate(new EmailValue(email)).isEmpty()) invalid("CONTACT_EMAIL");
@@ -84,7 +97,6 @@ public class ProfileService {
   if(fresh) { c=new ProfileContacts();c.userId=user.id; }
   c.contactEmail=email;c.instagramHandle=instagram;c.whatsappE164=whatsapp;c.updatedAt=Instant.now();
   if(fresh) c.persist();
-  return me(user);
  }
  public ProfileDtos.PublicProfile publicProfile(UUID id) {
   User u=User.findById(id);TravelerProfile p=TravelerProfile.findById(id);

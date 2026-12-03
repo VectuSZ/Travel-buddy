@@ -4,4 +4,4 @@ export interface TripFields {
  durationDays:number|null; targetPeople:number|null; budgetMin:number|null; budgetMax:number|null
  styles:string[]; locations:{countryCode:string;city:string|null}[]
 }
-export interface OwnedTrip extends TripFields { receivedApplication?:boolean;id:string;version:number;status:'DRAFT'|'OPEN'|'CLOSED' }
+export interface OwnedTrip extends TripFields { role?:"ORGANIZER"|"PARTICIPANT";applicationId?:string;receivedApplication?:boolean;id:string;version:number;status:'DRAFT'|'OPEN'|'CLOSED' }

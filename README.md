@@ -2,6 +2,24 @@
 
 Lokalne wyprawy z PostgreSQL, Quarkus i Nuxt SSR. Wymagane Java 21, Node 24, npm i Docker Compose. Bez instalacji globalnych narzędzi.
 
+## Sprawdzenia uwag 15–23 etapu 5
+
+W działającym lokalnym środowisku testowym wykonaj z katalogu projektu:
+
+```sh
+./scripts/backend.sh test -Dquarkus.flyway.schemas=stage5_23_suite -Dquarkus.hibernate-orm.database.default-schema=stage5_23_suite
+(cd frontend && npm run typecheck && npm run build)
+node scripts/check-ssr.mjs
+```
+
+Dla każdego języka wskaż frontend połączony ze świeżą bazą E2E. Przykład dla PL, z adresem instancji w zmiennej `E2E_BASE_URL`:
+
+```sh
+(cd frontend && npm run test:e2e -- tests/applications.spec.ts --grep 'group vote pl')
+```
+
+Dla EN użyj `--grep 'group vote en'`. Scenariusze zapisują konta i wyprawy. Baza ręcznego odbioru zachowuje postęp autora. [Próby 5N](docs/ACCEPTANCE.md#uwagi-1523--3-grudnia-2026)
+
 ## Uruchomienie
 
 Jednorazowo w repozytorium:

@@ -9,6 +9,7 @@ public class TripProposal extends PanacheEntityBase {
  @Id @Column(name="trip_id") public UUID tripId;
  public UUID revision;
  @Column(name="base_version") public int baseVersion;
+ public String outcome="invalidated";
  public String changes;
  @Column(columnDefinition="uuid[]") public UUID[] photos;
 }

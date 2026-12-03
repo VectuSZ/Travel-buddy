@@ -240,13 +240,13 @@
     "fullDecision": "Nie można zaakceptować zgłoszenia. Brak wolnych miejsc.",
     "history": "Historia zgłoszeń",
     "submitChanges": "Zapisz zmiany wyprawy",
-    "voteHint": "Limit miejsc zmienia się od razu. Pozostałe zmiany wymagają zgody wszystkich zaakceptowanych uczestników.",
+    "voteHint": "Zwiększenie limitu i zmiany treści wymagają zgody wszystkich zaakceptowanych uczestników. Limit możesz obniżyć do liczby zajętych miejsc.",
     "withdrawQuestion": "Czy na pewno chcesz wycofać zgłoszenie do tej wyprawy?",
     "leave": "Opuścisz wyprawę i utracisz dostęp do prywatnych informacji uczestników.",
     "group": "Prywatna lista uczestników",
     "share": "Zgadzam się na udostępnienie grupie",
     "sent": "Zgłoszenie zostało wysłane",
-    "proposal": "Propozycja zmiany wyprawy",
+    "proposal": "Propozycja zmian wyprawy",
     "recorded": "Decyzja zapisana",
     "request": "{nick} chce dołączyć do wyprawy {title}",
     "mine": "Moje zgłoszenia",
@@ -358,5 +358,21 @@
     "allow": "Zezwól na opcjonalne",
     "deny": "Odrzuć opcjonalne",
     "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży."
+  },
+  "updates": {
+    "save": "Zapisz",
+    "organizer": "Organizator",
+    "participant": "Uczestnik",
+    "waiting": "Zapisano Twój głos. Trwa oczekiwanie na pozostałe decyzje.",
+    "provisional": "Obowiązują dotychczasowe warunki do czasu jednomyślnej zgody grupy.",
+    "notifications": "Powiadomienia",
+    "read": "Oznacz jako przeczytane",
+    "readAll": "Oznacz wszystkie jako przeczytane",
+    "empty": "Brak powiadomień",
+    "proposed": "Nowa propozycja zmian",
+    "approved": "Grupa zaakceptowała propozycję",
+    "declined": "Propozycja odrzucona",
+    "cancelled": "Propozycja anulowana",
+    "invalidated": "Propozycja utraciła ważność"
   }
 }

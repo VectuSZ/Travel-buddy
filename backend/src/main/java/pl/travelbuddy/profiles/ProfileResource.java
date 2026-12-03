@@ -18,6 +18,7 @@ public class ProfileResource {
  @Inject RoutingContext routing;
  User user() { var c=routing.request().getCookie(sessions.cookieName()); return sessions.require(c==null?null:c.getValue()); }
  @GET @Path("/me") public ProfileDtos.Me me() { return profiles.me(user()); }
+ @PATCH @Path("/me") @Consumes("application/json") public ProfileDtos.Me update(JsonNode input) { return profiles.update(user(),input); }
  @PATCH @Path("/me/profile") @Consumes("application/json") public ProfileDtos.Me patch(JsonNode input) { return profiles.patch(user(),input); }
  @PUT @Path("/me/contacts") @Consumes("application/json") public ProfileDtos.Me contacts(JsonNode input) { return profiles.contacts(user(),input); }
  @Inject pl.travelbuddy.PhotoStore photos;

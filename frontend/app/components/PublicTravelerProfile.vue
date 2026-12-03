@@ -3,7 +3,7 @@ import type { PublicProfile } from '../../shared/profile'
 
 defineProps<{ person: PublicProfile; embedded?: boolean }>()
 const { t } = useI18n()
-const path = useLocalePath()
+
 </script>
 
 <template>
@@ -15,7 +15,7 @@ const path = useLocalePath()
     <p class="bio">{{ person.bio }}</p>
     <p>{{ t('profile.languages') }}: {{ person.languages.map(c => t('profile.languageLabels.' + c)).join(', ') }}</p>
     <p>{{ t('profile.styles') }}: {{ person.travelStyles.map(c => t('profile.styleLabels.' + c)).join(', ') }}</p>
-    <NuxtLink v-if="embedded" :to="path('/profiles/' + person.userId)">{{ t('profile.view') }}</NuxtLink>
+
   </article>
 </template>
 
