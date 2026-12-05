@@ -865,7 +865,7 @@ Zgłoś ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odb
 
 ## Etap 6 — moderacja i zgłaszanie nadużyć
 
-**3 grudnia 2026. Etap 6 oczekuje na ręczny odbiór autora.** Etap 5 wraz z uwagami 1–23 jest odebrany. Ten wpis dotyczy moderacji administracyjnej. Pełny odbiór kasowania i retencji należy do 7A, a blokowanie między podróżnikami i moderacja rozmów do 8C.
+**3 grudnia 2026. Etap 6 oczekuje na ręczny odbiór autora; od 5 grudnia 2026 autor jest w trakcie tego odbioru (próby 6-A–6-G).** Etap 5 wraz z uwagami 1–23 jest odebrany. Ten wpis dotyczy moderacji administracyjnej. Pełny odbiór kasowania i retencji należy do 7A, a blokowanie między podróżnikami i moderacja rozmów do 8C.
 
 ### Ocena wymagań i dostęp poszczególnych ról
 
@@ -890,7 +890,7 @@ Zgłoś ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odb
 | Ochrona ADMIN | Częściowo zaimplementowane | Próba blokady własnego konta kończy się 409 SELF_MODERATION. W typowej konfiguracji z jednym ADMIN zabezpiecza to ostatnie konto w panelu. Brakuje oddzielnej, transakcyjnej reguły pilnującej liczby aktywnych administratorów przy działaniach różnych moderatorów. Projekt dokumentuje zakaz samomoderacji. |
 | Komunikaty, poczta, PL/EN i urządzenia mobilne | Częściowo zaimplementowane | Formularz i panel mają tłumaczenia, komunikaty inline role=status/alert i blokadę wysyłki podczas zapisu. Panel podejmuje decyzję od razu; wspólny modal i snackbar nie są użyte na tym ekranie. Po zatwierdzeniu transakcji e-mail trafia do właściciela celu lub zgłaszającego, zależnie od akcji. Brak kolejki ponowień SMTP. Język maila gościa to PL także po formularzu EN, a akcja w treści maila ma techniczną nazwę. Dzwonek obsługuje zdarzenia propozycji. |
 
-**Do decyzji autora.** Czy ukrycie powinno kończyć propozycję, czy pozwalać wznowić ją po przywróceniu? Czy dzwonek i historia zgłoszeń powinny ukrywać tytuł i link do czasowo niedostępnego celu? Czy blokada uczestnika powinna rezerwować jego miejsce, kto ma głosować w czasie blokady i jaki ma być skutek odblokowania? Czy moderator potrzebuje historii w panelu, jednoznacznego oznaczenia usuniętego celu i potwierdzenia działań na koncie? Zapisane przypadki pozostają do decyzji i osobnego zlecenia.
+**Do decyzji autora.** Czy ukrycie powinno kończyć propozycję, czy pozwalać wznowić ją po przywróceniu? Czy dzwonek i historia zgłoszeń powinny ukrywać tytuł i link do czasowo niedostępnego celu? Czy blokada uczestnika powinna rezerwować jego miejsce, kto ma głosować w czasie blokady i jaki ma być skutek odblokowania? Czy system ma chronić ostatniego aktywnego ADMIN także przy blokadzie przez innego administratora? Czy moderator potrzebuje historii w panelu, jednoznacznego oznaczenia usuniętego celu i potwierdzenia działań na koncie? Zapisane przypadki pozostają do decyzji i osobnego zlecenia.
 
 ### Środowisko, próby techniczne i wyniki
 
@@ -902,6 +902,10 @@ Zgłoś ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odb
 - **Frontend.** Typecheck i build przeszły. Ocena ergonomii, czytelności maili, wygody na fizycznym telefonie i subiektywna ocena skutków moderacji należą do prób autora. Prawdziwy dostawca Google, zewnętrzny Turnstile i awaria SMTP pozostają poza wykonanymi próbami. Przypadek osieroconego celu sprawdzono w serwisie i kodzie panelu; nie wykonano całego cyklu usuwania przez UI w ramach etapu 6.
 
 ### Ręczny odbiór autora
+
+**Baza odbioru etapu 6 — korekta z 6 XII 2026.** Odbiór autora działa na bazie **travel_buddy** (developerska, z danymi demo), a nie na travel_buddy_6_manual_1203, bo backend uruchomiony przez scripts/backend.sh czyta POSTGRES_DB z .env. Frontend: http://localhost:3166. Skrypt seed poziomu `proposal` utworzył tam konta odbior6-admin, odbior6-a, odbior6-b i odbior6-c (@example.test, to samo hasło testowe), obie wyprawy Sudetów i Beskidów, zgłoszenia B (przyjęty) i C (oczekuje) oraz propozycję „Sudety po zmianie”. Rolę ADMIN nadano wyłącznie odbior6-admin UPDATE-em po UUID i e-mailu (1 wiersz). Stan odpowiada końcowi 6-A, więc zaczynasz od 6-B. Na tej bazie listy zawierają też wyprawy demo, więc filtry i wyniki wyszukiwania są szersze niż w opisie prób. Baza travel_buddy_6_manual_1203 pozostaje nietknięta.
+
+**Skrót przygotowania stanu (opcjonalny, 6 XII 2026).** Skrypt `scripts/seed-stage6.mjs` odtwarza przez API stan wyjściowy 6-A na działającej instancji: `SEED_PASSWORD='<własne hasło ≥12 znaków>' SEED_DB=travel_buddy_6_manual_1203 node scripts/seed-stage6.mjs <accounts|trips|group|proposal>`. Poziomy są skumulowane (konta; + dwie wyprawy; + zgłoszenia B i C i przyjęcie B; + propozycja tytułu). Skrypt używa tylko kont odbior6-*@example.test, niczego nie kasuje i ponownie wykorzystuje istniejące konta i wyprawy. Nie tworzy zgłoszeń nadużyć (6-B). Nie był jeszcze uruchamiany; jego wynik zapisz po pierwszym użyciu. Przy użyciu skryptu pomiń odpowiadające kroki 6-A i zacznij od 6-B.
 
 **6-A · Zaczynam od niezależnych kont i dwóch wypraw.** Początek: nowa baza odbioru pod adresem powyżej. Użyj osobnych profili Chrome dla M (ADMIN), A, B i C oraz okna incognito G. Karty w tym samym profilu dzielą sesję. Wszystkie kroki dotyczą fikcyjnych danych.
 
@@ -945,4 +949,103 @@ UPDATE users SET role='ADMIN'
 
 **6-G · Odczytuję decyzję w EN i na małym ekranie.** Początek: M ma zakończony raport z 6-C. Ustaw EN oraz szerokość 390 px. Otwórz /en/moderation, przełącz każdy filtr, rozwiń szczegóły i porównaj odnośnik do celu z przyciskami akcji. Sprawdź długi powód, obsługę klawiaturą, widoczność komunikatu po pustym uzasadnieniu i czy skutek jednego kliknięcia jest jasny. Dla kontrastu w aplikacji A może otworzyć i anulować modal zamknięcia OPEN bez zapisywania decyzji. W istniejącym panelu moderacji komunikaty są inline i nie ma modalu potwierdzenia. Jeżeli w przyszłości pojawi się raport usuniętego celu, sprawdź czytelność pustego nagłówka i sens odnośnika. Przypadek techniczny przygotowano na fikcyjnym celu w teście; ręczna próba nie wymaga usuwania kont ani wypraw.
 
+**6-H · Sprawdzam dostęp do panelu i blokadę własnego konta (uzupełnienie 5 XII 2026).** Początek: konta M (ADMIN), B (zwykły użytkownik) i okno gościa G na instancji 3166. Próba nie wymaga nowych danych.
+
+1. G otwiera /moderation (oraz /en/moderation). Oczekuj braku listy zgłoszeń i komunikatu o konieczności logowania. Dane raportów nie mogą się pojawić.
+2. B otwiera /moderation. Oczekuj odmowy dostępu bez listy zgłoszeń. Sam nagłówek strony może być widoczny. Zgłoś, jeśli B widzi treść jakiegokolwiek raportu albo przyciski decyzji.
+3. M otwiera raport, którego celem jest profil M (zgłoś go w innym oknie jako G), wpisuje powód „Próba blokady własnej 6H” i klika „Zablokuj konto”. Oczekuj komunikatu o odmowie (serwer: 409 SELF_MODERATION), a sesja M i jego rola nie zmieniają się. Odśwież panel i potwierdź, że M nadal ma dostęp.
+4. Ocena reguły: przy jednym koncie ADMIN to zabezpieczenie chroni ostatniego administratora. Nie istnieje oddzielna kontrola liczby aktywnych administratorów przy blokadzie przez innego ADMIN. Zapisz, czy chcesz taką regułę (patrz „Do decyzji autora”).
+
 **Miejsce zatrzymania.** Podaj ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odbiór etapu 6. Etap 7A czeka na decyzję autora.
+
+---
+
+## Etap 7A — usuwanie konta i retencja (6 XII 2026)
+
+**Etap 7A oczekuje na ręczny odbiór autora.** Odbiór następuje po etapie 6, który autor ma w toku na instancji 3166 (jej bazy i procesów nie ruszano). Zakres: usunięcie własnego konta po ponownym potwierdzeniu hasła, natychmiastowa utrata sesji, publicznych danych, kontaktów i miejsca, trwałe fizyczne kasowanie przez kolejkę oraz retencja. Dokumenty prawne i cookies należą do 7B.
+
+### Ocena wymagań
+
+| Wymaganie | Ocena | Podstawa |
+| --- | --- | --- |
+| Usunięcie konta wymaga sesji, CSRF/Origin i świeżego potwierdzenia (hasło lub ta sama tożsamość Google, 300 s, tylko ta sesja) | Zaimplementowane | `AccountDeletion`, AccountDeletionTest, E2E: błędne hasło daje alert, sesja trwa |
+| Natychmiastowa utrata wszystkich sesji, profilu, wypraw i kontaktów | Zaimplementowane | Symulacja UI: sesje B i B2 → 401, profil 404, kontakt B dla A → 404 |
+| Zwolnienie miejsca po usunięciu uczestnika | Zaimplementowane | Symulacja UI: C zgłasza się na zwolnione miejsce |
+| Usunięcie organizatora usuwa wyprawę i zgłoszenia do niej | Zaimplementowane | Symulacja UI i SQL (0 pozostałości); zgłoszenie C znika po workerze |
+| Trwała kolejka, ponowienie po błędzie, worker | Zaimplementowane | AccountDeletionTest (rollback i ponowienie); SQL: 0 zadań. Brak testu zabicia procesu |
+| Minimalizacja raportów i audytu, retencja 12 mies. | Zaimplementowane | Tylko test automatyczny z kontrolowanym zegarem. Nie do sprawdzenia ręcznie |
+| Zdjęcia po usunięciu konta | Częściowo | Wiersze znikają od razu, pliki sprząta godzinny przegląd osieroconych (starszych niż 1 h). Nie testowano |
+| Google (świeże auth_time) | Niesprawdzone | Tylko testowy OIDC; wymaga prawdziwego konta |
+| Komunikat o wyniku usunięcia | Luka UX | Po sukcesie użytkownik trafia na stronę główną/listę bez żadnego komunikatu. Błędne hasło daje ogólne „Nie udało się pobrać danych.” |
+
+**Role.** Zalogowany użytkownik usuwa tylko własne konto. Organizator traci wyprawę i zgłoszenia, uczestnik traci tylko swój udział, gość widzi wyłącznie 404.
+
+### Wyniki testów (6 XII 2026, macOS, Docker Postgres 17.6)
+
+Każdy przebieg na osobnej, świeżej bazie travel_buddy_7a_*_1206 (backend: backend, full, e2e_del_pl, e2e_del_en, e2e_rel, e2e_reg, e2e_reg2, sim). Backend E2E z workerem co 5 s.
+
+- Backend wybrane moduły (Auth, AccountDeletion, GoogleOidc, TripResource, ProfileResource, Moderation): **50/50**. Pełny zestaw: **68/68**.
+- `npm run typecheck` i `npm run build`: bez błędów.
+- E2E deletion.spec PL **1/1**, EN **1/1**. deletion-relations (A/B/C, tylko PL) **1/1**; SQL `VERIFY-7A.sql` na tej bazie: 0 w 10 licznikach, 1 aktywne C.
+- E2E applications.spec (regresja zgłoszeń i grupy): PL przeszedł, EN **nie przeszedł** w tym samym przebiegu (limit czasu 3 min). Przyczyna: limit rejestracji 5/h na IP — baza miała dokładnie 5 kont, EN nie mógł się zarejestrować (środowisko, nie aplikacja). EN osobno na świeżej bazie **1/1**.
+- Symulacja w Chromium (PL, potem EN; 4 osobne konteksty + druga sesja B), 24/24 kontroli: rejestracja i profil przez formularz, zgłoszenie B i akceptacja przez UI, kontakty w „Prywatna lista uczestników”, błędne hasło, usunięcie B przy 390 px, 401 w obu sesjach B, 404 profilu, zwolnione miejsce i zgłoszenie C, usunięcie A, znikanie wyprawy i zgłoszenia C.
+
+**Tylko technicznie (API/SQL):** publikacja wyprawy, kontakty zapisane przez API, sprawdzenia 401/404, SQL. **Niesprawdzone:** prawdziwy Google, fizyczny telefon, zabicie procesu w trakcie kasowania, backup/restore, pliki zdjęć po usunięciu, retencja ręcznie.
+
+**Sprawdzenia techniczne po stronie Codex.** Odmowy bez sesji/CSRF/potwierdzenia i wygasanie 300 s pokrywa AccountDeletionTest. Anonimowy HTML, payload SSR, publiczne API i sitemap bez prywatnych e-maili i wiadomości pokrywa deletion-relations. Ukończony wyścig akceptacji z usuwaniem: test w AccountDeletionTest. Luka: logi backendu nie były skanowane pod kątem danych osobowych.
+
+### Środowisko ręcznego odbioru
+
+- Adres: **http://localhost:3167** (PL: /, EN: /en). Backend 8097, Mailpit http://localhost:8025.
+- Baza: **travel_buddy_7a_manual_1206** (nowa, świeże migracje; poza danymi demo pusta). Zdjęcia: backend/.travel-buddy-photos-7a.
+- Worker usuwania uruchomiony co 5 s (domyślnie 1 h), żeby skutki były widoczne od razu. Rejestracja: limit podniesiony do 40/h. Google wyłączony.
+- Jeśli procesów nie ma, uruchom w katalogu projektu: `docker compose up -d postgres mailpit`, backend: `./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8097 -Dauth.frontend-url=http://localhost:3167 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dprivacy.cleanup-interval=5s -Dphotos.directory=$PWD/backend/.travel-buddy-photos-7a -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7a_manual_1206`, frontend: `cd frontend && PORT=3167 NUXT_BACKEND_URL=http://127.0.0.1:8097 NUXT_PUBLIC_SITE_URL=http://localhost:3167 node .output/server/index.mjs`.
+
+### Instrukcja dla autora
+
+Usuwanie jest nieodwracalne, więc używaj wyłącznie kont z tej instrukcji. Użyj osobnych profili Chrome dla A (organizator), B (uczestnik), C (druga osoba w kolejce) oraz okna incognito G (gość). Dla B potrzebne jest jeszcze drugie okno tego samego profilu przeglądarki, w którym B jest zalogowany jako druga sesja (B2, nowe okno zwykłe, nie incognito). Hasła: min. 12 znaków, np. „Fikcyjne haslo odbioru 7A!”.
+
+**7A-00 · Zakładam konta i wyprawę z dwoma miejscami.** Początek: http://localhost:3167/register.
+1. W każdym profilu (A, B, C) zarejestruj konto odbior7a-a@example.test, odbior7a-b@example.test, odbior7a-c@example.test; zaznacz regulamin i zatwierdź.
+2. Na ekranie profilu każdego konta wpisz pseudonim (Anna, Bartek, Celina), wiek, język Polski, styl Trekking, w „E-mail kontaktowy” wpisz kontakt-a/b/c@example.test i kliknij „Zapisz”.
+3. A: „Moje wyprawy” → „Utwórz wyprawę”. Wpisz tytuł „Odbiór 7A Tatry”, opis, dokładne daty, kraj Polska, styl, **liczbę osób 2 (łącznie z organizatorem)**. Kliknij „Opublikuj”, potem „Opublikuj wyprawę”.
+4. Oczekiwany wynik: wyprawa „Odbiór 7A Tatry” widoczna dla G na liście wypraw.
+
+**7A-01 · Zbieram grupę.** Początek: wyprawa z 7A-00.
+1. B otwiera wyprawę (G lista → tytuł), wpisuje wiadomość, zaznacza zgodę, klika „Wyślij zgłoszenie”. Oczekuj statusu „Oczekujące”.
+2. A: „Moje wyprawy” → zgłoszenia wyprawy, przy B „Akceptuj”, w oknie „Akceptuj”. Oczekuj „Zaakceptowane”.
+3. A i B otwierają „Prywatna lista uczestników”. Każdy widzi kontakt drugiej strony.
+4. C otwiera wyprawę: oczekuj braku formularza zgłoszenia (grupa pełna).
+5. B zaloguj w drugim oknie (B2) tym samym kontem. Zostaw otwarte.
+
+**7A-02 · Rozmyślam się albo wpisuję złe hasło.** Początek: B na „Moje konto”, na dole sekcja „Usuń konto”.
+1. Przeczytaj ostrzeżenie. Przycisk „Usuń konto” jest nieaktywny, dopóki nie zaznaczysz „Potwierdzam trwałe usunięcie danych”.
+2. Wpisz błędne hasło, zaznacz potwierdzenie, kliknij „Usuń konto”. Oczekuj komunikatu o błędzie, konto i sesja trwają (odśwież: nadal zalogowany).
+3. Oceń: czy komunikat mówi, że hasło jest złe, i czy widzisz go bez przewijania? (Wiemy, że tekst jest ogólny, a pojawia się u góry strony — zapisz, jak bardzo przeszkadza.)
+
+**7A-03 · Usuwam konto uczestnika.** Początek: B po 7A-02, B2 otwarte.
+1. B wpisuje poprawne hasło, zaznacza potwierdzenie, klika „Usuń konto”.
+2. Oczekiwany wynik: przejście poza „Moje konto”. Zapisz, czy rozumiesz, że konto zostało usunięte.
+3. B2: odśwież stronę lub otwórz „Moje wyprawy” — oczekuj wylogowania. Próba logowania B hasłem kończy się odmową.
+4. G: profil Bartka (z listy uczestników wyprawy lub adres zapamiętany przed krokiem 1) → strona nie istnieje (404).
+5. A: „Prywatna lista uczestników” nie zawiera B, miejsce jest wolne.
+6. C: odśwież wyprawę, wyślij zgłoszenie. Oczekuj „Oczekujące”.
+
+**7A-04 · Usuwam konto organizatora.** Początek: A zalogowana, C ze zgłoszeniem.
+1. Zapisz adres wyprawy. A: „Moje konto” → hasło, zgoda, „Usuń konto”.
+2. G otwiera zapamiętany adres wyprawy: strona nie istnieje. Wyprawy nie ma też na liście.
+3. C: „Moje zgłoszenia” — po odświeżeniu (do ok. 10 s) zgłoszenia do wyprawy A nie ma. C pozostaje zalogowana.
+
+**7A-05 · EN i telefon.** Powtórz 7A-02 oraz 7A-03 na nowym koncie w EN (/en/register, zwężone okno ok. 390 px; pseudonim „Bart”, wyprawa dowolna). Oczekuj tych samych skutków, czytelnych etykiet i braku poziomego przewijania. Próby zależne od urządzenia: fizyczny telefon i Google (niedostępne bez konfiguracji) pozostają niesprawdzone.
+
+**Twoja ocena UX.** (1) Czy sekcja „Usuń konto” jest łatwa do znalezienia na długiej stronie konta? (2) Czy ostrzeżenie wyjaśnia, co stanie się z uczestnikami? (3) Czy po usunięciu potrzebujesz komunikatu potwierdzającego? (4) Czy komunikat o błędnym haśle jest czytelny i we właściwym miejscu? (5) Co byś zmienił?
+
+**Uwagi autora:** podaj ID próby, rolę, czynność, zaobserwowany wynik i oczekiwanie.
+
+**Miejsce zatrzymania.** Zgłoś uwagi do prób 7A-00–7A-05 albo potwierdź odbiór etapu 7A. Decyzja o przejściu do 7B należy do autora.
+
+### Luki do decyzji autora
+1. Brak komunikatu po udanym usunięciu konta.
+2. Błędne hasło pokazuje „Nie udało się pobrać danych.” u góry długiej strony, daleko od przycisku.
+3. Pliki zdjęć znikają dopiero po godzinnym przeglądzie osieroconych.
+4. Obsługa Google, zabicia procesu i backup/restore pozostają poza lokalnym odbiorem.

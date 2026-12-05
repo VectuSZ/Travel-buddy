@@ -1,5 +1,13 @@
 # Status projektu
 
+## 6 grudnia 2026 — przygotowanie odbioru 7A
+
+**Etap 7A czeka na ręczny odbiór** (po etapie 6, którego instancja autora 3166 pozostała nietknięta). Środowisko: http://localhost:3167, baza travel_buddy_7a_manual_1206, backend 8097. Wyniki: backend 50/50 i 68/68, E2E usuwania PL/EN i A/B/C po 1/1, SQL 0 pozostałości, symulacja przeglądarkowa PL/EN 24/24. Regresja zgłoszeń EN padła z powodu limitu rejestracji (przyczyna środowiskowa), osobno przeszła. Instrukcja: [Etap 7A w ACCEPTANCE.md](ACCEPTANCE.md#etap-7a--usuwanie-konta-i-retencja-6-xii-2026). Punkt wznowienia: próby 7A-00–7A-05 albo uwagi autora. Etap 7B czeka.
+
+## 5 grudnia 2026 — stan bieżący
+
+**Autor jest na etapie ręcznego odbioru etapu 6** (moderacja i zgłaszanie nadużyć), próby [6-A–6-G](ACCEPTANCE.md#etap-6--moderacja-i-zgłaszanie-nadużyć). Środowisko: http://localhost:3166, baza travel_buddy (korekta 6 XII: backend czyta bazę z .env; stan 6-A przygotowany skryptem seed-stage6, start od 6-B). Etapy 1, 2A, 2B, 3, 4 i 5 są odebrane. Etapy 7A i 7B są zaimplementowane i czekają na odbiór po etapie 6. Tabela etapów poniżej pochodzi z przekazania z 30 XI i została zaktualizowana tylko w wierszach 5 i 6.
+
 ## 3 grudnia 2026 — odbiór moderacji
 
 Autor odebrał etap 5 ze wszystkimi 23 poprawkami. Bieżące zadanie to [ręczny odbiór etapu 6, próby 6-A–6-G](ACCEPTANCE.md#etap-6--moderacja-i-zgłaszanie-nadużyć). Osobna instancja autora działa na http://localhost:3166 z bazą travel_buddy_6_manual_1203. Wyniki i rozbieżności po ukryciu wyprawy, blokadzie uczestnika i usunięciu celu są w rejestrze odbioru. Etap 7A czeka na decyzję autora.
@@ -23,9 +31,9 @@ Autor zgłosił 14 uwag. Bieżące zasady obejmują prywatną grupę ze zgodami,
 | 2B | Google OIDC | Zakończony |
 | 3 | Publiczny profil i prywatne dane kontaktowe | Zakończony. Sprawdzenie udostępniania kontaktów po akceptacji przeniesiono do etapu 5. |
 | 4 | Szkice, publikacja, zarządzanie wyprawą i wyszukiwanie, poprawki 1–17 | Zakończony |
-| 5 | Zgłoszenia, decyzje organizatora, miejsca, uczestnicy i dostęp do kontaktów | Ponowny odbiór jako następne zadanie |
-| 6 | Zgłoszenia nadużyć, moderacja i audyt | Czeka |
-| 7A | Usuwanie kont i retencja | Czeka |
+| 5 | Zgłoszenia, decyzje organizatora, miejsca, uczestnicy i dostęp do kontaktów | Zakończony 3 XII 2026 (23 poprawki) |
+| 6 | Zgłoszenia nadużyć, moderacja i audyt | **W toku: ręczny odbiór autora (próby 6-A–6-G)** |
+| 7A | Usuwanie kont i retencja | **Czeka na ręczny odbiór (instrukcja 7A-00–7A-05)** |
 | 7B | Dokumenty PL/EN, cookies i SEO | Czeka |
 
 **Model, API i reguły po etapie 4.** V14 zachowuje minimum dwóch osób łącznie z organizatorem i granicę SMALLINT (32767). Nowe kwoty PLN są dodatnie z dokładnością do grosza. Historyczne zera pozostają do korekty zgodnej z blokadą warunków, V15 poprawia budżety demo. V16 zapisuje UUID awatara i uporządkowane UUID zdjęć wyprawy. PhotoStore przechowuje lokalnie przeskalowane JPEG bez EXIF, a odczyt pliku sprawdza widoczność zasobu. Szkic wymaga pola lub zdjęcia. V17 utrwala fakt zgłoszenia, V18 uzupełnia profil demonstracyjny. POST /api/v1/trips/{id}/unpublish przywraca OPEN do DRAFT przed pierwszym zgłoszeniem pod blokadą wyprawy, z kontrolą sesji, właściciela, CSRF i wersji. Ponowna publikacja wymaga pełnej walidacji. GET /api/v1/trips przyjmuje m.in. country=PL,SK (OR między krajami). GET /api/v1/trips/{id}/participants zasila pełne publiczne profile wprost na stronie wyprawy. Wspólny komponent pokazuje organizatora na początku z oznaczeniem roli.
