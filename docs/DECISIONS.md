@@ -511,3 +511,71 @@ Polityka prywatności PL/EN opisuje teraz zdjęcia (kopia JPEG do 1600 px bez me
 ## 7 grudnia 2026 — plan etapów 8A–8H
 
 Szczegółowy plan w `docs/PLAN-8.md`, oparty na odpowiedziach autora w `docs/PLAN-8-PYTANIA.md` i FigJam. Przyjęte: istniejące propozycje i głosowania stają się mechanizmem wersji ustaleń (bez drugiego systemu); niepotwierdzony e-mail blokuje publikację, zgłoszenie i wiadomość; preferencje z widocznością per pole (publiczne / tylko do porównań); rozmowy wyłącznie 1:1 przy zgłoszeniu z odpytywaniem REST, czat grupowy jako pierwszy punkt Fazy 2; neutralny komunikat dla zablokowanego; rezerwacja wygasa po 7 dniach bez potwierdzenia; organizator może usunąć uczestnika z powodem z listy, bez wpływu na reputację; kontakt zawsze wymaga zgody właściciela na kanał, także wcześniej z jego inicjatywy; opinie z tagami, double-blind, okno 14 dni, bez gwiazdek; porównanie bez wyniku, do 5 kandydatów; kosztorys dzielony przez jawny dzielnik w wersji ustaleń, publiczny, przygotowania tylko dla grupy. Zakres rozszerzono o 8.0, 8A2 (telefon), 8D2 (skład, lista oczekujących, przekazanie roli) i 8H2 (księga rozliczeń). Decyzje D1–D15 (`docs/PLAN-8-DECYZJE.md`, §3 planu) autor podjął tego samego dnia. Bez wspólnego wskaźnika zaufania, tylko osobne oznaczenia. Telefon opcjonalny, a wymóg telefonu dla organizatorów do rozważenia po becie. Weryfikacja dokumentu poza etapem 8, z kontraktem niezależnym od dostawcy. Płeć poza etapem 8, a warunki udziału w jednym komponencie, żeby dodać ją bez przebudowy. Po potwierdzeniu składu ubytek uzupełnia zastępstwo zatwierdzane przez pozostałych, a spadek poniżej minimum uruchamia doradcze głosowanie grupy (zastępca / mniejszy skład / nowy termin / anulowanie), wykonywane istniejącymi propozycjami. Opisowe zmiany wyprawy bez głosowania, warunki składu zawsze przez głosowanie. Kamper/van w transporcie i noclegu. Brak danych kontaktu alarmowego. Księga rozliczeń wielowalutowa, budżet w PLN. Regulamin `local-draft-3` w 8C i `local-draft-4` w 8F; zaległość dokumentów z 7B w 8.0 i 8C. Kontakty 14 dni po wyjeździe. Deklaracja spotkania na żywo albo online.
+
+## 8 grudnia 2026 — etap 8B część 1: preferencje profilu (draft przed odbiorem MVP)
+
+Odstępstwo od PLAN-8 §7.3: preferencje z §7.2 (11 pól) trzymamy w jednej kolumnie `traveler_profiles.preferences jsonb NOT NULL DEFAULT '{}'` (V25) zamiast w osobnych kolumnach. Wszystkie pola są opcjonalne, nie służą do filtrowania wypraw i są czytane tylko w całości z profilem, więc jedna kolumna upraszcza migrację, encję i DTO. Słownik, limity list i skalę 1–5 sprawdza `profiles.Preferences` w API (nieznany klucz → `400 INVALID_PREFERENCES`, zła wartość → `400 INVALID_PREFERENCE_<POLE>`); w bazie jest tylko CHECK, że wartość jest obiektem. Zapis normalizuje dane: `null`, pusta lista i brak klucza oznaczają „nie podano”, duplikaty na listach są usuwane. Encja mapuje kolumnę jako `String` z `@JdbcTypeCode(SqlTypes.JSON)`. Gdyby porównanie w 8G wymagało zapytań po pojedynczych polach, można dodać indeks wyrażeniowy albo wydzielić kolumny osobną migracją.
+
+Widoczność per pole: `public_preferences text[]` zawiera kody pól jawnych. Pusta lista (domyślna, także dla starych profili) oznacza, że żadna preferencja nie jest publiczna. Publiczne DTO (`GET /profiles/{id}`) zawiera tylko pola z tej listy (`Preferences.visible`). Pola „tylko do porównań” widzi właściciel w `GET /me`; dostęp organizatora pojawi się dopiero z porównaniem kandydatów w 8G. Istniejące style, języki i bio pozostają publiczne jak dotąd.
+
+Style podróży (D5): nowy słownik 8 kodów (`ProfileService.STYLES`). `comfort` jest archiwalny (`LEGACY_STYLES`): profil lub wyprawa, które już go mają, mogą go zachować przy zapisie, ale nie można go wybrać na nowo ani przywrócić po usunięciu. Wyszukiwarka nadal przyjmuje `style=comfort`, żeby stare linki działały. Frontend pokazuje w edytorze tylko style wybieralne plus archiwalny styl już zapisany w rekordzie.
+
+Polityka prywatności PL/EN ma akapit `legal.preferences`: zakres pól, wybór „publiczne / tylko do porównań”, domyślnie niejawne, przyszły odbiorca porównań (organizator wyprawy, do której użytkownik się zgłosi) i usuwanie z kontem.
+
+## 8 grudnia 2026 — uwagi 1–12 z odbioru etapu 6
+
+Wdrożone: uwagi 2–9, 11 i 12. Uwagi 1 i 10 mają tylko decyzję; wdrożenie po akceptacji autora jako osobne zadanie.
+
+### Panel moderacji (uwagi 2–6, 8, 11)
+
+- Zakładki „Wyprawy” i „Użytkownicy” oraz dwa **niezależne** filtry: status zgłoszenia (Otwarte, Rozstrzygnięte, Oddalone, Wszystkie) i **bieżący** stan celu. Dla wypraw: Wszystkie, Widoczne, Ukryte. Dla kont: Wszystkie, Aktywni, Zablokowani. Filtry łączą się (iloczyn), np. „otwarte zgłoszenia dotyczące zablokowanych kont”. Filtr stanu dotyczy celu, nie zgłoszenia. Zakładka i filtry są w parametrach URL (`?tab=users&status=OPEN&target=BLOCKED`). API: `GET /api/v1/admin/reports?type=TRIP|USER|ALL&status=…&target=…`. Niedozwolone połączenie (np. `USER` + `HIDDEN`) daje 400. Raporty usuniętego celu (oba identyfikatory puste) pojawiają się w obu zakładkach, tylko przy stanie „Wszystkie”. Filtrowanie odbywa się w pamięci po odczycie raportów danego statusu; przy dużej liczbie raportów trzeba przenieść je do SQL.
+- Przyciski działań zależą od stanu celu: widoczna wyprawa ma aktywne tylko „Ukryj”, ukryta tylko „Przywróć”, aktywne konto tylko „Zablokuj”, zablokowane tylko „Odblokuj”. Nieaktywny przycisk jest wyszarzony, ma podpowiedź i tekst pod przyciskami. Backend niezależnie odrzuca zmianę na ten sam stan: 409 `TARGET_STATE`, bez audytu i bez e-maila.
+- Każde działanie (ukryj, przywróć, zablokuj, odblokuj, rozstrzygnij, oddal) przechodzi przez wspólny `ConfirmDialog`, ten sam co przy zamknięciu wyprawy. Okno pokazuje cel, skutki i pole uzasadnienia. Pusty powód zatrzymuje okno, oznacza pole (`aria-invalid`, czerwona ramka) i pokazuje komunikat obok pola. „Anuluj” niczego nie zapisuje. Dotychczasowe wywołanie `ask()` działa bez zmian.
+- Wynik i błędy pokazuje jeden przyklejony u góry komunikat: zielony `role=status` z faktycznym skutkiem („Wyprawa ukryta: …”, „Użytkownik zablokowany: …”, „Zgłoszenie rozstrzygnięte”) albo czerwony `role=alert` „Operacja nie została wykonana” z przyczyną.
+
+### Zgłaszający widoczny dla ADMIN (uwaga 7) — zmiana decyzji z 15 XI 2026
+
+Wcześniej panel nie pokazywał danych zgłaszającego. Teraz DTO panelu zawiera `reporter`: konto (`USER`, identyfikator i pseudonim z linkiem do publicznego profilu, bez e-maila logowania), gość (`GUEST`, podane imię i e-mail) albo `NONE` („Anonimowy — brak danych”, np. po minimalizacji danych). Dane są wyłącznie w `/api/v1/admin/**` (sprawdzana rola, `Cache-Control: private, no-store`), poza publicznym API, SSR i logami. Nie ujawniamy ich zgłoszonej osobie ani autorowi treści, zgodnie z polityką prywatności.
+
+### Blokada uczestnika (uwaga 9)
+
+- Blokada kończy udział konta we wszystkich cudzych wyprawach: ACCEPTED i PENDING zmieniają się na nowy status `REMOVED` (migracja V26, `retry_allowed=true`). REMOVED nie zajmuje miejsca, nie głosuje, nie daje dostępu do kontaktów ani prywatnych widoków i nie pojawia się w panelu zgłoszeń organizatora. Wszystkie miejsca, które liczą ACCEPTED, działają bez zmian.
+- Celowe odstępstwo od wcześniej omawianego „PENDING → WITHDRAWN”: WITHDRAWN pokazywałby organizatorowi „Wycofane”, czyli fałszywą informację, że osoba sama zrezygnowała. Uwaga wymaga, by takie zgłoszenie zniknęło z panelu.
+- Trwająca propozycja zmian zostaje unieważniona (trigger V20 przy zmianie ACCEPTED), a grupa dostaje to w dzwonku. Nie zatwierdzamy jej automatycznie, nawet gdy po wykluczeniu pozostali już się zgodzili: organizator składa ją ponownie. To samo zachowanie co przy rezygnacji uczestnika.
+- Po odblokowaniu udział **nie wraca**. Miejsce mogło zostać zajęte, a organizator nie podejmował decyzji. Osoba może zgłosić się ponownie, jeśli wyprawa jest otwarta i ma miejsce. W „Moich zgłoszeniach” widzi status „Zakończone przez moderację”.
+- Jedna transakcja: wiersz użytkownika `FOR NO KEY UPDATE`, potem wyprawy z jego zgłoszeniami w kolejności identyfikatorów, dopiero potem zmiana statusu. Test współbieżności wykrył deadlock przy wcześniejszej kolejności (zmiana statusu uruchamiała trigger V21 na propozycjach przed blokadą wyprawy, równolegle z głosowaniem). `FOR NO KEY UPDATE` nie koliduje z blokadą klucza obcego przy wstawianiu powiadomień przez głosowanie. Testy: blokada kontra przyjęcie na ostatnie miejsce i blokada kontra rozstrzygający głos (`ModerationRemarksTest`, 5 powtórzeń bez błędu).
+- Blokada organizatora działa na razie jak dotąd (patrz uwaga 10). Jego udział w cudzych wyprawach też kończy się jako REMOVED.
+
+### Konto moderatora nie może być zgłoszone (uwaga 12)
+
+Publiczny profil ma pole `moderator` i etykietę „Moderator serwisu” (PL/EN), bez przycisku „Zgłoś”. Ponieważ ukrycie przycisku i tak ujawnia rolę, wybrano jawną etykietę zamiast ukrytej flagi. `POST /reports` dla konta ADMIN (z sesją i bez) zwraca 403 `REPORT_TARGET_FORBIDDEN` w `application/problem+json` i nie tworzy rekordu. Zastrzeżenia do działań moderatora trafiają na adres kontaktowy z polityki prywatności. Wyprawy organizowane przez ADMIN nadal można zgłaszać.
+
+### Uwaga 1 — zgłoszenie osoby, której profilu nie można łatwo znaleźć (decyzja, bez wdrożenia)
+
+Problem: „Zgłoś” jest tylko na publicznym profilu, a bez wyszukiwarki trudno do niego trafić. Warianty:
+
+1. **Zgłoszenie z kontekstu (rekomendowane, zatwierdzone przez autora).** „Zgłoś” przy osobie tam, gdzie zgłaszający ją widzi: skład wyprawy, prywatna grupa, panel zgłoszeń organizatora (także odrzucone i wycofane), „Moje zgłoszenia” (organizator wyprawy, także po odrzuceniu lub rezygnacji), w etapie 8C rozmowa. Raport zapisuje kontekst (identyfikator wyprawy lub zgłoszenia na nią), a serwer sprawdza, że relacja istnieje i zgłaszający miał do niej dostęp. Gość tylko z publicznych kontekstów. Zalety: zgodne z PLAN 4.1.9 (bez wyszukiwarki ludzi), moderator dostaje kontekst sprawy, trudniej zgłaszać przypadkowe osoby. Wady: osoby bez wspólnego kontekstu nie da się zgłosić. Ryzyka: kontrola relacji musi uwzględniać zablokowane i usunięte konta, a historia musi zachować identyfikator drugiej strony.
+2. Zgłoszenie po adresie lub identyfikatorze profilu. Proste, ale wymaga znajomości adresu (problem pozostaje) i pozwala sprawdzać istnienie kont.
+3. Zgłoszenie bez celu („inny problem z osobą”). Obejmuje wszystko, także sprawy spoza serwisu, ale moderator musi ustalić osobę ręcznie, a opis łatwo zawiera dane osobowe.
+4. Wyszukiwarka profili. Odrzucona: PLAN 4.1.9 zakazuje osobnej wyszukiwarki ludzi.
+
+Decyzja: wariant 1. Wdrożenie jako osobne zadanie, z rozmową w 8C.
+
+### Uwaga 10 — blokada organizatora (decyzja, bez wdrożenia)
+
+Rekomendacja zatwierdzona przez autora: **zamrożenie z terminem**.
+
+- Po blokadzie wyprawa pozostaje niepubliczna, jak obecnie. Grupa widzi komunikat „wyprawa wstrzymana przez moderację”, uczestnicy mogą zrezygnować. Oczekujące zgłoszenia czekają, nowe nie są możliwe. Trwająca propozycja wygasa, jak dziś (trigger V21). Kontakty pozostają niedostępne.
+- Jeśli konto nie zostanie odblokowane w ciągu 14 dni (wartość do potwierdzenia), wyprawa zostaje automatycznie **zamknięta**, nigdy usunięta. Oczekujące zgłoszenia są odrzucane, a uczestnicy dostają powiadomienie. Dalej działa zwykła retencja zamkniętych wypraw (PLAN 4.6), a raporty i audyt zachowują dowody.
+- Po odblokowaniu przed terminem wszystko wraca. Po terminie organizator widzi wyprawę jako zamkniętą.
+
+Wariant autora (przekazanie roli najwcześniej przyjętemu według `decided_at`, usunięcie przy braku uczestników) — odpowiedzi na pytania:
+
+1. Wybór następcy według `decided_at` jest prosty i przewidywalny, ale narzuca odpowiedzialność bez zgody. Głosowanie wymaga nowego procesu, terminu i kworum.
+2. Odmowa lub blokada wskazanej osoby wymaga kolejki kandydatów i stanu „oczekuje na przejęcie”, czyli praktycznie zamrożenia.
+3. Usunięcie jest nieodwracalne, a blokada bywa cofana. Niszczy też kontekst raportów (FK raportów są nullable, ale tracimy treść). Zamknięcie zachowuje dowody i podlega retencji. Kolejność kasowania zależności (głosy, propozycje, zgłoszenia, zdjęcia, wyprawa) obsługuje już kolejka usuwania kont z 7A, ale nie powinna być uruchamiana przez decyzję moderacyjną.
+4. Przy przekazaniu: oczekujące zgłoszenia trafiłyby do nowej osoby, która ich nie wybierała. Propozycja wygasa. Kontakty organizatora znikają, a nowy organizator dostaje wgląd w zgody grupy. Opublikowane ogłoszenie zmienia autora bez zgody czytelników.
+5. „Organizator jest uczestnikiem” i `target_people` (liczony z organizatorem) zostają spełnione tylko wtedy, gdy następca przestaje zajmować osobne miejsce. Wymaga zmiany jego zgłoszenia i liczników.
+6. Po odblokowaniu dawny organizator nie odzyskałby wyprawy, a jego rola w niej jest niejasna (zwykły uczestnik? brak udziału?).
+
+Przekazanie organizacji można rozważyć później jako dobrowolne przejęcie w czasie zamrożenia (osobny etap).

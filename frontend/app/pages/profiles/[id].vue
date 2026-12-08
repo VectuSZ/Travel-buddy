@@ -7,4 +7,4 @@ const { data, error, status } = await useFetch<PublicProfile>(() => '/api/v1/pro
 if(error.value && import.meta.server) setResponseStatus(error.value.statusCode===404?404:502)
 useHead({title:() => data.value?.displayName || t('profile.public'),meta:[{name:'robots',content:'noindex'}]})
 </script>
-<template><NuxtLink :to="localePath('/report')+'?user='+route.params.id">{{ t('moderation.report') }}</NuxtLink><p v-if="status==='pending'">{{ t('loading') }}</p><p v-else-if="error" role="alert">{{ t(error.statusCode===404?'profile.notFound':'error') }}</p><PublicTravelerProfile v-else-if="data" :person="data"/></template>
+<template><NuxtLink v-if="data&&!data.moderator" :to="localePath('/report')+'?user='+route.params.id">{{ t('moderation.report') }}</NuxtLink><p v-if="status==='pending'">{{ t('loading') }}</p><p v-else-if="error" role="alert">{{ t(error.statusCode===404?'profile.notFound':'error') }}</p><PublicTravelerProfile v-else-if="data" :person="data"/></template>

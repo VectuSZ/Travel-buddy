@@ -287,7 +287,8 @@
       "error": "The operation failed.",
       "EMAIL_NOT_VERIFIED": "Confirm your email address before sending a request."
     },
-    "full": "No places available"
+    "full": "No places available",
+    "REMOVED": "Ended by moderation"
   },
   "moderation": {
     "report": "Report",
@@ -306,7 +307,6 @@
     "empty": "No reports.",
     "target": "View reported content",
     "reason": "Decision reason",
-    "saved": "Decision and audit saved.",
     "hide": "Hide trip",
     "unhide": "Restore trip",
     "block": "Block account",
@@ -332,13 +332,81 @@
       "REPORT_STATE": "Report has already been decided.",
       "SELF_MODERATION": "You cannot moderate your own account.",
       "ACCOUNT_STATE": "This account state cannot be changed.",
-      "ERROR": "The operation failed."
+      "ERROR": "The operation failed.",
+      "TARGET_STATE": "The target state has already changed. Refresh the list.",
+      "REPORT_TARGET_FORBIDDEN": "A site moderator account cannot be reported."
     },
     "VISIBLE": "Visible",
     "HIDDEN": "Hidden",
     "ACTIVE": "Active",
     "BLOCKED": "Blocked",
-    "DELETION_PENDING": "Deletion pending"
+    "DELETION_PENDING": "Deletion pending",
+    "tabs": {
+      "trips": "Trips",
+      "users": "Users"
+    },
+    "filter": {
+      "OPEN": "Open",
+      "RESOLVED": "Resolved",
+      "DISMISSED": "Dismissed",
+      "ALL": "All",
+      "VISIBLE": "Visible",
+      "HIDDEN": "Hidden",
+      "ACTIVE": "Active",
+      "BLOCKED": "Blocked"
+    },
+    "targetState": {
+      "trips": "Trip state (current)",
+      "users": "Account state (current)"
+    },
+    "filterHint": "Filters combine: report status and the current state of the reported trip or account, e.g. open reports about blocked accounts.",
+    "reporter": {
+      "title": "Reported by",
+      "account": "account",
+      "guest": "without account",
+      "none": "Anonymous — no details",
+      "noProfile": "Account without profile"
+    },
+    "targetRemoved": "Target removed",
+    "closeNotice": "Close message",
+    "failed": "The operation was not performed. {reason}",
+    "confirm": {
+      "hide": "Hide this trip?",
+      "unhide": "Restore this trip?",
+      "block": "Block this account?",
+      "unblock": "Unblock this account?",
+      "RESOLVED": "Resolve this report?",
+      "DISMISSED": "Dismiss this report?"
+    },
+    "confirmTarget": {
+      "trip": "Trip: {name}",
+      "user": "Account: {name}",
+      "report": "Report about: {name}"
+    },
+    "effect": {
+      "hide": "The trip disappears immediately from the list, search and sitemap. Participants lose access to the group and contacts. The organizer receives an email with the reason.",
+      "unhide": "The trip returns to public view in its previous state and the group regains access. The organizer receives an email with the reason.",
+      "block": "The person is signed out immediately and cannot sign in again. The profile disappears, and their participation in other trips and pending applications end (places are released, running change proposals expire). Unblocking does not restore participation. The person receives an email with the reason.",
+      "unblock": "The person can sign in again and the profile returns. Earlier trip participation is not restored. The person receives an email with the reason.",
+      "RESOLVED": "The report is closed as resolved. The target itself does not change. The reporter receives an email with the reason.",
+      "DISMISSED": "The report is dismissed. The target itself does not change. The reporter receives an email with the reason."
+    },
+    "done": {
+      "hide": "Trip hidden: {name}",
+      "unhide": "Trip restored: {name}",
+      "block": "User blocked: {name}",
+      "unblock": "User unblocked: {name}",
+      "RESOLVED": "Report resolved",
+      "DISMISSED": "Report dismissed"
+    },
+    "unavailable": {
+      "hide": "Unavailable: the trip is already hidden.",
+      "unhide": "Unavailable: the trip is visible.",
+      "block": "Unavailable: the account is not active.",
+      "unblock": "Unavailable: the account is not blocked."
+    },
+    "moderatorBadge": "Site moderator",
+    "moderatorExplain": "Site administrator account. Send concerns about its actions to the contact address in the privacy policy."
   },
   "deletion": {
     "title": "Delete account",
@@ -371,7 +439,8 @@
     "deny": "Reject optional technologies",
     "list": "Find a trip and meet travelers looking for companions.",
     "verification": "Email confirmation: on request we send a one-time link valid for 24 hours (at most 3 emails per hour; a new link replaces the previous one). We store a hash of the link and the confirmation date. The public profile shows the month and year you joined and an “Email address confirmed” label, never the address itself. The label means access to the mailbox, not identity verification. Expired and used links are cleaned hourly.",
-    "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day). The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data."
+    "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day). The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data.",
+    "preferences": "Travel preferences (optional): pace, activity, experience, motivations, organization style, group role, time together, group size, how to meet the group, spending level and accommodation standard. For each field you decide whether it is public or “comparison only”. New fields are “comparison only” by default. Public fields are visible to anyone on the traveler profile. “Comparison only” fields are visible to you; once candidate comparison is introduced, the organizer of a trip you apply to will also see them, for that purpose only. You can change or remove them at any time; they are deleted with your account."
   },
   "updates": {
     "save": "Save",

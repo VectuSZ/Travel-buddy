@@ -75,6 +75,13 @@ Ręczna próba:
 
 Na koncie w sekcji „Telefon (opcjonalnie)” podaj numer w formacie międzynarodowym. Kod SMS trafia do Mailpit (http://localhost:8025) jako wiadomość do `sms+<dwie ostatnie cyfry>@sms.local`. Po wpisaniu kodu profil publiczny pokazuje „Potwierdzony telefon”. W produkcji ustaw `PHONE_HMAC_SECRET` (min. 16 znaków). Bez dostawcy SMS wysyłka jest wyłączona.
 
+### Preferencje profilu (etap 8B część 1, draft)
+
+Migracja V25 wykona się przy pierwszym uruchomieniu backendu z tego katalogu (dodaje kolumny `preferences` i `public_preferences` z wartościami domyślnymi; stare profile nie mają żadnych preferencji). Ręczna próba:
+1. Na koncie w edytorze profilu otwórz sekcję „Jak podróżuję (opcjonalnie)”, wybierz np. tempo i motywacje, przy tempie zaznacz „Pokaż publicznie na profilu” i zapisz.
+2. W oknie prywatnym otwórz profil publiczny: widać tylko tempo, motywacji nie ma (także w źródle strony).
+3. Lista stylów ma 8 nowych kodów. Profil lub wyprawa z dawnym stylem „Komfort (archiwalny)” zachowują go, ale po odznaczeniu nie da się go wybrać ponownie.
+
 ### Robocza nazwa produktu
 
 Nazwa „Travel Buddy” jest robocza i pochodzi z konfiguracji, a nie z kodu. Backend czyta `APP_NAME` (np. temat e-maila moderacji), domyślnie „Travel Buddy”; w `.env` wpisz ją w cudzysłowie. Frontend czyta `NUXT_PUBLIC_APP_NAME` przy starcie, np.:

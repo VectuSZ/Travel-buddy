@@ -39,7 +39,8 @@ class ModerationTest extends ApplicationFixture {
   for(String endpoint:List.of("/admin/reports","/admin/access"))given().cookie("session",token(b)).get("/api/v1"+endpoint).then().statusCode(403);
   given().cookie("session",token(b)).cookies(csrf.cookies()).header("Origin","http://localhost:3000").header("X-CSRF-TOKEN",csrf.path("token")).contentType("application/json").body(reason().toString()).post("/api/v1/admin/trips/"+trip+"/hide").then().statusCode(403);
   String adminJson=given().cookie("session",token(d)).get("/api/v1/admin/reports").asString();
-  assertFalse(adminJson.contains("reporter@example.test"));assertFalse(adminJson.contains("private-"));
+  // Remark 7: the admin API shows guest reporter data, never private contacts.
+  assertTrue(adminJson.contains("reporter@example.test"));assertFalse(adminJson.contains("private-"));
  }
  @Test void hideRestoreBlockAndContacts(){
   var app=apply(b);service.decide(a,app.id(),"accept");

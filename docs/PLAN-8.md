@@ -225,6 +225,8 @@ Integracja ma być niezależna od dostawcy (D3): interfejs `IdentityVerification
 
 ## 7. Etap 8B — Rozbudowane profile, preferencje i filtry (24–34 h)
 
+> **Status 8 XII 2026: część 1 (profil) zaimplementowana jako DRAFT** (STATUS.md, DECISIONS.md). Zakres: nowy słownik stylów z archiwalnym `comfort` (D5), preferencje profilu z §7.2 i widoczność per pole (§7.4), DTO własne i publiczne, edytor „Jak podróżuję”, polityka prywatności. Odstępstwo od §7.3: preferencje w jednej kolumnie `preferences jsonb` zamiast osobnych kolumn. Część 2 (pola wyprawy, `TripEligibility`, przedział wieku, filtry wyszukiwarki) nie jest rozpoczęta.
+
 ### 7.1. Historyjki
 
 - Jako podróżnik opisuję tempo, aktywność, doświadczenie, motywacje i sposób organizacji, żeby inni mogli ocenić dopasowanie (US 4, badanie 1).

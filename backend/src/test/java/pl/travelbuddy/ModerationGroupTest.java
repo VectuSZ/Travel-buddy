@@ -82,11 +82,12 @@ class ModerationGroupTest extends ApplicationFixture {
    assertEquals(1,service.participants(trip).size());
    assertEquals(1,service.group(a,trip,false).members().size());
    assertThrows(AuthProblem.class,()->service.contacts(a,trip,b.id));
-   assertEquals(1,QuarkusTransaction.requiringNew().call(()->service.remainingPlaces(Trip.findById(trip))).longValue());
+   // Remark 9: the blocked participant's seat is released and they no longer vote.
+   assertEquals(2,QuarkusTransaction.requiringNew().call(()->service.remainingPlaces(Trip.findById(trip))).longValue());
    trips.patch(a,trip,json.createObjectNode().put("version",trips.mine(a,trip).version()).put("title","While blocked"));
-   System.out.println("Stage 6 voters after blocking the sole accepted participant: "+proposals.read(a,trip).voters().size());
+   assertNull(proposals.read(a,trip),"without other members the organizer edits directly");
    moderation.act(d,b.id,"unblock",reason);
-   assertEquals(2,service.participants(trip).size());
+   assertEquals(1,service.participants(trip).size(),"unblocking does not restore membership");
    assertEquals(pending.id(),service.mine(c).getFirst().id());
   }finally{
    QuarkusTransaction.requiringNew().run(()->ModerationAction.delete("adminId",d.id));

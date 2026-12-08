@@ -905,9 +905,17 @@ Zgłoś ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odb
 
 ### Ręczny odbiór autora
 
-**Baza odbioru etapu 6 — korekta z 6 XII 2026.** Odbiór autora działa na bazie **travel_buddy** (developerska, z danymi demo), a nie na travel_buddy_6_manual_1203, bo backend uruchomiony przez scripts/backend.sh czyta POSTGRES_DB z .env. Frontend: http://localhost:3166. Skrypt seed poziomu `proposal` utworzył tam konta odbior6-admin, odbior6-a, odbior6-b i odbior6-c (@example.test, to samo hasło testowe), obie wyprawy Sudetów i Beskidów, zgłoszenia B (przyjęty) i C (oczekuje) oraz propozycję „Sudety po zmianie”. Rolę ADMIN nadano wyłącznie odbior6-admin UPDATE-em po UUID i e-mailu (1 wiersz). Stan odpowiada końcowi 6-A, więc zaczynasz od 6-B. Na tej bazie listy zawierają też wyprawy demo, więc filtry i wyniki wyszukiwania są szersze niż w opisie prób. Baza travel_buddy_6_manual_1203 pozostaje nietknięta.
+**Środowisko odbioru etapu 6 — przygotowane 8 XII 2026 (zastępuje korektę z 6 XII).** Stan z 6 XII nie odpowiadał bazie: w `travel_buddy` (migracja V21) nie było kont `odbior6-*`, a baza `travel_buddy_6_manual_1203` nie istniała. Odbiór działa teraz na nowej bazie **travel_buddy_6_manual_1208** (migracje V1–V25 i dane demo). Bazy `travel_buddy` nie ruszano.
 
-**Skrót przygotowania stanu (opcjonalny, 6 XII 2026).** Skrypt `scripts/seed-stage6.mjs` odtwarza przez API stan wyjściowy 6-A na działającej instancji: `SEED_PASSWORD='<własne hasło ≥12 znaków>' SEED_DB=travel_buddy_6_manual_1203 node scripts/seed-stage6.mjs <accounts|trips|group|proposal>`. Poziomy są skumulowane (konta; + dwie wyprawy; + zgłoszenia B i C i przyjęcie B; + propozycja tytułu). Skrypt używa tylko kont odbior6-*@example.test, niczego nie kasuje i ponownie wykorzystuje istniejące konta i wyprawy. Nie tworzy zgłoszeń nadużyć (6-B). Nie był jeszcze uruchamiany; jego wynik zapisz po pierwszym użyciu. Przy użyciu skryptu pomiń odpowiadające kroki 6-A i zacznij od 6-B.
+- Frontend (zbudowany Nuxt): **http://localhost:3166** (EN: /en). Backend: 8096 (quarkus:dev). Mailpit: http://localhost:8025. Zdjęcia: `backend/.travel-buddy-photos-6`. Google wyłączony, limit rejestracji 40/h, Turnstile przez lokalny symulator, weryfikacja e-maila w dev wyłączona.
+- Konta (wspólne fikcyjne hasło podane autorowi poza repozytorium): **M** odbior6-admin@example.test (ADMIN, profil „Moderator6”), **A** odbior6-a (Ada6, ze zdjęciem), **B** odbior6-b (Bartek6, ze zdjęciem), **C** odbior6-c (Celina6). Kontakty: `odbior6-x-kontakt@example.test`.
+- Wyprawy A: **Sudety 6 OPEN** http://localhost:3166/trips/44bdb452-57ea-4ab6-8fe5-43af92abea8e (2/3, jedno zdjęcie, B przyjęty, C oczekuje, propozycja „Sudety po zmianie” bez głosu B) i **Beskidy 6 CLOSED** http://localhost:3166/trips/9d87e2ef-f4c5-43f6-9e89-76542dbab193 (bez zdjęcia: zamkniętej wyprawy nie można edytować). Lista uczestników: http://localhost:3166/participants/44bdb452-57ea-4ab6-8fe5-43af92abea8e, prywatna grupa: http://localhost:3166/group/44bdb452-57ea-4ab6-8fe5-43af92abea8e.
+- Profile publiczne: A http://localhost:3166/profiles/6f9d2a2e-13db-4d4c-89ec-0113d93c187c, B http://localhost:3166/profiles/f00fc8d9-1c8a-4ba9-9ff2-0860a4a99001, M http://localhost:3166/profiles/7dcbdb03-a28d-40b3-8e13-47eccf8bf209 (do 6-H).
+- Przygotowanie: `scripts/seed-stage6.mjs proposal` (`SEED_BASE_URL=http://localhost:3166 SEED_DB=travel_buddy_6_manual_1208`) zadziałał bez zmian; rolę ADMIN nadał UPDATE dla jednego UUID. Zdjęcia profili A/B, profil M i zdjęcie Sudetów dodano jednorazowym skryptem przez API (poza repozytorium). Zdjęcie Sudetów weszło przez propozycję zatwierdzoną przez B, potem odtworzono propozycję „Sudety po zmianie”. W historii głosów jest więc jedno wcześniejsze zatwierdzenie B.
+- Sprawdzenie stanu: SQL (4 konta, 1 ADMIN, Sudety OPEN/VISIBLE, Beskidy CLOSED/VISIBLE, B ACCEPTED, C PENDING, 0 raportów, 0 akcji moderacji), `check-ssr.mjs` na 3166: 4/4, publiczne API wypraw i profili 200.
+- **Start od 6-B.** Kroki 6-A są wykonane. Limit 5 zgłoszeń/h/IP jest wspólny dla wszystkich okien. 6-B, 6-B.4 i 6-H to łącznie ok. 7 zgłoszeń. Przy 429 restart backendu zeruje liczniki; dane zostają.
+
+**Skrót przygotowania stanu (opcjonalny, 6 XII 2026).** Skrypt `scripts/seed-stage6.mjs` odtwarza przez API stan wyjściowy 6-A na działającej instancji: `SEED_PASSWORD='<własne hasło ≥12 znaków>' SEED_DB=<baza odbioru> node scripts/seed-stage6.mjs <accounts|trips|group|proposal>`. Poziomy są skumulowane (konta; + dwie wyprawy; + zgłoszenia B i C i przyjęcie B; + propozycja tytułu). Skrypt używa tylko kont odbior6-*@example.test, niczego nie kasuje i ponownie wykorzystuje istniejące konta i wyprawy. Nie tworzy zgłoszeń nadużyć (6-B). Pierwsze użycie: 8 XII 2026, opis wyżej. Przy użyciu skryptu pomiń odpowiadające kroki 6-A i zacznij od 6-B.
 
 **6-A · Zaczynam od niezależnych kont i dwóch wypraw.** Początek: nowa baza odbioru pod adresem powyżej. Użyj osobnych profili Chrome dla M (ADMIN), A, B i C oraz okna incognito G. Karty w tym samym profilu dzielą sesję. Wszystkie kroki dotyczą fikcyjnych danych.
 
@@ -959,6 +967,34 @@ UPDATE users SET role='ADMIN'
 4. Ocena reguły: przy jednym koncie ADMIN to zabezpieczenie chroni ostatniego administratora. Nie istnieje oddzielna kontrola liczby aktywnych administratorów przy blokadzie przez innego ADMIN. Zapisz, czy chcesz taką regułę (patrz „Do decyzji autora”).
 
 **Miejsce zatrzymania.** Podaj ID próby, rolę, czynność, rezultat i oczekiwanie albo potwierdź odbiór etapu 6. Etap 7A czeka na decyzję autora.
+
+### Uwagi autora 1–12 z odbioru etapu 6 — 8 XII 2026
+
+**Przebieg odbioru przerwano po 6-D.0** (próby 6-B i 6-C wykonane, baza travel_buddy_6_manual_1208). Autor zgłosił 12 uwag. Wdrożono 2–9, 11 i 12. Dla 1 (zgłaszanie z kontekstu) i 10 (zamrożenie wyprawy zablokowanego organizatora) zapisano decyzje w [DECISIONS.md](DECISIONS.md#8-grudnia-2026--uwagi-112-z-odbioru-etapu-6), bez wdrożenia.
+
+| Uwaga | Stan | Co się zmieniło |
+| --- | --- | --- |
+| 1 Zgłoszenie osoby bez profilu pod ręką | Decyzja | Wariant „z kontekstu”, wdrożenie osobno |
+| 2 Widoczny błąd uzasadnienia | Wdrożone | Pole w oknie potwierdzenia z czerwoną ramką, `aria-invalid` i komunikatem obok pola |
+| 3 Filtr „Ukryte” | Wdrożone | Filtr bieżącego stanu celu, oddzielony od statusu zgłoszenia |
+| 4 Przyciski zależne od stanu | Wdrożone | Wyszarzone z podpowiedzią; backend 409 `TARGET_STATE` bez audytu |
+| 5 Komunikaty wyniku | Wdrożone | Zielony komunikat z faktycznym skutkiem, czerwony dla błędu, przyklejony u góry |
+| 6 Zakładki Wyprawy/Użytkownicy | Wdrożone | Zakładka i filtry w URL, zachowane po odświeżeniu |
+| 7 Kto zgłosił | Wdrożone | Konto z linkiem, gość z imieniem i e-mailem albo „Anonimowy — brak danych”; tylko API admina |
+| 8 Filtry kont | Wdrożone | Wszystkie/Aktywni/Zablokowani, łączone ze statusem zgłoszenia |
+| 9 Blokada uczestnika | Wdrożone | Udział kończy się statusem REMOVED: miejsce wolne, bez głosu i kontaktów, propozycja unieważniona; bez przywrócenia po odblokowaniu |
+| 10 Blokada organizatora | Decyzja | Zamrożenie i zamknięcie po terminie, wdrożenie osobno |
+| 11 Potwierdzenie działań | Wdrożone | Wspólny `ConfirmDialog` z celem, skutkami i uzasadnieniem |
+| 12 Zgłoszenie moderatora | Wdrożone | Etykieta „Moderator serwisu”, brak „Zgłoś”, backend 403 `REPORT_TARGET_FORBIDDEN` |
+
+**Sprawdzenia (8 XII 2026).**
+- Backend, pełny zestaw: **94/94**, w nim nowy `ModerationRemarksTest` 6/6 (stany celu, zgłoszenie admina, zgłaszający i filtry z `no-store`, blokada uczestnika, dwa wyścigi na PostgreSQL). Wyścigi powtórzone 5 razy bez błędu. Pierwszy przebieg wykrył deadlock blokady z głosowaniem; poprawiono kolejność blokad (opis w DECISIONS.md).
+- Zaktualizowano testy, które opisywały stare zachowanie: `ModerationGroupTest` (miejsce zwolnione, brak przywrócenia), `ModerationTest` (admin widzi e-mail gościa), `ProfileResourceTest` i `profiles.spec.ts` (lista pól publicznego profilu; `profiles.spec.ts` nie uwzględniał już wcześniej pól z 8A i 8B).
+- `npm run typecheck` i `npm run build` bez błędów. Słowniki PL/EN 509/509.
+- E2E na zbudowanym Nuxt (backend 8102, frontend 3172, stare bazy E2E z 7B, V26 nałożona na istniejące dane): `moderation.spec.ts` 1/1 (okno, pusty powód, przyciski, komunikat, URL filtrów, zgłaszający, profil moderatora), `applications.spec.ts` PL 1/1 i EN 1/1, `profiles.spec.ts` 1/1. Pierwszy przebieg EN na tej samej bazie co PL **nie przeszedł**, bo test rejestruje stałe adresy już utworzone przez PL (wymóg świeżej bazy z README). Na innej bazie przeszedł.
+- Nie sprawdzono ręcznie: ergonomii okna i komunikatów na fizycznym telefonie, czytelności maili.
+
+**Ponowny odbiór.** Instancja 3166 działa na starym buildzie i nie ma jeszcze migracji V26, więc nie nadaje się do dalszych prób. Ponowny odbiór uwag i pozostałych prób 6-D–6-H wymaga nowej bazy, seeda i nowych kroków w ściągaczu.
 
 ---
 

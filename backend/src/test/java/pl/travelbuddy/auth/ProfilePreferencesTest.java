@@ -72,8 +72,9 @@ class ProfilePreferencesTest {
    .patch("/api/v1/me").then().statusCode(400).body("code", is("INVALID_TRAVEL_STYLES"));
   patch(0, Map.of()).then().statusCode(200);
   QuarkusTransaction.requiringNew().run(() -> ((TravelerProfile) TravelerProfile.findById(UUID.fromString(userId))).travelStyles = new String[]{"comfort"});
-  patch(1, Map.of("travelStyles", List.of("comfort", "trekking"))).then().statusCode(200).body("profile.travelStyles", contains("comfort", "trekking"));
-  patch(2, Map.of("travelStyles", List.of("trekking"))).then().statusCode(200);
-  patch(3, Map.of("travelStyles", List.of("comfort"))).then().statusCode(400);
+  // @Version: the direct entity update above bumps the version from 1 to 2.
+  patch(2, Map.of("travelStyles", List.of("comfort", "trekking"))).then().statusCode(200).body("profile.travelStyles", contains("comfort", "trekking"));
+  patch(3, Map.of("travelStyles", List.of("trekking"))).then().statusCode(200);
+  patch(4, Map.of("travelStyles", List.of("comfort"))).then().statusCode(400);
  }
 }

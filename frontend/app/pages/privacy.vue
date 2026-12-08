@@ -9,6 +9,7 @@ usePublicHead('legal.privacy', 'legal.public', '/privacy', '/en/privacy')
 <p>{{ t('legal.private') }}</p>
 <p>{{ t('legal.verification') }}</p>
 <p>{{ t('legal.phone') }}</p>
+<p>{{ t('legal.preferences') }}</p>
 <p>{{ t('legal.photos') }}</p>
 <p>{{ t('legal.notifications') }}</p>
 <p>{{ t('legal.proposals') }}</p>

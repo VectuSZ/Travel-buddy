@@ -65,7 +65,8 @@ test('profile, private contacts and two independent accounts', async ({page, bro
  }
  const pub=await anonymous.request.get('/api/v1'+path)
  const dto=await pub.json()
- expect(Object.keys(dto).sort()).toEqual(['userId','displayName','age','bio','languages','travelStyles','photo'].sort())
+ // Allowlist of public profile fields (8A1/8A2 trust labels, 8B preferences, stage 6 remark 12 moderator label).
+  expect(Object.keys(dto).sort()).toEqual(['userId','displayName','age','bio','languages','travelStyles','photo','memberSince','verifications','preferences','moderator'].sort())
  await register(other,`second-${stamp}@example.test`)
  const own=await (await other.request.get('/api/v1/me')).json()
  expect(own.profile).toBeNull()

@@ -1,4 +1,4 @@
-export interface PublicProfile { photo:string|null;userId:string; displayName:string; age:number; bio:string|null; languages:string[]; travelStyles:string[]; memberSince?:string; verifications?:string[]; preferences?:Record<string,string|number|string[]> }
+export interface PublicProfile { photo:string|null;userId:string; displayName:string; age:number; bio:string|null; languages:string[]; travelStyles:string[]; memberSince?:string; verifications?:string[]; preferences?:Record<string,string|number|string[]>; moderator?:boolean }
 export interface OwnProfile extends Omit<PublicProfile,'userId'|'preferences'> { version:number; ageUpdatedAt:string; preferences?:Record<string,string|number|string[]>; publicPreferences?:string[] }
 export interface Contacts { contactEmail:string|null; instagramHandle:string|null; whatsappE164:string|null }
 export interface Me { userId:string; email:string; profile:OwnProfile|null; contacts:Contacts; profileComplete:boolean; hasContact:boolean; readyToParticipate:boolean; emailVerified?:boolean; emailVerificationRequired?:boolean; phoneLast2?:string|null }

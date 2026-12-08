@@ -287,7 +287,8 @@
       "error": "Nie udało się wykonać operacji.",
       "EMAIL_NOT_VERIFIED": "Przed wysłaniem zgłoszenia potwierdź adres e-mail."
     },
-    "full": "Brak wolnych miejsc"
+    "full": "Brak wolnych miejsc",
+    "REMOVED": "Zakończone przez moderację"
   },
   "moderation": {
     "report": "Zgłoś",
@@ -306,7 +307,6 @@
     "empty": "Brak zgłoszeń.",
     "target": "Zobacz cel zgłoszenia",
     "reason": "Uzasadnienie decyzji",
-    "saved": "Zapisano decyzję i audyt.",
     "hide": "Ukryj wyprawę",
     "unhide": "Przywróć wyprawę",
     "block": "Zablokuj konto",
@@ -332,13 +332,81 @@
       "REPORT_STATE": "Raport został już rozstrzygnięty.",
       "SELF_MODERATION": "Nie możesz moderować własnego konta.",
       "ACCOUNT_STATE": "Nie można zmienić tego stanu konta.",
-      "ERROR": "Operacja nie powiodła się."
+      "ERROR": "Operacja nie powiodła się.",
+      "TARGET_STATE": "Stan celu już się zmienił. Odśwież listę.",
+      "REPORT_TARGET_FORBIDDEN": "Nie można zgłosić konta moderatora serwisu."
     },
     "VISIBLE": "Widoczna",
     "HIDDEN": "Ukryta",
     "ACTIVE": "Aktywne",
     "BLOCKED": "Zablokowane",
-    "DELETION_PENDING": "Oczekuje usunięcia"
+    "DELETION_PENDING": "Oczekuje usunięcia",
+    "tabs": {
+      "trips": "Wyprawy",
+      "users": "Użytkownicy"
+    },
+    "filter": {
+      "OPEN": "Otwarte",
+      "RESOLVED": "Rozstrzygnięte",
+      "DISMISSED": "Oddalone",
+      "ALL": "Wszystkie",
+      "VISIBLE": "Widoczne",
+      "HIDDEN": "Ukryte",
+      "ACTIVE": "Aktywni",
+      "BLOCKED": "Zablokowani"
+    },
+    "targetState": {
+      "trips": "Stan wyprawy (obecnie)",
+      "users": "Stan konta (obecnie)"
+    },
+    "filterHint": "Filtry łączą się: status zgłoszenia oraz bieżący stan zgłoszonej wyprawy lub konta, np. otwarte zgłoszenia dotyczące zablokowanych kont.",
+    "reporter": {
+      "title": "Zgłaszający",
+      "account": "konto",
+      "guest": "bez konta",
+      "none": "Anonimowy — brak danych",
+      "noProfile": "Konto bez profilu"
+    },
+    "targetRemoved": "Cel usunięty",
+    "closeNotice": "Zamknij komunikat",
+    "failed": "Operacja nie została wykonana. {reason}",
+    "confirm": {
+      "hide": "Ukryć wyprawę?",
+      "unhide": "Przywrócić wyprawę?",
+      "block": "Zablokować konto?",
+      "unblock": "Odblokować konto?",
+      "RESOLVED": "Rozstrzygnąć zgłoszenie?",
+      "DISMISSED": "Oddalić zgłoszenie?"
+    },
+    "confirmTarget": {
+      "trip": "Wyprawa: {name}",
+      "user": "Konto: {name}",
+      "report": "Zgłoszenie dotyczy: {name}"
+    },
+    "effect": {
+      "hide": "Wyprawa natychmiast zniknie z listy, wyszukiwania i mapy strony. Uczestnicy stracą dostęp do grupy i kontaktów. Organizator dostanie e-mail z uzasadnieniem.",
+      "unhide": "Wyprawa wróci do publicznego widoku w poprzednim stanie, a grupa odzyska dostęp. Organizator dostanie e-mail z uzasadnieniem.",
+      "block": "Osoba zostanie natychmiast wylogowana i nie zaloguje się ponownie. Profil zniknie, a udział w cudzych wyprawach i oczekujące zgłoszenia zostaną zakończone (miejsca się zwolnią, trwające propozycje zmian wygasną). Odblokowanie nie przywróci udziału. Osoba dostanie e-mail z uzasadnieniem.",
+      "unblock": "Osoba będzie mogła znów się zalogować, a profil wróci. Wcześniejszy udział w wyprawach nie zostanie przywrócony. Osoba dostanie e-mail z uzasadnieniem.",
+      "RESOLVED": "Zgłoszenie zostanie zamknięte jako rozstrzygnięte. Sam cel się nie zmieni. Zgłaszający dostanie e-mail z uzasadnieniem.",
+      "DISMISSED": "Zgłoszenie zostanie oddalone. Sam cel się nie zmieni. Zgłaszający dostanie e-mail z uzasadnieniem."
+    },
+    "done": {
+      "hide": "Wyprawa ukryta: {name}",
+      "unhide": "Wyprawa przywrócona: {name}",
+      "block": "Użytkownik zablokowany: {name}",
+      "unblock": "Użytkownik odblokowany: {name}",
+      "RESOLVED": "Zgłoszenie rozstrzygnięte",
+      "DISMISSED": "Zgłoszenie oddalone"
+    },
+    "unavailable": {
+      "hide": "Niedostępne: wyprawa jest już ukryta.",
+      "unhide": "Niedostępne: wyprawa jest widoczna.",
+      "block": "Niedostępne: konto nie jest aktywne.",
+      "unblock": "Niedostępne: konto nie jest zablokowane."
+    },
+    "moderatorBadge": "Moderator serwisu",
+    "moderatorExplain": "Konto administratora serwisu. Uwagi do jego działań kieruj na adres kontaktowy z polityki prywatności."
   },
   "deletion": {
     "title": "Usuń konto",
@@ -371,7 +439,8 @@
     "deny": "Odrzuć opcjonalne",
     "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży.",
     "verification": "Potwierdzenie adresu e-mail: na żądanie wysyłamy jednorazowy link ważny 24 godziny (najwyżej 3 wysyłki na godzinę; nowy link unieważnia poprzedni). Zapisujemy skrót linku i datę potwierdzenia. Profil publiczny pokazuje miesiąc i rok dołączenia oraz etykietę „Potwierdzony adres e-mail”, nigdy sam adres. Etykieta oznacza dostęp do skrzynki, nie weryfikację tożsamości. Wygasłe i zużyte linki są sprzątane co godzinę.",
-    "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę). Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane."
+    "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę). Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane.",
+    "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Przy każdym polu decydujesz, czy jest publiczne, czy „tylko do porównań”. Nowe pola są domyślnie „tylko do porównań”. Pola publiczne widzi każdy na profilu podróżnika. Pola „tylko do porównań” widzisz Ty; po wprowadzeniu porównania kandydatów zobaczy je także organizator wyprawy, do której się zgłosisz, i tylko w tym celu. Możesz je zmienić lub usunąć w każdej chwili; znikają razem z kontem."
   },
   "updates": {
     "save": "Zapisz",

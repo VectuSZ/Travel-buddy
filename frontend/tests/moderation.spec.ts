@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test'
 import {execFileSync} from 'node:child_process'
-test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
+test('report by A, ADMIN confirms hiding, filters, reporter, anonymous 404',async({browser})=>{
  test.skip(process.env.E2E_SETUP_ADMIN!=='1','Requires explicit local test admin setup')
  const base=process.env.E2E_BASE_URL||'http://localhost:3000',stamp=Date.now()
  let adminId=''
@@ -49,11 +49,36 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
   await moderator.goto('/moderation')
   const report=moderator.locator('article').filter({hasText:'Report description '+stamp})
   await expect(report).toBeVisible()
-  await report.locator('[name=reason]').fill('Reviewed: spam content')
+  // Remark 7: the logged-in reporter is shown to the admin.
+  await expect(report.locator('.reporter')).toContainText('Moderation tester 0')
+  // Remarks 4 and 11: state-dependent buttons, confirmation dialog with a required reason.
+  await expect(report.getByRole('button',{name:'Przywróć wyprawę'})).toBeDisabled()
   await report.getByRole('button',{name:'Ukryj wyprawę'}).click()
-  await expect(moderator.getByRole('status').filter({hasText:'Zapisano'})).toBeVisible()
+  const dialog=moderator.getByRole('dialog')
+  await expect(dialog).toContainText('Ukryć wyprawę?')
+  await dialog.getByRole('button',{name:'Ukryj wyprawę'}).click()
+  await expect(dialog.getByRole('alert')).toContainText('Podaj uzasadnienie')
+  await expect(dialog.locator('[name=reason]')).toHaveAttribute('aria-invalid','true')
+  await dialog.getByRole('button',{name:'Anuluj'}).click()
+  await expect(report.getByRole('button',{name:'Ukryj wyprawę'})).toBeEnabled()
+  await report.getByRole('button',{name:'Ukryj wyprawę'}).click()
+  await dialog.locator('[name=reason]').fill('Reviewed: spam content')
+  await dialog.getByRole('button',{name:'Ukryj wyprawę'}).click()
+  // Remark 5: a specific result message.
+  await expect(moderator.getByRole('status').filter({hasText:'Wyprawa ukryta'})).toBeVisible()
+  await expect(report.getByRole('button',{name:'Ukryj wyprawę'})).toBeDisabled()
+  await expect(report.getByRole('button',{name:'Przywróć wyprawę'})).toBeEnabled()
   await report.getByRole('button',{name:'Rozstrzygnij',exact:true}).click()
+  await dialog.locator('[name=reason]').fill('Resolved: spam content')
+  await dialog.getByRole('button',{name:'Rozstrzygnij'}).click()
+  await expect(moderator.getByRole('status').filter({hasText:'Zgłoszenie rozstrzygnięte'})).toBeVisible()
   await expect(report).toHaveCount(0)
+  // Remarks 3 and 6: tab and filters are kept in the URL.
+  await moderator.goto('/moderation?tab=trips&status=RESOLVED&target=HIDDEN')
+  await moderator.reload()
+  await expect(moderator.locator('article').filter({hasText:'Report description '+stamp})).toBeVisible()
+  await moderator.goto('/moderation?tab=trips&status=RESOLVED&target=VISIBLE')
+  await expect(moderator.locator('article').filter({hasText:'Report description '+stamp})).toHaveCount(0)
   expect(await (await anonymous.request.get('/sitemap.xml')).text()).not.toContain(trip.id)
   await anonymous.goto('/pl/wyprawy?country=PL')
   await expect(anonymous.locator('main')).not.toContainText('Reported trip '+stamp)
@@ -82,8 +107,14 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
   await anonymous.getByRole('button',{name:'Submit report'}).click()
   await expect(anonymous.getByRole('status')).toContainText('Your report was received')
   await moderator.setViewportSize({width:390,height:844})
-  await moderator.goto('/en/moderation')
+  await moderator.goto('/en/moderation?tab=users')
   await expect(moderator.getByRole('heading',{name:'Moderation',exact:true})).toBeVisible()
+  // Remark 7: guest reporter details are visible to the admin only.
+  await expect(moderator.locator('article').filter({hasText:'Anonymous description '+stamp}).locator('.reporter')).toContainText('anonymous-'+stamp+'@example.test')
+  // Remark 12: the admin profile is labelled and has no report link.
+  await anonymous.goto('/en/profiles/'+adminId)
+  await expect(anonymous.getByText('Site moderator')).toBeVisible()
+  await expect(anonymous.getByRole('link',{name:'Report',exact:true})).toHaveCount(0)
  }finally{
   if(/^[0-9a-f-]{36}$/.test(adminId))execFileSync('docker',['compose','exec','-T',...databaseOption,'postgres','sh','-c',psql],{cwd:'..',input:"UPDATE users SET role='USER' WHERE id='"+adminId+"' AND email='mod-"+stamp+"-1@example.test';",stdio:['pipe','pipe','pipe']})
   await Promise.all(contexts.map(c=>c.close()))

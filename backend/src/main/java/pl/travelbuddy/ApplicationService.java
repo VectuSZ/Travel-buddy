@@ -37,7 +37,7 @@ public class ApplicationService {
   TripApplication a=new TripApplication();a.id=UUID.randomUUID();a.tripId=id;a.applicantId=u.id;a.groupConsent=input.path("groupConsent").asBoolean(false);a.message=message;a.status="PENDING";a.createdAt=a.updatedAt=Instant.now();a.persist();t.receivedApplication=true;return view(a);
  }
  @Transactional public List<View> mine(User u){return TripApplication.<TripApplication>list("applicantId = ?1 order by createdAt desc",u.id).stream().map(this::view).toList();}
- @Transactional public List<View> incoming(User u,UUID id){Trip t=Trip.findById(id);if(t==null||!u.id.equals(t.organizerId))fail(404,"TRIP_NOT_FOUND");return TripApplication.<TripApplication>list("tripId = ?1 order by createdAt",id).stream().map(this::view).toList();}
+ @Transactional public List<View> incoming(User u,UUID id){Trip t=Trip.findById(id);if(t==null||!u.id.equals(t.organizerId))fail(404,"TRIP_NOT_FOUND");return TripApplication.<TripApplication>list("tripId = ?1 and status <> 'REMOVED' order by createdAt",id).stream().map(this::view).toList();}
  @Transactional public View decide(User u,UUID id,String action){
   TripApplication found=TripApplication.findById(id);if(found==null)fail(404,"APPLICATION_NOT_FOUND");
   for(UUID uid:new java.util.TreeSet<>(java.util.List.of(u.id,found.applicantId))) {

@@ -19,6 +19,7 @@ const memberSince = computed(() => {
     <TravelerAvatar :person="person" />
     <component :is="embedded ? 'h3' : 'h1'" class="profile-name">{{ person.displayName }}</component>
     <slot name="role" />
+    <p v-if="person.moderator" class="moderator-badge" :title="t('moderation.moderatorExplain')">🛡 {{ t('moderation.moderatorBadge') }}</p>
     <p>{{ t('profile.age') }}: {{ person.age }}</p>
     <p v-if="memberSince">{{ t('trust.memberSince', { date: memberSince }) }}</p>
     <ul v-if="person.verifications?.length" class="badges">
@@ -41,6 +42,7 @@ const memberSince = computed(() => {
 </template>
 
 <style scoped>
+.moderator-badge{display:inline-block;background:#e8f0ee;border:1px solid #146554;border-radius:999px;padding:2px 12px;font-weight:600}
 .profile-name { font-size: 2em; line-height: 1.2; margin: .67em 0; overflow-wrap: anywhere; }
 .bio { white-space: pre-wrap; }
 .badges { list-style: none; padding: 0; }

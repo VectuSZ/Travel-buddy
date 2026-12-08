@@ -37,7 +37,7 @@ async function send(){
 </script>
 <template>
 <p v-if="!ready&&!error">{{ t('loading') }}</p>
-<p v-if="error" role="alert">{{ t('moderation.errors.'+(['INVALID_REPORT','TARGET_NOT_FOUND','RATE_LIMITED','CHALLENGE_INVALID','CHALLENGE_UNAVAILABLE'].includes(error)?error:'ERROR')) }}</p>
+<p v-if="error" role="alert">{{ t('moderation.errors.'+(['INVALID_REPORT','TARGET_NOT_FOUND','REPORT_TARGET_FORBIDDEN','RATE_LIMITED','CHALLENGE_INVALID','CHALLENGE_UNAVAILABLE'].includes(error)?error:'ERROR')) }}</p>
 <p v-if="done" role="status">{{ t('moderation.received') }}</p>
 <form v-else-if="ready" @submit.prevent="send"><fieldset :disabled="busy">
 <p>{{ t('moderation.hint') }}</p>

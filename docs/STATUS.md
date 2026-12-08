@@ -1,5 +1,13 @@
 # Status projektu
 
+## 8 grudnia 2026 — etap 8B część 1 (DRAFT przed zakończeniem odbioru MVP)
+
+**DRAFT.** Preferencje profilu „Jak podróżuję” (11 opcjonalnych pól z PLAN-8 §7.2) z widocznością per pole: publiczne albo „tylko do porównań” (domyślnie). Nowy słownik 8 stylów podróży, `comfort` archiwalny (D5): zostaje na rekordach, które go mają, ale nie można go wybrać na nowo. Migracja V25 (addytywna: `traveler_profiles.preferences jsonb` i `public_preferences text[]` z wartościami domyślnymi). Odstępstwo od §7.3: jedna kolumna jsonb zamiast osobnych kolumn (DECISIONS.md). Polityka prywatności PL/EN ma akapit o preferencjach. Część 2 (pola wyprawy, przedział wieku, `TripEligibility`, filtry) nie jest rozpoczęta.
+
+**Zawieszenie testów:** poprzedni pełny przebieg przekroczył 10 min bez raportu ProfilePreferencesTest. W tej sesji Docker Desktop i kontenery compose były zatrzymane; po ich ponownym uruchomieniu (`docker compose start`, ten sam wolumen) pojedynczy test i pełny zestaw zakończyły się normalnie. Poprzedniego zawieszenia nie udało się odtworzyć ani przypisać do kodu; możliwa przyczyna środowiskowa (baza zatrzymana lub uśpiona w trakcie przebiegu) jest niepotwierdzona. Osobno poprawiono błąd w teście `archivedComfortStyleIsKeptButNotSelectable`: bezpośrednia zmiana encji podbija `@Version`, więc kolejne zapisy muszą używać wersji 2–4.
+
+**Wyniki:** backend 88/88 w 5:02 min (ProfilePreferencesTest 3, ProfileResourceTest 7), `npm run typecheck` i `npm run build` zaliczone, słowniki PL/EN 459/459. Playwright nie był uruchamiany (wymaga backendu w dev na bazie autora).
+
 ## 7 grudnia 2026 — etap 8A2 (DRAFT przed zakończeniem odbioru MVP)
 
 **DRAFT.** Opcjonalne potwierdzenie telefonu (D1): kod SMS 6 cyfr, ważny 10 minut, 5 prób, limity 3 wysyłek na godzinę i 5 na dobę na konto oraz 3 na godzinę na numer. Numer przechowywany wyłącznie jako HMAC i dwie ostatnie cyfry, jeden numer na jedno konto. Etykieta „Potwierdzony telefon” na profilu. Telefon niczego nie blokuje. Lokalnie SMS trafia do Mailpit jako e-mail do `sms+<dwie cyfry>@sms.local`. W produkcji wysyłka jest wyłączona (`auth.phone.sms-sink=none`) do wyboru dostawcy w etapie 9. Migracja V24 (nowa tabela `phone_verifications`).
@@ -46,7 +54,7 @@ Wyniki:
 
 ## 5 grudnia 2026 — stan bieżący
 
-**Autor jest na etapie ręcznego odbioru etapu 6** (moderacja i zgłaszanie nadużyć), próby [6-A–6-G](ACCEPTANCE.md#etap-6--moderacja-i-zgłaszanie-nadużyć). Środowisko: http://localhost:3166, baza travel_buddy (korekta 6 XII: backend czyta bazę z .env; stan 6-A przygotowany skryptem seed-stage6, start od 6-B). Etapy 1, 2A, 2B, 3, 4 i 5 są odebrane. Etapy 7A i 7B są zaimplementowane i czekają na odbiór po etapie 6. Tabela etapów poniżej pochodzi z przekazania z 30 XI i została zaktualizowana tylko w wierszach 5 i 6.
+**Autor jest na etapie ręcznego odbioru etapu 6** (moderacja i zgłaszanie nadużyć), próby [6-A–6-G](ACCEPTANCE.md#etap-6--moderacja-i-zgłaszanie-nadużyć). Środowisko (8 XII 2026): http://localhost:3166, backend 8096, nowa baza travel_buddy_6_manual_1208; stan końca 6-A przygotowany seedem i skryptem zdjęć, start od 6-B. **8 XII: odbiór przerwany po 6-C; wdrożono uwagi autora 2–9, 11, 12 (decyzje dla 1 i 10 w DECISIONS.md), backend 94/94, E2E moderacji, zgłoszeń PL/EN i profili zaliczone. Punkt wznowienia: ponowny odbiór uwag i prób 6-D–6-H na nowej bazie.** Etapy 1, 2A, 2B, 3, 4 i 5 są odebrane. Etapy 7A i 7B są zaimplementowane i czekają na odbiór po etapie 6. Tabela etapów poniżej pochodzi z przekazania z 30 XI i została zaktualizowana tylko w wierszach 5 i 6.
 
 ## 3 grudnia 2026 — odbiór moderacji
 
