@@ -8,6 +8,9 @@ test('SSR documents, language links, cookies and public sitemap',async({request,
   expect(map).toContain('<urlset')
   expect(map).not.toMatch(/\/profiles\/|\/account|\?country=|\/moderation/)
   expect(await (await request.get('/robots.txt')).text()).toContain('Allow: /')
+  const participants=await request.get('/participants/11111111-1111-4111-8111-111111111111')
+  expect(participants.status()).toBe(200)
+  expect(await participants.text()).toMatch(/<meta name="robots" content="noindex"/)
   for(const prefix of ['', '/en']){
    for(const path of ['/terms','/privacy','/cookies']){
     const url=prefix+path
@@ -23,6 +26,7 @@ test('SSR documents, language links, cookies and public sitemap',async({request,
    await page.goto(prefix+'/register')
    await expect(page.locator('main a[href="'+prefix+'/privacy"]')).toBeVisible()
    await expect(page.locator('main')).toContainText('local-draft-2')
+   for(const path of ['/terms','/privacy'])await expect(page.locator('main a[href="'+prefix+path+'"]')).toHaveAttribute('target','_blank')
   }
  }finally{await context.close()}
 })

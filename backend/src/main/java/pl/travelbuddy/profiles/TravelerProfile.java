@@ -14,6 +14,8 @@ public class TravelerProfile extends PanacheEntityBase {
  @Column(nullable=false,columnDefinition="text[]") public String[] languages;
  @Column(name="travel_styles",nullable=false,columnDefinition="text[]") public String[] travelStyles;
  @Version public int version;
+ @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON) @Column(nullable=false,columnDefinition="jsonb") public String preferences="{}";
+ @Column(name="public_preferences",nullable=false,columnDefinition="text[]") public String[] publicPreferences={};
  @Column(name="created_at",nullable=false) public Instant createdAt;
  @Column(name="updated_at",nullable=false) public Instant updatedAt;
 }

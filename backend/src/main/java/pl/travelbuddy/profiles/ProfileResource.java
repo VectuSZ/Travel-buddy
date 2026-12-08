@@ -17,6 +17,30 @@ public class ProfileResource {
  }
  @Inject RoutingContext routing;
  User user() { var c=routing.request().getCookie(sessions.cookieName()); return sessions.require(c==null?null:c.getValue()); }
+ @Inject EmailVerification verification;
+ @Inject RateLimiter limiter;
+ @POST @Path("/me/email-verification") public jakarta.ws.rs.core.Response requestVerification() {
+  User u=user();
+  limiter.check("verify-request:"+u.id,3,java.time.Duration.ofHours(1));
+  verification.request(u); return jakarta.ws.rs.core.Response.accepted().build();
+ }
+ @Inject PhoneVerifications phones;
+ public record PhoneRequest(String phone) {}
+ public record PhoneCode(String code) {}
+ @POST @Path("/me/phone-verification") @Consumes("application/json") public jakarta.ws.rs.core.Response requestPhone(PhoneRequest input) {
+  phones.request(user(),input==null?null:input.phone()); return jakarta.ws.rs.core.Response.accepted().build();
+ }
+ @POST @Path("/me/phone-verification/confirm") @Consumes("application/json") public jakarta.ws.rs.core.Response confirmPhone(PhoneCode input) {
+  User u=user();
+  limiter.check("phone-confirm:"+u.id,20,java.time.Duration.ofHours(1));
+  return switch(phones.confirm(u,input==null?null:input.code())){
+   case VERIFIED -> jakarta.ws.rs.core.Response.noContent().build();
+   case WRONG_CODE -> throw new AuthProblem(400,"CODE_INVALID");
+   case TOO_MANY_ATTEMPTS -> throw new AuthProblem(429,"CODE_ATTEMPTS");
+   case INVALID -> throw new AuthProblem(400,"CODE_EXPIRED");
+  };
+ }
+ @DELETE @Path("/me/phone-verification") public jakarta.ws.rs.core.Response removePhone() { phones.remove(user()); return jakarta.ws.rs.core.Response.noContent().build(); }
  @GET @Path("/me") public ProfileDtos.Me me() { return profiles.me(user()); }
  @PATCH @Path("/me") @Consumes("application/json") public ProfileDtos.Me update(JsonNode input) { return profiles.update(user(),input); }
  @PATCH @Path("/me/profile") @Consumes("application/json") public ProfileDtos.Me patch(JsonNode input) { return profiles.patch(user(),input); }

@@ -25,7 +25,7 @@
     "resetSent": "Jeśli aktywne konto z hasłem istnieje, wyślemy link do resetu. Sprawdź lokalny Mailpit.",
     "resetDone": "Hasło zostało zmienione. Zaloguj się ponownie.",
     "draftWarning": "Wersja robocza wyłącznie do lokalnych testów — niegotowa do publicznego uruchomienia.",
-    "draftText": "Konto służy do testowania Travel Buddy. Używaj danych testowych. Nie publikuj cudzych danych ani treści bezprawnych. Hasło przechowujemy jako hash, a sesja trwa do 7 dni.",
+    "draftText": "Konto służy do testowania {appName}. Używaj danych testowych. Nie publikuj cudzych danych ani treści bezprawnych. Hasło przechowujemy jako hash, a sesja trwa do 7 dni.",
     "draftMissing": "Przed publicznym startem trzeba uzupełnić administratora, kontakt, zasady usuwania danych i reklamacji oraz zweryfikować dokument prawnie.",
     "errors": {
       "VALIDATION_FAILED": "Sprawdź poprawność danych.",
@@ -47,10 +47,10 @@
     "connected": "Google — połączone",
     "disconnected": "Google — niepołączone",
     "link": "Połącz konto z Google",
-    "linkOffer": "W Travel Buddy istnieje konto z tym adresem. Możesz dodać do niego logowanie przez Google.",
+    "linkOffer": "W {appName} istnieje konto z tym adresem. Możesz dodać do niego logowanie przez Google.",
     "selected": "Wybrane konto Google: {email}",
-    "prove": "Potwierdź połączenie aktualnym hasłem Travel Buddy.",
-    "termsTitle": "Utwórz konto Travel Buddy",
+    "prove": "Potwierdź połączenie aktualnym hasłem {appName}.",
+    "termsTitle": "Utwórz konto {appName}",
     "create": "Akceptuję i tworzę konto",
     "cancel": "Wróć do logowania",
     "continue": "Kontynuuj z Google",
@@ -65,7 +65,7 @@
       "GOOGLE_EMAIL_CONFLICT": "Konto z tym adresem już istnieje. Zaloguj się dotychczasową metodą lub odzyskaj hasło. Konta nie zostały połączone.",
       "GOOGLE_FLOW_INVALID": "Próba logowania wygasła lub została zastąpiona. Rozpocznij ponownie.",
       "GOOGLE_TERMS_REQUIRED": "Zaakceptuj aktualny regulamin.",
-      "GOOGLE_IDENTITY_MISMATCH": "Wybierz to samo konto Google, którym logujesz się do Travel Buddy.",
+      "GOOGLE_IDENTITY_MISMATCH": "Wybierz to samo konto Google, którym logujesz się do {appName}.",
       "REAUTHENTICATION_REQUIRED": "Potwierdź ponownie swoją tożsamość Google."
     }
   },
@@ -117,10 +117,15 @@
       "hi": "Hindi"
     },
     "styleLabels": {
-      "backpacking": "Z plecakiem",
-      "comfort": "Komfort",
-      "trekking": "Trekking",
-      "city_break": "Wyjazdy miejskie"
+      "backpacking": "Backpacking i niskobudżetowe",
+      "comfort": "Komfort (archiwalny)",
+      "trekking": "Trekking i góry",
+      "nature_wildlife": "Przyroda i zwierzęta",
+      "road_trip": "Road tripy",
+      "city_break": "City breaki",
+      "culture_local": "Podróże kulturowe i lokalne społeczności",
+      "relax_beach": "Wypoczynek i plażowanie",
+      "sports_extreme": "Sporty i aktywności ekstremalne"
     },
     "errors": {
       "INVALID_DISPLAY_NAME": "Wpisz 2–60 znaków bez HTML.",
@@ -134,7 +139,8 @@
       "PROFILE_VERSION_CONFLICT": "Profil zmienił się w innej karcie. Twoje dane nie zostały nadpisane. Pobierz aktualny profil przed ponowną edycją.",
       "INVALID_VERSION": "Pobierz ponownie aktualny profil.",
       "INVALID_INPUT": "Nieprawidłowe pola formularza.",
-      "UNKNOWN": "Nie udało się zapisać. Spróbuj ponownie."
+      "UNKNOWN": "Nie udało się zapisać. Spróbuj ponownie.",
+      "INVALID_PREFERENCES": "Nieznana lub niedozwolona wartość preferencji."
     }
   },
   "owner": {
@@ -146,7 +152,7 @@
     "view": "Zobacz wyprawę",
     "public": "Publiczne szczegóły",
     "close": "Zamknij wyprawę",
-    "confirmClose": "Zamknąć wyprawę? Zniknie z publicznej listy. Niezapisane zmiany formularza nie zostaną zapisane.",
+    "confirmClose": "Zamknąć wyprawę? Zniknie z publicznej listy i wyszukiwania, a nabór się zakończy. Strona szczegółów pozostanie dostępna pod tym samym adresem z oznaczeniem „Zamknięta”. Niezapisane zmiany formularza nie zostaną zapisane.",
     "DRAFT": "Szkic",
     "OPEN": "Otwarta",
     "CLOSED": "Zamknięta",
@@ -214,7 +220,8 @@
     "photos": "Zdjęcia",
     "photoHint": "Dodaj JPEG, PNG lub WebP do 5 MB",
     "photoError": "Sprawdź format, rozmiar i liczbę zdjęć.",
-    "removePhoto": "Usuń zdjęcie"
+    "removePhoto": "Usuń zdjęcie",
+    "emailNotVerified": "Przed publikacją potwierdź adres e-mail."
   },
   "search": {
     "filters": "Filtry",
@@ -277,7 +284,8 @@
       "APPLICATION_STATE": "Stan zgłoszenia zmienił się.",
       "INVALID_MESSAGE": "Wpisz wiadomość (1–2000 znaków, bez HTML).",
       "APPLICATION_LIMIT": "Limit zgłoszeń osiągnięty.",
-      "error": "Nie udało się wykonać operacji."
+      "error": "Nie udało się wykonać operacji.",
+      "EMAIL_NOT_VERIFIED": "Przed wysłaniem zgłoszenia potwierdź adres e-mail."
     },
     "full": "Brak wolnych miejsc"
   },
@@ -344,11 +352,15 @@
     "cookies": "Ustawienia cookies",
     "intro": "Projekt do lokalnych testów.",
     "operator": "Administrator: [nazwa i adres]. Kontakt w sprawach danych, skarg i decyzji moderacyjnych: [adres kontaktowy]. Dostawcy produkcyjni: [do uzupełnienia].",
-    "service": "Travel Buddy ułatwia dorosłym publikowanie wypraw i szukanie współtowarzyszy. Uczestnicy sami uzgadniają warunki podróży i dbają o swoje bezpieczeństwo. Serwis nie weryfikuje tożsamości podróżnych ani nie organizuje wyjazdów.",
+    "service": "{appName} ułatwia dorosłym publikowanie wypraw i szukanie współtowarzyszy. Uczestnicy sami uzgadniają warunki podróży i dbają o swoje bezpieczeństwo. Serwis nie weryfikuje tożsamości podróżnych ani nie organizuje wyjazdów.",
     "conduct": "Publikuj treści, do których masz prawa. Nie podawaj w publicznych opisach prywatnych kontaktów. Zabronione są treści bezprawne, nękanie, podszywanie się i spam.",
     "reports": "Treść profilu lub wyprawy możesz zgłosić także bez konta przez link „Zgłoś”. Wskaż przyczynę i opisz problem. Administrator może ukryć wyprawę lub zablokować konto i zapisać uzasadnienie decyzji.",
     "public": "Publiczne są pola profilu podróżnika, opublikowana wyprawa i lista zaakceptowanych uczestników. Każdy może otworzyć ich publiczne adresy.",
     "private": "Po akceptacji udział będzie publiczny. Organizator i zaakceptowane osoby na tej wyprawie zobaczą Twoje prywatne kontakty. Osoby przyjęte wcześniej decydują o udostępnieniu kontaktów pozostałym uczestnikom osobno. Adres logowania pozostaje prywatny.",
+    "photos": "Zdjęcia: profil może mieć jedno zdjęcie, a wyprawa do pięciu. Przyjmujemy pliki JPEG, PNG i WebP do 5 MB i zapisujemy wyłącznie nową kopię JPEG (najwyżej 1600 px), bez metadanych pliku źródłowego, np. lokalizacji z aparatu. Zdjęcie ma tę samą widoczność co profil lub wyprawa: szkic widzi tylko autor, opublikowaną treść — każdy. Pliki, które przestały być używane, usuwamy automatycznie w ciągu kilku godzin, także po usunięciu wyprawy lub konta.",
+    "notifications": "Powiadomienia: dzwonek zapisuje odbiorcę, wyprawę, rodzaj zdarzenia (np. nowa propozycja zmian lub jej wynik) oraz czas utworzenia i odczytania. Widzi je tylko odbiorca. Wpisy znikają razem z kontem odbiorcy albo wyprawą, także przy jej usunięciu po upływie okresu retencji.",
+    "proposals": "Propozycje zmian: gdy wyprawa ma zaakceptowanych uczestników, proponowana treść jest widoczna dla organizatora i tych uczestników. Organizator widzi, kto już zaakceptował aktywną propozycję. Historię oddanych decyzji (akceptacja albo odrzucenie, z datą) przechowujemy razem z wyprawą; usuwamy ją wraz z wyprawą lub kontem głosującej osoby.",
+    "reporter": "Dane zgłaszającego: przy zgłoszeniu bez konta podajesz imię lub pseudonim i adres e-mail, a zalogowane zgłoszenie wiąże się z kontem. Służą do rozpatrzenia sprawy i wysłania informacji o decyzji. Nie przekazujemy ich osobie ani autorowi zgłoszonej treści. Okres przechowywania opisuje sekcja o retencji.",
     "deletion": "W ustawieniach konta potwierdź hasło lub tożsamość Google i wybierz usunięcie. Wszystkie sesje tracą dostęp, profil i wyprawy znikają publicznie. Zadanie w działającej aplikacji usuwa konto, kontakty, identyfikatory, tokeny, własne wyprawy i powiązane zgłoszenia wraz z wiadomościami. Po błędzie zadanie zostaje ponowione.",
     "retention": "Wygasłe sesje i tokeny są sprzątane co godzinę. Po dniu końca wyprawy (Europe/Warsaw) zamykamy nabór. Zamknięte wyprawy i zgłoszenia usuwamy po 12 miesiącach od końca podróży. Po usunięciu konta powiązane sprawy moderacyjne tracą dane identyfikujące i tekst. Metadane zakończonych raportów i audyt przechowujemy przez 12 miesięcy od decyzji lub akcji. Otwarte raporty czekają na rozpatrzenie.",
     "rights": "Obsługa konta i wypraw służy wykonaniu umowy, a bezpieczeństwo i moderacja ochronie użytkowników (uzasadniony interes). O dostęp, kopię, sprostowanie, usunięcie, ograniczenie, przeniesienie danych lub sprzeciw możesz wystąpić do administratora. Możesz też złożyć skargę do organu nadzorczego. Lokalnie poczta trafia do Mailpit. Google jest używane przy logowaniu przez Google.",
@@ -357,7 +369,9 @@
     "optional": "Technologie opcjonalne",
     "allow": "Zezwól na opcjonalne",
     "deny": "Odrzuć opcjonalne",
-    "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży."
+    "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży.",
+    "verification": "Potwierdzenie adresu e-mail: na żądanie wysyłamy jednorazowy link ważny 24 godziny (najwyżej 3 wysyłki na godzinę; nowy link unieważnia poprzedni). Zapisujemy skrót linku i datę potwierdzenia. Profil publiczny pokazuje miesiąc i rok dołączenia oraz etykietę „Potwierdzony adres e-mail”, nigdy sam adres. Etykieta oznacza dostęp do skrzynki, nie weryfikację tożsamości. Wygasłe i zużyte linki są sprzątane co godzinę.",
+    "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę). Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane."
   },
   "updates": {
     "save": "Zapisz",
@@ -374,5 +388,147 @@
     "declined": "Propozycja odrzucona",
     "cancelled": "Propozycja anulowana",
     "invalidated": "Propozycja utraciła ważność"
+  },
+  "trust": {
+    "memberSince": "Na platformie od: {date}",
+    "badge": {
+      "EMAIL": "Potwierdzony adres e-mail",
+      "PHONE": "Potwierdzony telefon"
+    },
+    "explain": {
+      "EMAIL": "Oznacza dostęp do skrzynki pocztowej, nie weryfikację tożsamości.",
+      "PHONE": "Numer potwierdzony kodem SMS; nie jest publikowany ani weryfikacją tożsamości."
+    }
+  },
+  "verify": {
+    "title": "Adres e-mail",
+    "verified": "Adres e-mail jest potwierdzony.",
+    "pending": "Adres e-mail nie jest potwierdzony. Potwierdzenie jest potrzebne do publikacji wyprawy i wysłania zgłoszenia.",
+    "optional": "Adres e-mail nie jest potwierdzony.",
+    "send": "Wyślij link potwierdzający",
+    "sent": "Wysłaliśmy link. Jest ważny 24 godziny; nowy link unieważnia poprzedni.",
+    "limit": "Limit wysyłek: 3 na godzinę. Spróbuj później.",
+    "mailError": "Nie udało się wysłać wiadomości. Spróbuj później.",
+    "pageTitle": "Potwierdzenie adresu e-mail",
+    "working": "Potwierdzamy adres…",
+    "success": "Adres e-mail został potwierdzony.",
+    "invalid": "Link jest nieprawidłowy, wygasł albo został już użyty. Wyślij nowy z ustawień konta.",
+    "goToAccount": "Przejdź do ustawień konta"
+  },
+  "phone": {
+    "title": "Telefon (opcjonalnie)",
+    "intro": "Potwierdzenie numeru dodaje etykietę „Potwierdzony telefon” na profilu. Nie publikujemy numeru i przechowujemy tylko jego skrót kryptograficzny (HMAC). Telefon nie jest wymagany do żadnej akcji.",
+    "number": "Numer w formacie międzynarodowym",
+    "code": "Kod z SMS (6 cyfr)",
+    "send": "Wyślij kod",
+    "confirm": "Potwierdź",
+    "change": "Zmień numer",
+    "remove": "Usuń potwierdzenie telefonu",
+    "sent": "Wysłaliśmy kod. Jest ważny 10 minut.",
+    "verified": "Telefon potwierdzony.",
+    "confirmed": "Potwierdzony numer kończy się na …{last2}.",
+    "errors": {
+      "INVALID_PHONE": "Podaj numer w formacie międzynarodowym, np. +48 600 000 000.",
+      "PHONE_UNAVAILABLE": "Tego numeru nie można potwierdzić na tym koncie.",
+      "SMS_UNAVAILABLE": "Wysyłka SMS jest teraz niedostępna.",
+      "CODE_INVALID": "Nieprawidłowy kod.",
+      "CODE_EXPIRED": "Kod wygasł albo nie istnieje. Wyślij nowy.",
+      "CODE_ATTEMPTS": "Za dużo prób. Wyślij nowy kod.",
+      "RATE_LIMITED": "Limit wysyłek: 3 na godzinę i 5 na dobę. Spróbuj później."
+    }
+  },
+  "prefs": {
+    "title": "Jak podróżuję (opcjonalnie)",
+    "intro": "Wszystkie pola są dobrowolne. Przy każdym zdecyduj, czy jest publiczne, czy tylko do porównań. Pola „tylko do porównań” nie trafiają na profil publiczny; zobaczy je organizator wyprawy, do której się zgłosisz (porównanie kandydatów).",
+    "public": "Pokaż publicznie na profilu",
+    "notSet": "Nie podaję",
+    "max": "maks. {max}",
+    "heading": "Jak podróżuję",
+    "fields": {
+      "pace": "Tempo podróży",
+      "activityLevel": "Poziom aktywności fizycznej",
+      "experience": "Doświadczenie podróżnicze",
+      "motivations": "Motywacje i zainteresowania",
+      "organizationStyle": "Sposób organizacji",
+      "groupRole": "Rola w grupie",
+      "togetherScale": "Czas razem a osobno",
+      "groupSize": "Preferowana wielkość grupy",
+      "meetBefore": "Jak chcę poznać grupę przed wyjazdem",
+      "spendingLevel": "Poziom wydatków",
+      "accommodationStandard": "Standard noclegu"
+    },
+    "values": {
+      "pace": {
+        "calm": "Spokojne",
+        "moderate": "Umiarkowane",
+        "intense": "Intensywne"
+      },
+      "activityLevel": {
+        "low": "Niski",
+        "medium": "Średni",
+        "high": "Wysoki"
+      },
+      "experience": {
+        "beginner": "Początkujący",
+        "intermediate": "Średnio zaawansowany",
+        "experienced": "Doświadczony"
+      },
+      "motivations": {
+        "discovery": "Odkrywanie nowych miejsc",
+        "adventure": "Przygoda i spontaniczność",
+        "nature": "Kontakt z naturą",
+        "rest": "Odpoczynek",
+        "meeting_people": "Poznawanie ludzi",
+        "local_culture": "Lokalna kultura",
+        "personal_growth": "Rozwój osobisty",
+        "low_cost": "Niskie koszty",
+        "independence": "Niezależność"
+      },
+      "organizationStyle": {
+        "self_full": "Samodzielnie od początku do końca",
+        "together": "Wspólnie z innymi",
+        "mixed": "Łączę własne planowanie z gotowymi rozwiązaniami",
+        "others_organize": "Zwykle ktoś inny organizuje"
+      },
+      "groupRole": {
+        "co_decide": "Aktywnie współdecyduję",
+        "single_coordinator": "Wolę jednego koordynatora",
+        "selected_influence": "Chcę wpływu na wybrane elementy",
+        "assigned_tasks": "Wolę przypisane zadania",
+        "join_ready": "Dołączam do gotowego wyjazdu"
+      },
+      "togetherScale": {
+        "1": "1 — głównie osobno",
+        "2": "2",
+        "3": "3 — pół na pół",
+        "4": "4",
+        "5": "5 — głównie razem"
+      },
+      "groupSize": {
+        "two": "2 osoby",
+        "three_four": "3–4 osoby",
+        "five_six": "5–6 osób",
+        "seven_ten": "7–10 osób",
+        "depends": "Zależy od wyjazdu"
+      },
+      "meetBefore": {
+        "in_person": "Spotkanie na żywo",
+        "text": "Rozmowa tekstowa",
+        "video": "Rozmowa wideo",
+        "joint_planning": "Wspólne planowanie"
+      },
+      "spendingLevel": {
+        "saving": "Oszczędny",
+        "moderate": "Umiarkowany",
+        "comfort": "Komfortowy"
+      },
+      "accommodationStandard": {
+        "camping": "Namiot / camping",
+        "campervan": "Kamper / van",
+        "hostel": "Hostel",
+        "room_apartment": "Pokój / apartament",
+        "hotel": "Hotel"
+      }
+    }
   }
 }

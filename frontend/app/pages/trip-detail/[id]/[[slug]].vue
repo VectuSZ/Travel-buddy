@@ -13,7 +13,8 @@ if(error.value)throw createError({statusCode:error.value.statusCode===404?404:50
 if(data.value&&route.path!==tripUrl(data.value,locale.value))await navigateTo(tripUrl(data.value,locale.value),{redirectCode:301,replace:true})
 const siteUrl=useRuntimeConfig().public.siteUrl
 const canonical=computed(()=>siteUrl+ (data.value?tripUrl(data.value,data.value.contentLanguage==='en'?'en':'pl'):''))
-useHead(()=>({title:(data.value?.title||t('trips'))+' — Travel Buddy',link:[{rel:'canonical',href:canonical.value}],meta:[{name:'description',content:data.value?.description.slice(0,160)||''},{property:'og:title',content:data.value?.title||''},{property:'og:description',content:data.value?.description.slice(0,160)||''},{property:'og:url',content:canonical.value},{property:'og:type',content:'article'}]}))
+const appName=useAppName()
+useHead(()=>({title:(data.value?.title||t('trips'))+' — '+appName,link:[{rel:'canonical',href:canonical.value}],meta:[{name:'description',content:data.value?.description.slice(0,160)||''},{property:'og:title',content:data.value?.title||''},{property:'og:description',content:data.value?.description.slice(0,160)||''},{property:'og:url',content:canonical.value},{property:'og:type',content:'article'}]}))
 </script>
 <template><NuxtLink :to="locale==='en'?'/en/trips':'/pl/wyprawy'">{{ t('back') }}</NuxtLink>
 <NuxtLink v-if="data" :to="(locale==='en'?'/en/report':'/report')+'?trip='+data.id">{{ t('moderation.report') }}</NuxtLink><article v-if="data"><h1 :lang="data.contentLanguage">{{ data.title }}</h1><strong class="trip-status" :class="{available:data.status==='OPEN' && data.remainingPlaces>0}">{{ t(data.status==='OPEN' && data.remainingPlaces===0 ? 'applications.full' : 'owner.'+data.status) }}</strong>

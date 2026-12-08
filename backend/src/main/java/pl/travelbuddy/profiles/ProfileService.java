@@ -11,8 +11,18 @@ import java.time.*;
 import java.util.*;
 @ApplicationScoped
 public class ProfileService {
+ @Inject pl.travelbuddy.auth.EmailVerification verification;
  public static final Set<String> LANGUAGES=Set.of("pl","en","de","fr","es","it","pt","uk","cs","sk","nl","sv","no","da","fi","el","tr","ar","zh","ja","ko","hi");
- public static final Set<String> STYLES=Set.of("backpacking","comfort","trekking","city_break");
+ /** Selectable travel styles (8B, PLAN-8 §7.2). */
+ public static final Set<String> STYLES=Set.of("backpacking","trekking","nature_wildlife","road_trip","city_break","culture_local","relax_beach","sports_extreme");
+ /** Archived codes stay valid on records that already have them but cannot be newly chosen (D5). */
+ public static final Set<String> LEGACY_STYLES=Set.of("comfort");
+ public static Set<String> styles(String[] current){
+  if(current==null)return STYLES;
+  var allowed=new HashSet<>(STYLES);
+  for(String code:current)if(LEGACY_STYLES.contains(code))allowed.add(code);
+  return allowed;
+ }
  @Inject pl.travelbuddy.PhotoStore photos;
  @Inject Validator validator;
  public record EmailValue(@Email String value) {}
@@ -29,17 +39,10 @@ public class ProfileService {
   if(s.length()>max || s.indexOf('<')>=0 || s.indexOf('>')>=0) invalid(code);
   return s;
  }
- static String[] codes(JsonNode n,Set<String> allowed,int max,String code) {
-  if(n==null || !n.isArray() || n.size()==0 || n.size()>32) invalid(code);
-  Set<String> result=new LinkedHashSet<>();
-  for(JsonNode item:n) { if(!item.isTextual() || !allowed.contains(item.textValue())) invalid(code); result.add(item.textValue()); }
-  if(result.size()>max) invalid(code);
-  return result.toArray(String[]::new);
- }
  public ProfileDtos.Me me(User user) {
   TravelerProfile p=TravelerProfile.findById(user.id); ProfileContacts c=ProfileContacts.findById(user.id);
   boolean complete=p!=null, contact=c!=null && (c.contactEmail!=null || c.instagramHandle!=null || c.whatsappE164!=null);
-  return new ProfileDtos.Me(user.id,user.email,ProfileDtos.own(p),ProfileDtos.contacts(c),complete,contact,complete&&contact);
+  return new ProfileDtos.Me(user.id,user.email,ProfileDtos.own(p),ProfileDtos.contacts(c),complete,contact,complete&&contact,user.emailVerifiedAt!=null,verification.required(),PhoneVerifications.verifiedLast2(user.id));
  }
  void lock(User user) {
   User current=User.findById(user.id,LockModeType.PESSIMISTIC_WRITE);
@@ -52,7 +55,7 @@ public class ProfileService {
   return patch(user,input.get("profile"));
  }
  @Transactional public ProfileDtos.Me patch(User user,JsonNode n) {
-  lock(user); fields(n,Set.of("displayName","age","bio","languages","travelStyles","version","photos"));
+  lock(user); fields(n,Set.of("displayName","age","bio","languages","travelStyles","version","photos","preferences","publicPreferences"));
   TravelerProfile p=TravelerProfile.findById(user.id); boolean fresh=p==null;
   if(!n.has("version") || !n.get("version").isIntegralNumber() || !n.get("version").canConvertToInt()) invalid("VERSION");
   if(n.get("version").intValue()!=(fresh?0:p.version)) throw new AuthProblem(409,"PROFILE_VERSION_CONFLICT");
@@ -64,8 +67,10 @@ public class ProfileService {
    p.age=(short)age.intValue();
   }
   if(n.has("bio")) p.bio=text(n.get("bio"),"bio",false,1000,"BIO");
-  if(fresh || n.has("languages")) p.languages=codes(n.get("languages"),LANGUAGES,10,"LANGUAGES");
-  if(fresh || n.has("travelStyles")) p.travelStyles=codes(n.get("travelStyles"),STYLES,4,"TRAVEL_STYLES");
+  if(fresh || n.has("languages")) p.languages=pl.travelbuddy.shared.Vocabulary.codes(n.get("languages"),LANGUAGES,1,10,"LANGUAGES");
+  if(fresh || n.has("travelStyles")) p.travelStyles=pl.travelbuddy.shared.Vocabulary.codes(n.get("travelStyles"),styles(fresh?null:p.travelStyles),1,4,"TRAVEL_STYLES");
+  if(n.has("preferences")) p.preferences=Preferences.normalize(n.get("preferences"));
+  if(n.has("publicPreferences")) p.publicPreferences=Preferences.publicFields(n.get("publicPreferences"));
   if(n.has("photos")){
    UUID[] selection=photos.replace(n.get("photos"),p.photo==null?new UUID[0]:new UUID[]{p.photo},1);
    p.photo=selection.length==0?null:selection[0];
@@ -101,6 +106,6 @@ public class ProfileService {
  public ProfileDtos.PublicProfile publicProfile(UUID id) {
   User u=User.findById(id);TravelerProfile p=TravelerProfile.findById(id);
   if(u==null || !"ACTIVE".equals(u.status) || p==null) throw new AuthProblem(404,"PROFILE_NOT_FOUND");
-  return ProfileDtos.publicDto(p);
+  return ProfileDtos.publicDto(p,u);
  }
 }

@@ -18,10 +18,12 @@ export default defineNuxtConfig({
    '/en/google-result': { headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } },
    '/reset-password': { headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } },
    '/en/reset-password': { headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } },
+   '/verify-email': { headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } },
+   '/en/verify-email': { headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' } },
    '/account': { headers: { 'Cache-Control': 'no-store' } },
    '/en/account': { headers: { 'Cache-Control': 'no-store' } }
  },
- runtimeConfig: { public: { siteUrl: 'http://localhost:3000' }, backendUrl: 'http://127.0.0.1:8080' },
+ runtimeConfig: { public: { siteUrl: 'http://localhost:3000', appName: 'Travel Buddy' }, backendUrl: 'http://127.0.0.1:8080' },
  i18n: { defaultLocale: 'pl', strategy: 'prefix_except_default', detectBrowserLanguage: false,
  locales: [{code:'pl',language:'pl-PL',file:'pl.json'},{code:'en',language:'en-GB',file:'en.json'}] }
 })

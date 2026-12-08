@@ -4,9 +4,7 @@ test('report by A, ADMIN hides trip, anonymous 404',async({browser})=>{
  test.skip(process.env.E2E_SETUP_ADMIN!=='1','Requires explicit local test admin setup')
  const base=process.env.E2E_BASE_URL||'http://localhost:3000',stamp=Date.now()
  let adminId=''
- const psql=process.env.E2E_STAGE7B==='1'
-  ? 'PGOPTIONS="-c search_path=stage7b_e2e" psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d travel_buddy_stage4_test_20261114'
-  : 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+ const psql='psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
  // Override only the database of the psql child process used for the fixture.
  const databaseOption=process.env.E2E_POSTGRES_DB?['-e','POSTGRES_DB='+process.env.E2E_POSTGRES_DB]:[]
  const contexts=await Promise.all([browser.newContext({baseURL:base}),browser.newContext({baseURL:base}),browser.newContext({baseURL:base})])

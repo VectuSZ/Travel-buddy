@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const confirmation=ref<InstanceType<typeof ConfirmDialog>>()
 import ConfirmDialog from "./ConfirmDialog.vue"
-import {languageCodes,styleCodes} from '~/utils/profileCodes'
+import {languageCodes,selectableStyles} from '~/utils/profileCodes'
 import type {OwnedTrip,TripFields} from '../../shared/owned-trip'
 const {t}=useI18n(),path=useLocalePath(),route=useRoute()
 const {write}=useTripApi()
@@ -42,6 +42,7 @@ function handle(e:unknown){
  if(problem.statusCode===401){error.value='session';useAuth().account.value=null}
  else if(code==='TRIP_VERSION_CONFLICT')error.value='conflict'
  else if(code==='INVALID_PROFILE_CONTACT_REQUIRED')error.value='profileContact'
+ else if(code==='EMAIL_NOT_VERIFIED')error.value='emailNotVerified'
  else if(code==='INVALID_PHOTOS')error.value='photoError'
  else if(code==='INVALID_EMPTY_DRAFT')error.value='emptyDraft'
  else if(code==='INVALID_PROFILE_REQUIRED')error.value='profile'
@@ -135,6 +136,7 @@ onMounted(load)
  <FormNotice :key="error+noticeAttempt" v-if="error" role="alert">{{ t('owner.'+error) }}
   <NuxtLink v-if="error==='session'" :to="path('/login')">{{ t('auth.login') }}</NuxtLink>
   <NuxtLink v-if="['profile','profileContact','contact'].includes(error)" :to="path('/account')+(error==='contact'?'#contacts':'#profile')">{{ t('owner.fixAccount') }}</NuxtLink>
+  <NuxtLink v-if="error==='emailNotVerified'" :to="path('/account')+'#email'">{{ t('verify.goToAccount') }}</NuxtLink>
   <NuxtLink v-if="error==='profileContact'" :to="path('/account')+'#contacts'">{{ t('profile.contacts') }}</NuxtLink>
   <button v-if="error==='conflict'||error==='stateConflict'" type="button" :disabled="busy" @click="load">{{ t('owner.reload') }}</button>
   <button v-if="!loaded&&error==='error'" type="button" @click="load">{{ t('retry') }}</button>
@@ -162,7 +164,7 @@ onMounted(load)
  <p v-if="errors.locations" class="field-error">{{ t('owner.'+errors.locations) }}</p>
  </fieldset>
  <label>{{ t('owner.contentLanguage') }}<select v-model="form.contentLanguage" name="contentLanguage"><option value="">{{ t('owner.choose') }}</option><option v-for="code in languageCodes" :key="code" :value="code">{{ t('profile.languageLabels.'+code) }}</option></select><span v-if="errors.contentLanguage" class="field-error">{{ t('owner.'+errors.contentLanguage) }}</span></label>
- <fieldset><legend>{{ t('profile.styles') }}</legend><label v-for="code in styleCodes" :key="code" class="choice"><input v-model="form.styles" type="checkbox" name="styles" :value="code">{{ t('profile.styleLabels.'+code) }}</label><p v-if="errors.styles" class="field-error">{{ t('owner.'+errors.styles) }}</p></fieldset>
+ <fieldset><legend>{{ t('profile.styles') }}</legend><label v-for="code in selectableStyles(form.styles)" :key="code" class="choice"><input v-model="form.styles" type="checkbox" name="styles" :value="code">{{ t('profile.styleLabels.'+code) }}</label><p v-if="errors.styles" class="field-error">{{ t('owner.'+errors.styles) }}</p></fieldset>
  <label>{{ t('owner.dateMode') }}<select v-model="form.dateMode" name="dateMode"><option value="">{{ t('owner.choose') }}</option><option value="EXACT">{{ t('owner.EXACT') }}</option><option value="FLEXIBLE">{{ t('owner.FLEXIBLE') }}</option></select><span v-if="errors.dateMode" class="field-error">{{ t('owner.'+errors.dateMode) }}</span></label>
  <label v-for="key in (['dateFrom','dateTo'] as const)" :key="key">{{ t('owner.'+key) }}<input v-model="form[key]" :name="key" type="date"><span v-if="errors[key]" class="field-error">{{ t('owner.'+errors[key]) }}</span></label>
  <template v-for="key in numberFields" :key="key"><label v-if="key!=='durationDays'||form.dateMode==='FLEXIBLE'">{{ t('owner.'+key) }}<NumericInput v-model="form[key]" :name="key" :min="key.startsWith('budget')?0.01:key==='targetPeople'?Math.max(2,occupied):1" :max="key.startsWith('budget')?99999999.99:32767" :step="key.startsWith('budget')?0.01:1"/><small v-if="key==='targetPeople'">{{ t('owner.peopleHint') }}</small><span v-if="errors[key]" class="field-error">{{ t('owner.'+errors[key]) }}</span></label></template>

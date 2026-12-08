@@ -13,6 +13,7 @@ public class TripService {
  @Inject ProposalService proposals;
  @Inject PhotoStore photoStore;
  @Inject ProfileService profiles;
+ @Inject EmailVerification verification;
  @org.eclipse.microprofile.config.inject.ConfigProperty(name="trips.publish-per-day",defaultValue="3") int perDay;
  @org.eclipse.microprofile.config.inject.ConfigProperty(name="trips.max-open",defaultValue="5") int maxOpen;
  static void bad(String field) { throw new AuthProblem(400,"INVALID_"+field); }
@@ -85,7 +86,7 @@ public class TripService {
   if(t.budgetMin!=null && t.budgetMax!=null && t.budgetMin.compareTo(t.budgetMax)>0)bad("BUDGET");
   if(n.has("styles")) {
    if(!n.get("styles").isArray() || n.get("styles").size()>4)bad("STYLES");
-   List<String> styles=new ArrayList<>();for(JsonNode v:n.get("styles")){if(!v.isTextual() || !ProfileService.STYLES.contains(v.textValue()))bad("STYLES");styles.add(v.textValue());}
+   List<String> styles=new ArrayList<>();for(JsonNode v:n.get("styles")){if(!v.isTextual() || !ProfileService.styles(t.styles).contains(v.textValue()))bad("STYLES");styles.add(v.textValue());}
    t.styles=styles.stream().distinct().toArray(String[]::new);
   }
   if(n.has("locations")) {
@@ -135,6 +136,7 @@ public class TripService {
   lock(u);fields(n,Set.of("version"));Trip t=own(u,id);version(t,n);
   if(!(publish?"DRAFT":"OPEN").equals(t.status))throw new AuthProblem(409,"TRIP_STATE_CONFLICT");
   if(publish) {
+   verification.require(u);
    var me=profiles.me(u);
    if(!me.profileComplete() && !me.hasContact())bad("PROFILE_CONTACT_REQUIRED");
    if(!me.profileComplete())bad("PROFILE_REQUIRED");if(!me.hasContact())bad("CONTACT_REQUIRED");complete(t,true);

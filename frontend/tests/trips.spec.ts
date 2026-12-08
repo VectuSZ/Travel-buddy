@@ -209,7 +209,7 @@ for(const lang of ['pl','en']){
    expect(html).not.toContain('private-trip-'+stamp)
    expect(html).toContain('rel="canonical"')
    expect(html).toContain('name="description"')
-   expect(html).toContain('<title>'+title+' — Travel Buddy</title>')
+   expect(html).toContain('<title>'+title+' — '+(process.env.NUXT_PUBLIC_APP_NAME||'Travel Buddy')+'</title>')
    const privateHtml=await (await page.request.get(editUrl)).text()
    expect(privateHtml).not.toContain(title)
    const revisedTitle = title+' updated'
@@ -228,7 +228,9 @@ for(const lang of ['pl','en']){
    await expect(page.locator('[name=itinerary]')).toHaveValue('Unsaved before closing')
    await button('Zamknij wyprawę','Close trip').click()
    await page.getByRole('dialog').getByRole('button',{name:en?'Close trip':'Zamknij wyprawę'}).click()
-   await expect(page.locator('main')).toContainText(en?'Closed':'Zamknięta')
+   // The closed dialog stays in the DOM and its question also mentions the status; wait for the saved state instead.
+   await expect(page.getByRole('status')).toBeVisible()
+   await expect(page.locator('main p').filter({hasText:new RegExp('^'+(en?'Closed':'Zamknięta')+'$')})).toBeVisible()
    await page.goto(prefix+'/my-trips')
    await expect(page.locator('article')).toContainText(en?'Closed':'Zamknięta')
    await b.goto(searchUrl)

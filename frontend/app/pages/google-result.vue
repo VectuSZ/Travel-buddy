@@ -6,4 +6,4 @@ const allowed = ['GOOGLE_IDENTITY_MISMATCH','REAUTHENTICATION_REQUIRED','GOOGLE_
 const code = computed(() => typeof route.query.code === 'string' && allowed.includes(route.query.code) ? route.query.code : 'GOOGLE_FAILED')
 useHead({ title: () => t('google.result'), meta: [{name:'robots',content:'noindex'},{name:'referrer',content:'no-referrer'}] })
 </script>
-<template><h1>{{ t('google.result') }}</h1><p role="alert">{{ t('google.errors.' + code) }}</p><NuxtLink :to="localePath('/login')">{{ t('auth.login') }}</NuxtLink> · <NuxtLink :to="localePath('/register')">{{ t('auth.register') }}</NuxtLink></template>
+<template><h1>{{ t('google.result') }}</h1><p role="alert">{{ t('google.errors.' + code, { appName: useAppName() }) }}</p><NuxtLink :to="localePath('/login')">{{ t('auth.login') }}</NuxtLink> · <NuxtLink :to="localePath('/register')">{{ t('auth.register') }}</NuxtLink></template>

@@ -25,7 +25,7 @@
     "resetSent": "If an active password account exists, we will send a reset link. Check local Mailpit.",
     "resetDone": "Your password has changed. Log in again.",
     "draftWarning": "Draft for local testing only — not ready for public launch.",
-    "draftText": "Your account is for testing Travel Buddy. Use test data. Do not publish other people’s data or unlawful content. We store a password hash; sessions last up to 7 days.",
+    "draftText": "Your account is for testing {appName}. Use test data. Do not publish other people’s data or unlawful content. We store a password hash; sessions last up to 7 days.",
     "draftMissing": "Before public launch, add administrator and contact details, deletion and complaints rules, and obtain legal review.",
     "errors": {
       "VALIDATION_FAILED": "Check your input.",
@@ -47,10 +47,10 @@
     "connected": "Google — connected",
     "disconnected": "Google — not connected",
     "link": "Link account with Google",
-    "linkOffer": "A Travel Buddy account already uses this email. You can add Google as a sign-in method.",
+    "linkOffer": "A {appName} account already uses this email. You can add Google as a sign-in method.",
     "selected": "Selected Google account: {email}",
-    "prove": "Confirm the link with your current Travel Buddy password.",
-    "termsTitle": "Create your Travel Buddy account",
+    "prove": "Confirm the link with your current {appName} password.",
+    "termsTitle": "Create your {appName} account",
     "create": "Accept and create account",
     "cancel": "Return to sign in",
     "continue": "Continue with Google",
@@ -65,7 +65,7 @@
       "GOOGLE_EMAIL_CONFLICT": "An account with this email already exists. Use your previous sign-in method or reset your password. No accounts were linked.",
       "GOOGLE_FLOW_INVALID": "This sign-in attempt expired or was replaced. Start again.",
       "GOOGLE_TERMS_REQUIRED": "Accept the current terms.",
-      "GOOGLE_IDENTITY_MISMATCH": "Choose the same Google account you use for Travel Buddy.",
+      "GOOGLE_IDENTITY_MISMATCH": "Choose the same Google account you use for {appName}.",
       "REAUTHENTICATION_REQUIRED": "Confirm your Google identity again."
     }
   },
@@ -117,10 +117,15 @@
       "hi": "Hindi"
     },
     "styleLabels": {
-      "backpacking": "Backpacking",
-      "comfort": "Comfort",
-      "trekking": "Trekking",
-      "city_break": "City break"
+      "backpacking": "Backpacking and budget",
+      "comfort": "Comfort (archived)",
+      "trekking": "Trekking and mountains",
+      "nature_wildlife": "Nature and wildlife",
+      "road_trip": "Road trips",
+      "city_break": "City breaks",
+      "culture_local": "Culture and local communities",
+      "relax_beach": "Relaxation and beaches",
+      "sports_extreme": "Sports and extreme activities"
     },
     "errors": {
       "INVALID_DISPLAY_NAME": "Enter 2–60 characters without HTML.",
@@ -134,7 +139,8 @@
       "PROFILE_VERSION_CONFLICT": "The profile changed in another tab. Your edits have been kept. Reload before editing again.",
       "INVALID_VERSION": "Reload the current profile.",
       "INVALID_INPUT": "Invalid form fields.",
-      "UNKNOWN": "Could not save. Try again."
+      "UNKNOWN": "Could not save. Try again.",
+      "INVALID_PREFERENCES": "Unknown or disallowed preference value."
     }
   },
   "owner": {
@@ -146,7 +152,7 @@
     "view": "View trip",
     "public": "Public details",
     "close": "Close trip",
-    "confirmClose": "Close this trip? It will disappear from the public list. Unsaved form changes will not be saved.",
+    "confirmClose": "Close this trip? It will disappear from the public list and search, and applications will end. The details page stays available at the same address, marked “Closed”. Unsaved form changes will not be saved.",
     "DRAFT": "Draft",
     "OPEN": "Open",
     "CLOSED": "Closed",
@@ -214,7 +220,8 @@
     "photos": "Photos",
     "photoHint": "Add JPEG, PNG or WebP up to 5 MB",
     "photoError": "Check the image format, size and photo count.",
-    "removePhoto": "Remove photo"
+    "removePhoto": "Remove photo",
+    "emailNotVerified": "Confirm your email address before publishing."
   },
   "search": {
     "filters": "Filters",
@@ -277,7 +284,8 @@
       "APPLICATION_STATE": "Application state changed.",
       "INVALID_MESSAGE": "Enter a message (1–2000 characters, no HTML).",
       "APPLICATION_LIMIT": "Application limit reached.",
-      "error": "The operation failed."
+      "error": "The operation failed.",
+      "EMAIL_NOT_VERIFIED": "Confirm your email address before sending a request."
     },
     "full": "No places available"
   },
@@ -344,11 +352,15 @@
     "cookies": "Cookie settings",
     "intro": "Draft for local testing.",
     "operator": "Controller: [name and address]. Contact for privacy requests, complaints and moderation decisions: [contact address]. Production providers: [to be completed].",
-    "service": "Travel Buddy helps adults publish trips and find travel companions. Participants arrange their own travel and are responsible for their safety. The service does not verify travelers’ identities or organize trips.",
+    "service": "{appName} helps adults publish trips and find travel companions. Participants arrange their own travel and are responsible for their safety. The service does not verify travelers’ identities or organize trips.",
     "conduct": "Share content you have the right to publish. Keep private contact details out of public descriptions. Unlawful content, harassment, impersonation and spam are prohibited.",
     "reports": "Use Report on a profile or trip, even without an account. Choose a reason and describe the issue. An administrator can hide trips or block accounts and record the reason for the decision.",
     "public": "Traveler profile fields, published trips and lists of accepted participants are public. Anyone can open their public URLs.",
     "private": "After acceptance your participation is public. The organizer and accepted members of this trip will see your private contacts. Previously accepted members choose separately whether to share with other participants. Your login email remains private.",
+    "photos": "Photos: a profile can have one photo and a trip up to five. We accept JPEG, PNG and WebP files up to 5 MB and store only a new JPEG copy (at most 1600 px) without the source file metadata, such as camera location. A photo has the same visibility as its profile or trip: only the author sees a draft, and anyone can see published content. Files that are no longer used are deleted automatically within a few hours, including after a trip or account is deleted.",
+    "notifications": "Notifications: the bell stores the recipient, the trip, the event type (e.g. a new change proposal or its outcome) and when it was created and read. Only the recipient can see it. Entries are removed with the recipient’s account or the trip, including when the trip is deleted after the retention period.",
+    "proposals": "Change proposals: when a trip has accepted participants, the proposed content is visible to the organizer and those participants. The organizer sees who has already approved the active proposal. The history of decisions (approve or decline, with a date) is kept with the trip and deleted with the trip or the voter’s account.",
+    "reporter": "Reporter data: without an account you provide a name or nickname and an email address; a signed-in report is linked to your account. We use this to handle the case and send you the decision. We do not share it with the reported person or the author of the reported content. The retention section describes how long it is kept.",
     "deletion": "In account settings confirm your password or Google identity and request deletion. All sessions lose access and your profile and trips disappear from public view. While the app is running, a background job deletes the account, contacts, identities, tokens, owned trips and related applications including messages. Failed jobs are retried.",
     "retention": "Expired sessions and tokens are cleaned hourly. Applications close after the last trip day (Europe/Warsaw). Closed trips and their applications are deleted 12 months after the trip ends. Account deletion removes identifiers and free text from related moderation records. Closed report metadata and audit records are kept for 12 months from the decision or action. Open reports await review.",
     "rights": "We process account and trip data to perform the service contract. Security and moderation protect users (legitimate interest). Contact the controller to request access, a copy, correction, erasure, restriction or portability, or to object. You can also complain to a supervisory authority. Local email goes to Mailpit. Google is used for Google sign-in.",
@@ -357,7 +369,9 @@
     "optional": "Optional technologies",
     "allow": "Allow optional technologies",
     "deny": "Reject optional technologies",
-    "list": "Find a trip and meet travelers looking for companions."
+    "list": "Find a trip and meet travelers looking for companions.",
+    "verification": "Email confirmation: on request we send a one-time link valid for 24 hours (at most 3 emails per hour; a new link replaces the previous one). We store a hash of the link and the confirmation date. The public profile shows the month and year you joined and an “Email address confirmed” label, never the address itself. The label means access to the mailbox, not identity verification. Expired and used links are cleaned hourly.",
+    "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day). The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data."
   },
   "updates": {
     "save": "Save",
@@ -374,5 +388,147 @@
     "declined": "Proposal declined",
     "cancelled": "Proposal cancelled",
     "invalidated": "Proposal invalidated"
+  },
+  "trust": {
+    "memberSince": "Member since: {date}",
+    "badge": {
+      "EMAIL": "Email address confirmed",
+      "PHONE": "Phone confirmed"
+    },
+    "explain": {
+      "EMAIL": "Means access to the mailbox, not identity verification.",
+      "PHONE": "Number confirmed with an SMS code; it is not published and is not identity verification."
+    }
+  },
+  "verify": {
+    "title": "Email address",
+    "verified": "Your email address is confirmed.",
+    "pending": "Your email address is not confirmed. You need to confirm it to publish a trip or send a request.",
+    "optional": "Your email address is not confirmed.",
+    "send": "Send confirmation link",
+    "sent": "We sent a link. It is valid for 24 hours; a new link replaces the previous one.",
+    "limit": "Limit: 3 emails per hour. Try again later.",
+    "mailError": "We could not send the email. Try again later.",
+    "pageTitle": "Email confirmation",
+    "working": "Confirming your address…",
+    "success": "Your email address is confirmed.",
+    "invalid": "The link is invalid, expired or already used. Send a new one from your account settings.",
+    "goToAccount": "Go to account settings"
+  },
+  "phone": {
+    "title": "Phone (optional)",
+    "intro": "Confirming a number adds a “Phone confirmed” label to your profile. We never publish the number and store only a keyed hash. A phone is not required for any action.",
+    "number": "Number in international format",
+    "code": "SMS code (6 digits)",
+    "send": "Send code",
+    "confirm": "Confirm",
+    "change": "Change number",
+    "remove": "Remove phone confirmation",
+    "sent": "We sent a code. It is valid for 10 minutes.",
+    "verified": "Phone confirmed.",
+    "confirmed": "The confirmed number ends with …{last2}.",
+    "errors": {
+      "INVALID_PHONE": "Enter the number in international format, e.g. +44 7700 900000.",
+      "PHONE_UNAVAILABLE": "This number cannot be confirmed on this account.",
+      "SMS_UNAVAILABLE": "SMS delivery is currently unavailable.",
+      "CODE_INVALID": "Incorrect code.",
+      "CODE_EXPIRED": "The code expired or does not exist. Send a new one.",
+      "CODE_ATTEMPTS": "Too many attempts. Send a new code.",
+      "RATE_LIMITED": "Limit: 3 codes per hour and 5 per day. Try again later."
+    }
+  },
+  "prefs": {
+    "title": "How I travel (optional)",
+    "intro": "All fields are optional. For each one, decide whether it is public or for comparison only. Comparison-only fields are not shown on your public profile; the organizer of a trip you apply to will see them (candidate comparison).",
+    "public": "Show publicly on my profile",
+    "notSet": "Not specified",
+    "max": "max. {max}",
+    "heading": "How I travel",
+    "fields": {
+      "pace": "Travel pace",
+      "activityLevel": "Physical activity level",
+      "experience": "Travel experience",
+      "motivations": "Motivations and interests",
+      "organizationStyle": "How I organise trips",
+      "groupRole": "Role in a group",
+      "togetherScale": "Time together vs apart",
+      "groupSize": "Preferred group size",
+      "meetBefore": "How I want to meet the group before the trip",
+      "spendingLevel": "Spending level",
+      "accommodationStandard": "Accommodation standard"
+    },
+    "values": {
+      "pace": {
+        "calm": "Relaxed",
+        "moderate": "Moderate",
+        "intense": "Intense"
+      },
+      "activityLevel": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "experience": {
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "experienced": "Experienced"
+      },
+      "motivations": {
+        "discovery": "Discovering new places",
+        "adventure": "Adventure and spontaneity",
+        "nature": "Being in nature",
+        "rest": "Rest",
+        "meeting_people": "Meeting people",
+        "local_culture": "Local culture",
+        "personal_growth": "Personal growth",
+        "low_cost": "Low costs",
+        "independence": "Independence"
+      },
+      "organizationStyle": {
+        "self_full": "On my own from start to finish",
+        "together": "Together with others",
+        "mixed": "Own planning plus ready-made options",
+        "others_organize": "Usually someone else organises"
+      },
+      "groupRole": {
+        "co_decide": "I actively share decisions",
+        "single_coordinator": "I prefer one coordinator",
+        "selected_influence": "I want a say in selected parts",
+        "assigned_tasks": "I prefer assigned tasks",
+        "join_ready": "I join a ready-made trip"
+      },
+      "togetherScale": {
+        "1": "1 — mostly apart",
+        "2": "2",
+        "3": "3 — half and half",
+        "4": "4",
+        "5": "5 — mostly together"
+      },
+      "groupSize": {
+        "two": "2 people",
+        "three_four": "3–4 people",
+        "five_six": "5–6 people",
+        "seven_ten": "7–10 people",
+        "depends": "Depends on the trip"
+      },
+      "meetBefore": {
+        "in_person": "In-person meeting",
+        "text": "Text chat",
+        "video": "Video call",
+        "joint_planning": "Planning together"
+      },
+      "spendingLevel": {
+        "saving": "Budget",
+        "moderate": "Moderate",
+        "comfort": "Comfortable"
+      },
+      "accommodationStandard": {
+        "camping": "Tent / camping",
+        "campervan": "Campervan / van",
+        "hostel": "Hostel",
+        "room_apartment": "Room / apartment",
+        "hotel": "Hotel"
+      }
+    }
   }
 }

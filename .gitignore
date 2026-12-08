@@ -26,4 +26,4 @@
 # Pobrane poświadczenia klienta Google OAuth
 client_secret_*.json
 
-.travel-buddy-photos/
+.travel-buddy-photos*/

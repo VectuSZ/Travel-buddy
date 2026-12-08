@@ -10,6 +10,7 @@ import java.time.*;
 @ApplicationScoped
 public class ApplicationService {
  @Inject ProfileService profiles;
+ @Inject EmailVerification verification;
  public record View(UUID id,UUID tripId,String tripTitle,UUID organizerId,UUID applicantId,String displayName,String message,String status,String tripStatus,boolean retryAllowed){}
  void fail(int code,String message){throw new AuthProblem(code,message);}
  public Trip locked(UUID id){Trip t=Trip.findById(id,LockModeType.PESSIMISTIC_WRITE);if(t==null)fail(404,"TRIP_NOT_FOUND");return t;}
@@ -26,6 +27,7 @@ public class ApplicationService {
   User.getEntityManager().refresh(applicant);
   Trip t=locked(id);active(u.id);open(t);
   if(t.organizerId.equals(u.id))fail(409,"OWN_TRIP");
+  verification.require(applicant);
   if(input==null||!input.isObject()||(input.size()!=1 && !(input.size()==2 && input.path("groupConsent").isBoolean()))||!input.has("message")||!input.get("message").isTextual())fail(400,"INVALID_MESSAGE");
   String message=input.get("message").textValue().strip();if(message.isEmpty()||message.length()>2000||message.contains("<")||message.contains(">"))fail(400,"INVALID_MESSAGE");
   if(!profiles.me(u).readyToParticipate())fail(400,"PROFILE_CONTACT_REQUIRED");
@@ -65,7 +67,7 @@ public class ApplicationService {
   List<UUID> ids=new ArrayList<>();ids.add(t.organizerId);
   for(TripApplication a:TripApplication.<TripApplication>list("tripId = ?1 and status = 'ACCEPTED'",id))ids.add(a.applicantId);
   List<ProfileDtos.PublicProfile> result=new ArrayList<>();
-  for(UUID uid:ids){User u=User.findById(uid);TravelerProfile p=TravelerProfile.findById(uid);if(u!=null&&"ACTIVE".equals(u.status)&&p!=null)result.add(ProfileDtos.publicDto(p));}
+  for(UUID uid:ids){User u=User.findById(uid);TravelerProfile p=TravelerProfile.findById(uid);if(u!=null&&"ACTIVE".equals(u.status)&&p!=null)result.add(ProfileDtos.publicDto(p,u));}
   return result;
  }
  public record Member(ProfileDtos.PublicProfile profile, ProfileDtos.Contacts contacts){}

@@ -70,7 +70,7 @@ async function submit() {
     <label v-if="mode !== 'reset'">{{ t('auth.email') }}<input v-model="email" type="email" name="email" autocomplete="email" maxlength="254" required></label>
     <label v-if="mode !== 'forgot'">{{ t('auth.password') }}<input ref="passwordField" v-model="password" type="password" name="password" :autocomplete="newPassword ? 'new-password' : 'current-password'" minlength="12" maxlength="1024" required></label>
     <label v-if="newPassword">{{ t('auth.confirmation') }}<input ref="confirmationField" v-model="confirmation" type="password" name="confirmation" autocomplete="new-password" minlength="12" maxlength="1024" required></label>
-    <label v-if="mode === 'register'" class="checkbox"><input v-model="accepted" type="checkbox" required> {{ t('auth.accept') }} <NuxtLink :to="localePath('/terms')" target="_blank">{{ t('auth.terms') }}</NuxtLink> (local-draft-2)</label><NuxtLink v-if="mode === 'register'" :to="localePath('/privacy')">{{ t('legal.privacy') }}</NuxtLink>
+    <label v-if="mode === 'register'" class="checkbox"><input v-model="accepted" type="checkbox" required> {{ t('auth.accept') }} <NuxtLink :to="localePath('/terms')" target="_blank">{{ t('auth.terms') }}</NuxtLink> (local-draft-2)</label><NuxtLink v-if="mode === 'register'" :to="localePath('/privacy')" target="_blank">{{ t('legal.privacy') }}</NuxtLink>
     <p v-if="errorCode" role="alert">{{ t('auth.errors.' + errorCode) }}</p>
     <button type="submit" :disabled="busy">{{ busy ? t('loading') : t('auth.' + mode) }}</button>
     <button v-if="googleEnabled" type="button" :disabled="busy" @click="google">{{ t('google.continue') }}</button>

@@ -1,5 +1,45 @@
 # Status projektu
 
+## 7 grudnia 2026 — etap 8A2 (DRAFT przed zakończeniem odbioru MVP)
+
+**DRAFT.** Opcjonalne potwierdzenie telefonu (D1): kod SMS 6 cyfr, ważny 10 minut, 5 prób, limity 3 wysyłek na godzinę i 5 na dobę na konto oraz 3 na godzinę na numer. Numer przechowywany wyłącznie jako HMAC i dwie ostatnie cyfry, jeden numer na jedno konto. Etykieta „Potwierdzony telefon” na profilu. Telefon niczego nie blokuje. Lokalnie SMS trafia do Mailpit jako e-mail do `sms+<dwie cyfry>@sms.local`. W produkcji wysyłka jest wyłączona (`auth.phone.sms-sink=none`) do wyboru dostawcy w etapie 9. Migracja V24 (nowa tabela `phone_verifications`).
+
+**Wyniki:** backend 85/85 (PhoneVerificationTest 4), `npm run typecheck` i `npm run build` zaliczone, słowniki PL/EN 386/386. Playwright nie był uruchamiany.
+
+## 7 grudnia 2026 — etap 8A1 (DRAFT przed zakończeniem odbioru MVP)
+
+**DRAFT**, tak jak 8.0. Zakres: potwierdzanie adresu e-mail linkiem z Mailpit, blokada publikacji i nowych zgłoszeń dla niepotwierdzonego adresu, „Na platformie od” i etykieta „Potwierdzony adres e-mail” na profilu publicznym, akapit polityki prywatności PL/EN.
+
+**Wpływ na trwające odbiory MVP:**
+- Migracja V23 jest addytywna: rozszerza CHECK `auth_tokens.purpose` i dodaje indeks. Wykona się na bazie każdej instancji, której backend zostanie uruchomiony z tego katalogu.
+- Wymóg potwierdzenia (`auth.email-verification.required`) jest **wyłączony w profilu dev**, żeby konta testowe w odbiorach MVP dalej mogły publikować i zgłaszać się. Sekcja „Adres e-mail” na koncie i wysyłka linku działają także w dev. Profil produkcyjny ma wymóg włączony, a testy włączają go profilem `EmailVerificationProfile`.
+
+**Wyniki:**
+- Backend 81/81, w tym EmailVerificationTest (5) i EmailVerificationGuardTest (3). ProfileResourceTest ma rozszerzoną listę pól publicznych o `memberSince` i `verifications`.
+- `npm run typecheck` i `npm run build` zaliczone. Słowniki PL/EN mają 365/365 zgodnych kluczy.
+- SSR `/verify-email` i `/en/verify-email`: `no-store`, `no-referrer`, `noindex`.
+- Playwright nie był uruchamiany, bo wymaga backendu w dev na bazie autora. Przepływ w przeglądarce do sprawdzenia ręcznie (README → „Potwierdzenie e-maila”).
+
+## 7 grudnia 2026 — etap 8.0 (DRAFT przed zakończeniem odbioru MVP)
+
+**DRAFT.** Etap 8.0 z [PLAN-8.md](PLAN-8.md) zaimplementowano na prośbę autora, zanim zakończył się ręczny odbiór MVP (etapy 6, 7A, 7B). Bramka z PLAN.md formalnie nadal obowiązuje. Po odbiorze MVP 8.0 należy przejrzeć i ewentualnie poprawić, zanim ruszy 8A1. Zmiany nie dotykają schematu bazy ani istniejących przepływów i nie powinny wpływać na trwające odbiory, poza treścią polityki prywatności.
+
+Zakres:
+- Nazwa produktu z konfiguracji: `app.name` / `APP_NAME` w backendzie, `runtimeConfig.public.appName` / `NUXT_PUBLIC_APP_NAME` we frontendzie, interpolacja `{appName}` w i18n.
+- `NotificationService` dla zdarzeń etapu 8.
+- `shared.Vocabulary` z walidacją kodów; profil używa jej dla języków i stylów.
+- Polityka prywatności PL/EN uzupełniona o zaległość z 7B: zdjęcia, powiadomienia, propozycje zmian i dane zgłaszającego.
+
+Wyniki:
+- Backend 73/73, w tym nowe NotificationServiceTest i VocabularyTest oraz asercja tematu e-maila moderacji.
+- `npm run typecheck` i `npm run build` zaliczone.
+- SSR zbudowanego frontendu z `NUXT_PUBLIC_APP_NAME="Wspolna Droga"`: nagłówek, tytuły, opis meta i treść regulaminu PL/EN pokazują nową nazwę; brak „Travel Buddy” i niepodstawionego `{appName}`. Polityka zawiera nowe akapity.
+- Playwright `legal.spec.ts` uruchomiony bez backendu padł na `/sitemap.xml` (500, brak API), więc **nie jest zaliczony**. Do powtórzenia przy działającym backendzie, razem z `trips.spec.ts`, którego asercję tytułu uzależniono od `NUXT_PUBLIC_APP_NAME`.
+
+## 7 grudnia 2026 — przygotowanie odbioru 7B
+
+**Etap 7B: instrukcja odbioru gotowa, nic nie uruchomiono.** Odbiór następuje po etapach 6 i 7A, a po ich poprawkach Codex ponownie przejrzy instrukcję 7B. Analiza statyczna: dokumenty nie opisują funkcji dodanych po 19 XI (zdjęcia, powiadomienia, propozycje i głosy, dane gościa w zgłoszeniu); strona „Pokaż uczestników” nie ma `noindex`; link polityki w rejestracji wyprowadza z formularza; tłumaczenia PL/EN mają 342/342 zgodne klucze. Wyniki z 19 XI wymagają powtórzenia (plan T1–T4). Planowane środowisko autora: http://localhost:3168, backend 8098, baza travel_buddy_7b_manual_1207 (jeszcze nieutworzona). Instrukcja: [Etap 7B w ACCEPTANCE.md](ACCEPTANCE.md#etap-7b--dokumenty-plen-cookies-i-seo-przygotowanie-7-xii-2026). Punkt wznowienia bez zmian: odbiór etapu 6 (6-B–6-G), potem 7A.
+
 ## 6 grudnia 2026 — przygotowanie odbioru 7A
 
 **Etap 7A czeka na ręczny odbiór** (po etapie 6, którego instancja autora 3166 pozostała nietknięta). Środowisko: http://localhost:3167, baza travel_buddy_7a_manual_1206, backend 8097. Wyniki: backend 50/50 i 68/68, E2E usuwania PL/EN i A/B/C po 1/1, SQL 0 pozostałości, symulacja przeglądarkowa PL/EN 24/24. Regresja zgłoszeń EN padła z powodu limitu rejestracji (przyczyna środowiskowa), osobno przeszła. Instrukcja: [Etap 7A w ACCEPTANCE.md](ACCEPTANCE.md#etap-7a--usuwanie-konta-i-retencja-6-xii-2026). Punkt wznowienia: próby 7A-00–7A-05 albo uwagi autora. Etap 7B czeka.
@@ -34,7 +74,7 @@ Autor zgłosił 14 uwag. Bieżące zasady obejmują prywatną grupę ze zgodami,
 | 5 | Zgłoszenia, decyzje organizatora, miejsca, uczestnicy i dostęp do kontaktów | Zakończony 3 XII 2026 (23 poprawki) |
 | 6 | Zgłoszenia nadużyć, moderacja i audyt | **W toku: ręczny odbiór autora (próby 6-A–6-G)** |
 | 7A | Usuwanie kont i retencja | **Czeka na ręczny odbiór (instrukcja 7A-00–7A-05)** |
-| 7B | Dokumenty PL/EN, cookies i SEO | Czeka |
+| 7B | Dokumenty PL/EN, cookies i SEO | Czeka na odbiór po 6 i 7A (instrukcja 7B-00–7B-06 z 7 XII, testy do powtórzenia) |
 
 **Model, API i reguły po etapie 4.** V14 zachowuje minimum dwóch osób łącznie z organizatorem i granicę SMALLINT (32767). Nowe kwoty PLN są dodatnie z dokładnością do grosza. Historyczne zera pozostają do korekty zgodnej z blokadą warunków, V15 poprawia budżety demo. V16 zapisuje UUID awatara i uporządkowane UUID zdjęć wyprawy. PhotoStore przechowuje lokalnie przeskalowane JPEG bez EXIF, a odczyt pliku sprawdza widoczność zasobu. Szkic wymaga pola lub zdjęcia. V17 utrwala fakt zgłoszenia, V18 uzupełnia profil demonstracyjny. POST /api/v1/trips/{id}/unpublish przywraca OPEN do DRAFT przed pierwszym zgłoszeniem pod blokadą wyprawy, z kontrolą sesji, właściciela, CSRF i wersji. Ponowna publikacja wymaga pełnej walidacji. GET /api/v1/trips przyjmuje m.in. country=PL,SK (OR między krajami). GET /api/v1/trips/{id}/participants zasila pełne publiczne profile wprost na stronie wyprawy. Wspólny komponent pokazuje organizatora na początku z oznaczeniem roli.
 

@@ -33,6 +33,7 @@ class ModerationTest extends ApplicationFixture {
   assertThrows(AuthProblem.class,()->moderation.list(b,"OPEN"));
   moderation.resolve(d,anonymous,reason().put("status","RESOLVED"));
   assertFalse(mailbox.getMailsSentTo("reporter@example.test").isEmpty());
+  assertEquals("Decyzja moderacji Travel Buddy",mailbox.getMailsSentTo("reporter@example.test").get(0).getSubject());
   QuarkusTransaction.requiringNew().run(()->{ModerationAction audit=ModerationAction.find("reportId",anonymous).firstResult();assertEquals(d.id,audit.adminId);assertEquals("Reviewed content",audit.reason);assertNotNull(audit.createdAt);});
   var csrf=given().get("/api/v1/auth/csrf");
   for(String endpoint:List.of("/admin/reports","/admin/access"))given().cookie("session",token(b)).get("/api/v1"+endpoint).then().statusCode(403);

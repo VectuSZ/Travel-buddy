@@ -46,6 +46,12 @@ public class AuthResource {
   limiter.check("reset-account:"+accountKey(r.email()),resetAccount,resetWindow);
   auth.requestReset(r.email()); return Response.accepted().build();
  }
+ @Inject EmailVerification verification;
+ public record VerificationConfirm(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=64) String token) {}
+ @POST @Path("/email-verification/confirm") public Response confirmEmail(@NotNull @Valid VerificationConfirm input) {
+  limiter.check("verify-confirm:"+ip(),10,loginWindow);
+  verification.confirm(input.token()); return Response.noContent().build();
+ }
  @POST @Path("/password-reset/confirm") public Response confirm(@NotNull @Valid AuthDtos.ResetConfirm r) {
   limiter.check("reset-confirm:"+ip(),10,loginWindow);
   auth.confirmReset(r); return Response.noContent().cookie(sessions.cookie("")).build();

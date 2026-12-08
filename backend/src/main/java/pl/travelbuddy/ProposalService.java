@@ -33,6 +33,7 @@ public class ProposalService {
   draft.status="DRAFT";draft.moderationStatus="VISIBLE";draft.currency=trip.currency;
   draft.createdAt=draft.updatedAt=java.time.Instant.now();
   draft.targetPeople=trip.targetPeople;
+  draft.styles=trip.styles; // keeps archived style codes (D5) valid in proposals
   draft.persist();
   UUID[] availablePhotos=previous==null?trip.photos:java.util.stream.Stream.concat(
    Arrays.stream(trip.photos),Arrays.stream(previous.photos)).distinct().toArray(UUID[]::new);

@@ -6,6 +6,8 @@
 
 **Decyzja autora, 3 grudnia 2026. Etap 5 odebrany wraz ze wszystkimi 23 poprawkami.** Poprzednie wpisy zachowują wyniki poszczególnych prób. Punktem wznowienia jest [odbiór etapu 6](#etap-6--moderacja-i-zgłaszanie-nadużyć).
 
+**7 grudnia 2026.** Przygotowano z wyprzedzeniem [instrukcję odbioru 7B](#etap-7b--dokumenty-plen-cookies-i-seo-przygotowanie-7-xii-2026) (analiza statyczna, plan testów i symulacji, nic nie uruchomiono). Kolejność odbioru: 6 → 7A → 7B.
+
 ## Etap 1 — 19 listopada 2026
 
 **Etap 1 odebrany 24 listopada 2026.** Autor potwierdził poprawne działanie po pięciu poprawkach. Poniższe wpisy z 19 listopada dokumentują przebieg audytu.
@@ -1049,3 +1051,161 @@ Usuwanie jest nieodwracalne, więc używaj wyłącznie kont z tej instrukcji. U�
 2. Błędne hasło pokazuje „Nie udało się pobrać danych.” u góry długiej strony, daleko od przycisku.
 3. Pliki zdjęć znikają dopiero po godzinnym przeglądzie osieroconych.
 4. Obsługa Google, zabicia procesu i backup/restore pozostają poza lokalnym odbiorem.
+
+## Etap 7B — dokumenty PL/EN, cookies i SEO (przygotowanie 7 XII 2026)
+
+**Etap 7B czeka na ręczny odbiór autora.** Najpierw trzeba odebrać etapy 6 i 7A. Instrukcję przygotowano z wyprzedzeniem: po poprawkach 6 i 7A Codex przejrzy ją jeszcze raz i oznaczy zmienione próby. **Na tym etapie niczego nie uruchomiono**: nie było testów, bazy, backendu ani symulacji. Poniżej opisano tylko analizę kodu i plan. Ostatnie rzeczywiste wyniki 7B pochodzą z 19 XI 2026 (backend 38/38, E2E 6/6, mobilny Chromium 4/4; szczegóły w STATUS.md). Od tamtej pory doszły poprawki etapów 4 i 5 (zdjęcia, propozycje i głosowania, dzwonek, zgody grupowe na kontakty) oraz migracje V16–V22, dlatego tamte wyniki trzeba powtórzyć.
+
+Zakres: regulamin i polityka prywatności PL/EN, wersja regulaminu zapisywana przy rejestracji (hasło i Google), strona cookies i mechanizm zgody na przyszłe integracje, stopka, sitemap, robots, canonical, hreflang, `noindex` oraz statusy HTTP publicznych stron. Usuwanie konta i retencja należą do 7A, Google i Cloudflare wymagają osobnego odbioru z kluczami, a dane administratora i dostawców uzupełnia się przed etapem 9.
+
+### Ocena wymagań (analiza statyczna, 7 XII 2026)
+
+| Wymaganie (PLAN 4.1, 4.5, etap 7) | Ocena | Podstawa i uwagi |
+| --- | --- | --- |
+| Regulamin i polityka PL/EN z miejscami na dane administratora | Zaimplementowane | `pages/terms.vue`, `pages/privacy.vue`, klucze `legal.*`. Placeholdery `[nazwa i adres]`, `[adres kontaktowy]`, `[do uzupełnienia]` są jawne. Teksty mówią o testach lokalnych i Mailpit, więc przed publikacją trzeba je zastąpić. |
+| Dokumenty zgodne z faktycznym przetwarzaniem | **Częściowo** | Teksty powstały 19 XI i nie opisują funkcji dodanych później: zdjęć profilu i galerii wypraw (pliki na dysku, sprzątanie osieroconych co godzinę), powiadomień i historii w dzwonku, propozycji zmian i głosów, nazwy i e-maila gościa w zgłoszeniu nadużycia, limitów opartych na IP oraz Cloudflare Turnstile jako dostawcy po włączeniu. PLAN wymienia rozbieżność dokumentów z kodem jako ryzyko etapu 7. |
+| Wersja regulaminu zapisywana przy rejestracji | Zaimplementowane | Backend `AuthDtos.TERMS_VERSION="local-draft-2"` z walidacją `@Pattern`; testy AuthResourceTest i GoogleOidcTest. Wersja jest wpisana na sztywno w 4 miejscach (AuthDtos, AuthForm, google-terms, terms.vue). Zmiana treści dokumentu wymaga zmiany wszystkich czterech. |
+| Linki do dokumentów przy rejestracji | Zaimplementowane, z uwagą UX | Regulamin otwiera się w nowej karcie, a „Polityka prywatności” w tej samej karcie, więc użytkownik opuszcza wypełniany formularz. Do oceny w 7B-00. |
+| Stopka z dokumentami na wszystkich stronach | Zaimplementowane | `app.vue` |
+| Cookies: tylko niezbędne, bez pozornej zgody, gotowość do przyszłych integracji | Zaimplementowane | `useOptionalCookies` ma pustą listę integracji, więc przyciski zgody są ukryte i ciasteczko `optional-cookies-v1` nie powstaje. Opis ciasteczek (`session`, `csrf-token`, `google-flow`, stan OIDC, `q_session`) zgadza się z nazwami w profilu dev. Nazwy produkcyjne (`__Host-session`, `__Host-csrf`) różnią się od opisu, co trzeba poprawić przed etapem 9. Kod nie używa localStorage ani sessionStorage. Strona nazywa się „Ustawienia cookies”, choć nie ma na niej ustawień (pytanie UX w 7B-04). |
+| Sitemap tylko z publicznych kanonicznych adresów | Zaimplementowane | `server/routes/sitemap.xml.ts` + `GET /api/v1/sitemap-trips`. Filtr: OPEN/CLOSED, `moderationStatus=VISIBLE`, autor `ACTIVE`, więc odpadają szkic, ukryta wyprawa, zablokowany autor i konto w trakcie usuwania. Adres wyprawy zależy od języka treści. Brak profili i list z filtrami. `no-store`. Brak testu backendu dla endpointu; E2E pokrywa szkic (trips.spec), ukrycie (moderation.spec) i usunięcie (deletion-relations), ale nie zablokowanego autora. |
+| `lastmod` od zmiany treści | Częściowo | `updated_at` zmienia się także przy ukryciu/odkryciu przez moderację i przy zamknięciu. Drobna niezgodność z PLAN 4.1.4. |
+| robots.txt nie blokuje stron z `noindex` | Zaimplementowane | `Allow: /` + adres sitemap. `/api/` nie jest wykluczone (drobne). |
+| Canonical i hreflang list i stron informacyjnych | Zaimplementowane | `usePublicHead`; strona główna `/` i `/en` mają canonical na `/pl/wyprawy` i `/en/trips`. |
+| Jedna indeksowana wersja ogłoszenia według języka treści, bez hreflang | Zaimplementowane | `trip-detail/[id]/[[slug]].vue`: canonical według `contentLanguage`, `lang` na tytule i opisie, OG, description. search.spec sprawdza canonical i `lang`. |
+| Filtry `noindex,follow` | Zaimplementowane | Każdy parametr zapytania, także `?page=2`, daje `noindex,follow`. To, czy kolejne strony listy mają być indeksowane, wymaga decyzji autora. |
+| Profile `noindex` | **Częściowo** | `profiles/[id]` ma `noindex`, ale publiczna strona „Pokaż uczestników” (`participants/[id].vue`), dostępna z linku na wyprawie, pokazuje pełne profile uczestników bez `noindex`. Bez `noindex` są też `google-link` i `google-terms`; to strony procesu logowania, ryzyko niewielkie. |
+| Szkic/ukryta 404, zamknięta 200 z etykietą, stary slug 301 | Zaimplementowane | Kod szczegółów oraz search.spec, trips.spec i moderation.spec. Komunikat potwierdzenia zamknięcia mówi „Zniknie z publicznej listy”, a szczegóły zostają dostępne z etykietą „Zamknięta”. |
+| Tłumaczenia PL/EN | Zaimplementowane | 7 XII sprawdzono statycznie skryptem node na plikach JSON: 342/342 kluczy, identyczny zestaw ścieżek (19 XI: 279). Niesprawdzone: teksty wpisane na sztywno w komponentach. |
+| Brak reklam i analityki | Zaimplementowane | Kod nie ładuje zewnętrznych skryptów (do potwierdzenia przy uruchomieniu, T4). |
+
+**Role.** Gość czyta dokumenty, cookies, listę i publiczne wyprawy. Zalogowany użytkownik dodatkowo akceptuje wersję regulaminu przy rejestracji (hasło lub Google). Organizator decyduje o stanie wyprawy, od którego zależy jej obecność w sitemapie i na liście. ADMIN ukrywa wyprawę albo blokuje autora, co usuwa ją z sitemap; w odbiorze 7B sprawdza to tylko Codex.
+
+### Plan sprawdzeń technicznych (nie uruchomiono)
+
+Każdy niezależny przebieg uruchamia się na nowej bazie z migracjami i danymi demo (`createdb` w kontenerze postgres, profil dev/test ładuje `db/demo`) oraz na świeżym procesie backendu, bo limity rejestracji i raportów są w pamięci. Porty Codex: backend **8102**, frontend **3172**. Nie wolno używać baz odbiorów autora (`travel_buddy`, `travel_buddy_7a_manual_1206`, `travel_buddy_7b_manual_1207`) ani portów 3166–3168.
+
+- **T1. Backend, pełny zestaw** na bazie `travel_buddy_7b_test_1207`: `./scripts/backend.sh test -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7b_test_1207`. Wynik zapisać w liczbach; 6 XII było 68/68.
+- **T2. Frontend:** `cd frontend && npm run typecheck && npm run build`.
+- **T3. E2E na zbudowanym Nuxt.** Dla każdej pozycji osobna baza `travel_buddy_7b_e2e_<nazwa>_1207` i restart backendu. Backend: `./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8102 -Dauth.frontend-url=http://localhost:3172 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dprivacy.cleanup-interval=5s -Dphotos.directory=$PWD/backend/.travel-buddy-photos-7b-e2e -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/<baza>`. Frontend: `PORT=3172 NUXT_BACKEND_URL=http://127.0.0.1:8102 NUXT_PUBLIC_SITE_URL=http://localhost:3172 node .output/server/index.mjs`. Testy z katalogu frontend: `E2E_BASE_URL=http://localhost:3172 ./node_modules/.bin/playwright test <plik> --grep "<tytuł>"`.
+  - 7B bezpośrednio: `legal.spec.ts`; `search.spec.ts` osobno „pagination” oraz „country aliases … PL” i „… EN”; `trips.spec.ts` osobno PL i EN (sitemap po publikacji i cofnięciu); `moderation.spec.ts` z `E2E_SETUP_ADMIN=1 E2E_POSTGRES_DB=<baza>` **bez** `E2E_STAGE7B`, bo ta flaga wskazuje starą bazę stage4_test; `profiles.spec.ts` (`noindex` profilu).
+  - Regresja zależności: `deletion-relations.spec.ts` PL i EN (sitemap i HTML po usunięciu), `deletion.spec.ts` PL i EN, `applications.spec.ts` PL i EN, `auth.spec.ts` PL i EN (Mailpit, wersja regulaminu przy rejestracji).
+- **T4. Próby, których nie pokrywają testy** (curl/Playwright na bazie `travel_buddy_7b_sim_1207`):
+  1. SSR bez JS: `/`, `/en`, `/pl/wyprawy`, `/pl/wyprawy?page=2`, `/terms`, `/en/privacy`, `/cookies`: status, `<html lang>`, title, description, canonical, hreflang, robots.
+  2. Szczegóły wyprawy PL i EN w obu wersjach interfejsu: canonical według języka treści, brak hreflang, `lang`; zamknięta 200 z etykietą; szkic i ukryta 404; stary slug 301.
+  3. Sitemap: poprawny XML (`xmllint --noout`), brak szkicu, ukrytej wyprawy, wyprawy **zablokowanego autora** (luka w testach) i konta w trakcie usuwania; `lastmod` po edycji treści; nagłówek `no-store`.
+  4. Cookies: czysty kontekst przechodzi po wszystkich publicznych stronach i zmienia język, a słoik ciasteczek ma pozostać pusty. Po zalogowaniu mają być tylko `session` i `csrf-token`. Bez zapytań do domen zewnętrznych i bez wpisów w localStorage.
+  5. Skan `noindex` wszystkich tras; potwierdzić lukę `participants/[id]`.
+  6. Wycieki: anonimowy HTML z payloadem `__NUXT__`, publiczne API, sitemap i strona uczestników mają być wolne od e-maili logowania, kontaktów i wiadomości zgłoszeń. Powtórzyć po zmianach etapu 5 (zgody grupowe, powiadomienia).
+  7. Teksty na sztywno: grep szablonów pod kątem polskich i angielskich napisów poza `t()`.
+  8. Logi backendu z przebiegów T3: brak e-maili, kontaktów, haseł i tokenów (luka z 7A).
+
+### Poprawki i wyniki sprawdzeń (7 XII 2026, macOS, Docker Postgres 17.6)
+
+**Poprawki po analizie (za zgodą autora):** `noindex` na stronach `participants/[id]`, `google-link` i `google-terms`; link „Polityka prywatności” w rejestracji otwiera nową kartę; nowy komunikat zamykania wyprawy (PL/EN), który mówi, że szczegóły zostają publiczne z oznaczeniem „Zamknięta”; nowy test backendu `SitemapTest` (szkic, ukryta wyprawa, zablokowany autor, konto w trakcie usuwania); `moderation.spec.ts` bez flagi `E2E_STAGE7B` wskazującej starą bazę (baza tylko przez `E2E_POSTGRES_DB`); `legal.spec.ts` sprawdza `noindex` strony uczestników i nowe karty linków dokumentów; `trips.spec.ts` czeka na zapisany stan po zamknięciu (ukryty dialog zawiera teraz słowo „Zamknięta” i asercja przechodziła przed zapisem); `%dev.quarkus.mailer.own-host-name=localhost` (patrz niżej).
+
+**Wyniki (każdy przebieg na nowej bazie `travel_buddy_7b_*_1207`, świeży backend 8102, zbudowany Nuxt 3172):**
+- T1 backend pełny zestaw: **69/69** (68 + SitemapTest).
+- T2 `npm run typecheck` i `npm run build`: bez błędów.
+- T3 E2E, końcowy wynik: legal 1/1, search pagination 1/1, search PL 1/1, search EN 1/1, trips PL 1/1 i EN 1/1 (po poprawce testu; pierwsze przebiegi **nie przeszły** z powodu opisanego wyścigu), moderation 1/1 (pierwsze dwa przebiegi **nie przeszły**), profiles 1/1, deletion-relations PL 1/1, deletion PL 1/1 i EN 1/1, applications PL 1/1 i EN 1/1, auth PL 1/1 i EN 1/1 (wcześniej auth PL nie przeszedł 2 z 3 razy, EN 1 z 2).
+- Przyczyna niestabilności moderation i auth: na tym komputerze `InetAddress.getLocalHost()` trwa 5017 ms (nazwy hosta nie ma w `/etc/hosts`). Klient SMTP Quarkusa przy pierwszym e-mailu w procesie czekał ok. 5 s, a testy czekają 5 s na komunikat. Ustawienie nazwy hosta dla SMTP w profilu dev usunęło opóźnienie: po zmianie moderation, auth PL i auth EN przeszły za pierwszym razem. Globalnej konfiguracji komputera nie zmieniano. Jeden wcześniejszy przebieg auth EN zakończył się przerwaniem transakcji podczas hashowania Argon2 (ARJUNA012117); przyczyny nie ustalono, kolejne przebiegi przeszły.
+- T4.7 (statycznie): brak napisów UI poza tłumaczeniami, poza drobiazgami: etykieta „Zamknij/Dismiss” w `FormNotice` wybierana warunkiem i `statusMessage: 'Trip unavailable'` w przekierowaniu `trips/[id]`.
+- **Nie uruchomiono:** T4.1–T4.6 i T4.8 ani symulacji 7B-00–7B-06 (skrypt przygotowany, wstrzymane na prośbę autora).
+- **Środowisko:** w Dockerze nie ma baz `travel_buddy_7a_manual_1206`, `travel_buddy_6_manual_1203` ani `travel_buddy_stage4_test_20261114`, które wymienia dokumentacja 6/7A. Przed odbiorem 6 i 7A trzeba ustalić, gdzie są te dane, albo utworzyć nowe bazy odbioru.
+
+### Plan symulacji użytkownika (nie uruchomiono)
+
+Chromium z osobnymi kontekstami: **A** (organizator) i **G** (gość, czysty kontekst). Najpierw PL, potem EN, część kroków przy 390 px. Ścieżka odpowiada próbom 7B-00–7B-06:
+1. A rejestruje się przez formularz: otwiera regulamin (nowa karta) i politykę z formularza, sprawdza wersję przy checkboxie, próbuje wysłać bez zaznaczenia i dostaje odmowę, po zaznaczeniu konto powstaje.
+2. A publikuje przez ekran organizatora trzy wyprawy (PL, EN, do zamknięcia), zapisuje szkic, zamyka jedną wyprawę i zmienia tytuł drugiej.
+3. G czyta dokumenty ze stopki, przełącza PL/EN, otwiera wyprawy i stary adres, ogląda cookies i sitemap.
+4. 390 px: brak poziomego przewijania, czytelność stopki i menu języka.
+
+Pokrycie przez E2E: legal.spec obejmuje dokumenty bez JS przy 375 px, canonical, hreflang i link do polityki przy rejestracji. Nie obejmuje: rejestracji bez zaznaczonej zgody, wyjścia z formularza przez link polityki, zamkniętej wyprawy oglądanej przez gościa, przełączania języka na szczegółach wyprawy, strony uczestników i pustego słoika cookies. Te elementy pokryje symulacja.
+
+### Środowisko ręcznego odbioru (polecenia dla autora, nie uruchomiono)
+
+- Adres: **http://localhost:3168** (PL: /, EN: /en). Backend **8098**, Mailpit http://localhost:8025.
+- Baza: **travel_buddy_7b_manual_1207** (nowa, świeże migracje i dwie wyprawy demo). Zdjęcia: `backend/.travel-buddy-photos-7b`.
+- Rejestracja z limitem 40/h, bez Google. Instancje 3166 (etap 6) i 3167 (7A) mogą działać równolegle, bo mają inne porty i bazy.
+
+Kolejność w katalogu projektu:
+
+```sh
+docker compose up -d postgres mailpit
+docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" travel_buddy_7b_manual_1207'
+./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8098 -Dauth.frontend-url=http://localhost:3168 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dphotos.directory=$PWD/backend/.travel-buddy-photos-7b -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7b_manual_1207
+```
+
+`scripts/backend.sh` czyta `POSTGRES_DB` z `.env`, dlatego adres bazy trzeba podać jawnie. Bez `-Dauth.frontend-url` backend odrzuci zapisy z frontendu (Origin). W drugim terminalu:
+
+```sh
+cd frontend
+npm run build
+PORT=3168 NUXT_BACKEND_URL=http://127.0.0.1:8098 NUXT_PUBLIC_SITE_URL=http://localhost:3168 node .output/server/index.mjs
+```
+
+`npm run build` nadpisuje `frontend/.output`, którego używają też instancje 3166 i 3167. Przy niezmienionym kodzie to nieszkodliwe, ale po poprawkach zbuduj frontend przed restartem wszystkich instancji. Sprawdzenie: http://127.0.0.1:8098/q/health/ready pokazuje `UP`, a http://localhost:3168/pl/wyprawy pokazuje dwie wyprawy demo.
+
+### Instrukcja dla autora
+
+Użyj osobnego profilu Chrome dla **A** (organizator) i okna incognito dla **G** (gość). Przed 7B-04 otwórz nowe okno incognito, żeby nie było w nim żadnych ciasteczek. Dane fikcyjne: odbior7b-a@example.test, hasło „Fikcyjne haslo odbioru 7B!”. Powrót do sesji: A loguje się na /login tym samym e-mailem i hasłem. Zapisuj adresy wypraw w notatce; będą potrzebne w 7B-03.
+
+**7B-00 · Zanim założę konto, chcę wiedzieć, na co się zgadzam.** Początek: A, http://localhost:3168/register.
+1. Wpisz e-mail i oba hasła. Nie zaznaczaj „Akceptuję”. Kliknij „Rejestracja”. Oczekuj, że przeglądarka wskaże niezaznaczone pole i konto nie powstanie.
+2. Kliknij link „Lokalny regulamin roboczy” obok checkboxa. Oczekuj nowej karty z regulaminem i oznaczeniem „local-draft-2” na dole. Zamknij kartę: formularz ma nadal zawierać wpisane dane.
+3. Kliknij „Polityka prywatności” pod checkboxem. **Uwaga:** link otwiera się w tej samej karcie. Wróć przyciskiem Wstecz i sprawdź, czy dane formularza zostały. Zapisz, jak to oceniasz.
+4. Zaznacz „Akceptuję”, kliknij „Rejestracja”. Oczekuj przejścia na stronę „Moje konto” (zalogowany).
+5. Oceń: czy przed rejestracją rozumiesz, jaka wersja regulaminu jest akceptowana i gdzie jest polityka?
+
+**7B-01 · Publikuję wyprawy w dwóch językach i zamykam jedną.** Początek: A zalogowany.
+1. „Moje wyprawy” → „Utwórz wyprawę”. Tytuł „Odbiór 7B Bieszczady”, „Język treści” polski, opis po polsku, dokładne daty w przyszłości, kraj Polska, budżet 500–900, styl, „Docelowa liczba osób” 3. Kliknij „Opublikuj”, w oknie „Opublikuj wyprawę”. Zapisz adres z „Publiczne szczegóły”.
+2. Tak samo utwórz „Odbiór 7B Lisbon walk” z „Język treści” angielski, opisem po angielsku i krajem Portugalia. Zapisz adres.
+3. Utwórz „Odbiór 7B Mazury” (polski), opublikuj i zapisz adres. W „Moje wyprawy” kliknij przy niej „Zamknij wyprawę” i potwierdź w oknie. Oczekuj statusu „Zamknięta”.
+4. Utwórz „Odbiór 7B szkic”: wpisz tylko tytuł i kliknij „Zapisz szkic”. Oczekuj statusu „Szkic”.
+5. Oceń: czy komunikat przy zamykaniu („Zniknie z publicznej listy…”) jasno mówi, że szczegóły wyprawy pozostaną dostępne pod adresem z etykietą „Zamknięta”?
+
+**7B-02 · Jako gość czytam zasady serwisu.** Początek: G, http://localhost:3168.
+1. Na dole strony kliknij kolejno trzy linki stopki: regulamin, „Polityka prywatności”, „Ustawienia cookies”.
+2. Przeczytaj teksty. Oczekuj jawnych miejsc do uzupełnienia w nawiasach kwadratowych (administrator, kontakt, dostawcy).
+3. Porównaj z tym, co robi aplikacja. Wiemy, że dokumenty nie wspominają o zdjęciach, powiadomieniach w dzwonku, propozycjach zmian i głosowaniu ani o tym, że gość zgłaszający nadużycie podaje nazwę i e-mail. Zapisz, czego jeszcze brakuje albo co jest niezrozumiałe.
+4. Oceń długość i ton: czy to czytelne dla zwykłego użytkownika?
+
+**7B-03 · Zmieniam język i otwieram wyprawy z zapisanych adresów.** Początek: G, regulamin z 7B-02.
+1. Kliknij przycisk języka w nagłówku („PL ▾”) i wybierz „EN”. Oczekuj angielskiego regulaminu pod /en/terms. Wróć do PL.
+2. Otwórz „Wyprawy” i adres „Odbiór 7B Bieszczady”. Zmień język na EN. Oczekuj angielskiego interfejsu, przy czym tytuł i opis zostają po polsku (treść autora nie jest tłumaczona).
+3. Otwórz adres „Odbiór 7B Lisbon walk” w PL i EN, z takim samym oczekiwaniem.
+4. Otwórz adres „Odbiór 7B Mazury”. Oczekuj szczegółów z etykietą „Zamknięta”. Na liście „Wyprawy” Mazur i szkicu ma nie być.
+5. Przełącz okno na A i zmień tytuł Bieszczad na „Odbiór 7B Bieszczady jesień” („Edytuj wyprawę” → „Zapisz zmiany”). W G otwórz stary zapisany adres. Oczekuj przejścia na adres z nowym tytułem.
+6. Na Bieszczadach kliknij „Pokaż uczestników”. Oczekuj listy z A jako organizatorem.
+
+**7B-04 · Sprawdzam, czy serwis o coś mnie pyta w sprawie cookies.** Początek: nowe okno incognito G, http://localhost:3168.
+1. Przejdź przez stronę główną, wyprawę i dokumenty. Oczekuj braku banera i braku pytań o zgodę.
+2. Otwórz „Ustawienia cookies” w PL i EN. Oczekuj informacji o mechanizmach niezbędnych, bez przycisków wyboru.
+3. Oceń: czy nazwa „Ustawienia cookies” jest myląca, skoro nie ma tam ustawień? Czy wolisz „Pliki cookies”?
+
+**7B-05 · Telefon i EN.** Początek: G, okno zwężone do ok. 390 px (DevTools → tryb urządzenia), /en.
+1. Otwórz trzy dokumenty ze stopki, listę wypraw i „Odbiór 7B Lisbon walk”. Oczekuj braku poziomego przewijania i czytelnej, zawiniętej stopki.
+2. Wejdź na /en/register i sprawdź, czy checkbox, link do regulaminu i link do polityki dają się łatwo trafić palcem.
+3. Opcjonalnie, zależnie od urządzenia: fizyczny telefon w tej samej sieci wymaga innego adresu niż localhost i zmiany `auth.frontend-url`. Pomiń i zaznacz „niesprawdzone”, jeśli nie chcesz tego konfigurować.
+
+**7B-06 · Rejestracja w EN.** Początek: nowe incognito, /en/register. Zarejestruj odbior7b-en@example.test i powtórz kroki 1–4 z 7B-00 po angielsku. Oczekuj angielskich etykiet i tej samej wersji „local-draft-2”.
+
+**Twoja ocena UX.** (1) Czy łatwo znaleźć dokumenty? (2) Czy rozumiesz, kto widzi Twoje dane i kiedy? (3) Czy link do polityki w formularzu powinien otwierać nową kartę? (4) Czy strona cookies jest potrzebna w obecnej formie? (5) Czy zamknięta wyprawa pod publicznym adresem jest dla Ciebie zrozumiała? (6) Co byś zmienił?
+
+**Uwagi autora:** podaj ID próby, rolę, czynność, zaobserwowany wynik i oczekiwanie.
+
+**Miejsce zatrzymania.** Zgłoś uwagi do prób 7B-00–7B-06 albo potwierdź odbiór etapu 7B. Wcześniej Codex uruchamia za zgodą autora plan T1–T4 i symulację. Decyzja o przejściu do etapu 8 należy do autora.
+
+### Luki i pytania do decyzji autora (7 XII 2026)
+
+1. Dokumenty nie opisują zdjęć, powiadomień, propozycji i głosów, danych gościa w zgłoszeniu, limitów IP ani Turnstile. Uzupełnienie treści oznacza nową wersję regulaminu (np. `local-draft-3`) w 4 miejscach kodu.
+2. Strona „Pokaż uczestników” pokazuje profile bez `noindex`, wbrew zasadzie „profile noindex”.
+3. Link „Polityka prywatności” w formularzu rejestracji wyprowadza z formularza (regulamin otwiera nową kartę).
+4. Czy kolejne strony listy (`?page=2`) mają być indeksowane? Teraz mają `noindex,follow`.
+5. `lastmod` w sitemap zmienia się także przy moderacji i zamknięciu, nie tylko przy zmianie treści.
+6. Komunikat zamykania wyprawy mówi „Zniknie z publicznej listy”, a szczegóły zostają publiczne z etykietą.
+7. Nazwa „Ustawienia cookies” przy braku ustawień.
+8. Tekst cookies opisuje nazwy z profilu dev; w produkcji są `__Host-session` i `__Host-csrf` (do etapu 9).
+9. Brak testu backendu endpointu `sitemap-trips`, w szczególności wykluczenia zablokowanego autora.
+10. Poza lokalnym odbiorem: prawdziwy Google (akceptacja wersji przy pierwszym logowaniu), Cloudflare, fizyczny telefon i Safari, weryfikacja prawna.

@@ -55,6 +55,6 @@ public class AuthService {
   u.passwordHash=passwords.hash(r.password()); u.updatedAt=Instant.now();
   t.consumedAt=u.updatedAt;
   Session.delete("user",u);
-  AuthToken.update("consumedAt = ?1 where user = ?2 and consumedAt is null",u.updatedAt,u);
+  AuthToken.update("consumedAt = ?1 where user = ?2 and purpose = ?3 and consumedAt is null",u.updatedAt,u,"PASSWORD_RESET");
  }
 }

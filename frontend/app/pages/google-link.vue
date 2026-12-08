@@ -2,6 +2,7 @@
 const { t } = useI18n()
 const localePath = useLocalePath()
 const { post, load } = useAuth()
+useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 interface PendingLink {confirmation?: string, email?: string, settings?: boolean}
 const pending = ref<PendingLink>({})
 const password = ref('')
@@ -37,11 +38,11 @@ async function decide(destination?: '/login' | '/account' | '/forgot-password') 
 <template>
   <section v-if="pending.confirmation">
     <h1>{{ t('google.link') }}</h1>
-    <p v-if="!pending.settings">{{ t('google.linkOffer') }}</p>
+    <p v-if="!pending.settings">{{ t('google.linkOffer', { appName: useAppName() }) }}</p>
     <p>{{ t('google.selected', {email: pending.email}) }}</p>
     <button v-if="!confirming" @click="confirming = true">{{ t('google.link') }}</button>
     <form v-else @submit.prevent="decide()">
-      <label>{{ t('google.prove') }}<input v-model="password" type="password" autocomplete="current-password" maxlength="1024" required></label>
+      <label>{{ t('google.prove', { appName: useAppName() }) }}<input v-model="password" type="password" autocomplete="current-password" maxlength="1024" required></label>
       <p v-if="error" role="alert">{{ error }}</p>
       <button :disabled="busy" type="submit">{{ t('google.link') }}</button>
     </form>

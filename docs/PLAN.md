@@ -591,6 +591,8 @@ Autor zakończył odbiór 1 i 2A. Trwa odbiór 2B, w tym próba z rzeczywistym G
 
 ### Etap 8 — Bezpieczeństwo, zaufanie, dopasowanie i przygotowanie podróży
 
+> **Aktualny szczegółowy plan: [PLAN-8.md](PLAN-8.md) (7 XII 2026).** Zastępuje poniższy opis 8A–8H tam, gdzie się różnią: podział na 8.0, 8A1/8A2, 8D1/8D2 i 8H1/8H2, wersje ustaleń oparte na istniejących propozycjach, zgody per kanał i decyzje autora D1–D15 (`PLAN-8-DECYZJE.md`). Poniższy tekst zostaje jako historyczny punkt wyjścia.
+
 Punktem wyjścia są migracje V1–V13, moduły auth, profiles i moderation oraz TripService i ApplicationService. Rozdziały 2–4 i polecenia dla etapów 1–7 opisują pierwotny zakres. Poniższe reguły wprowadzamy kolejno w modularnym monolicie Quarkusa, PostgreSQL i Nuxt. Ścieżki API są względne wobec `/api/v1`.
 
 Etapy 8A–8H korzystają ze zdjęć z etapu 4. Awatar pełni funkcję prezentacyjną. Rozbudowa profili, moderacji i retencji musi uwzględniać widoczność plików i usuwanie powiązań.

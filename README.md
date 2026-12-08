@@ -57,6 +57,35 @@ npm run dev
 
 Otwórz http://localhost:3000. Backend: http://localhost:8080/api/v1/trips. Baza: 127.0.0.1:5433. Oba serwery obsługują hot reload.
 
+### Potwierdzenie e-maila (etap 8A1, draft)
+
+W profilu dev wymóg potwierdzenia jest wyłączony (`%dev.auth.email-verification.required=false`), żeby nie blokować trwających odbiorów MVP. Żeby sprawdzić blokadę lokalnie, uruchom backend z włączonym wymogiem:
+
+```sh
+./scripts/backend.sh quarkus:dev -Dauth.email-verification.required=true
+```
+
+Ręczna próba:
+1. Zarejestruj nowe konto i spróbuj opublikować wyprawę. Powinien pojawić się komunikat o potwierdzeniu adresu z linkiem do konta.
+2. Na koncie w sekcji „Adres e-mail” kliknij „Wyślij link potwierdzający”.
+3. W Mailpit (http://localhost:8025) otwórz link. Strona `/verify-email` potwierdza adres.
+4. Publikacja i zgłoszenie działają, a profil publiczny pokazuje „Na platformie od” i etykietę „Potwierdzony adres e-mail”.
+
+### Potwierdzenie telefonu (etap 8A2, draft)
+
+Na koncie w sekcji „Telefon (opcjonalnie)” podaj numer w formacie międzynarodowym. Kod SMS trafia do Mailpit (http://localhost:8025) jako wiadomość do `sms+<dwie ostatnie cyfry>@sms.local`. Po wpisaniu kodu profil publiczny pokazuje „Potwierdzony telefon”. W produkcji ustaw `PHONE_HMAC_SECRET` (min. 16 znaków). Bez dostawcy SMS wysyłka jest wyłączona.
+
+### Robocza nazwa produktu
+
+Nazwa „Travel Buddy” jest robocza i pochodzi z konfiguracji, a nie z kodu. Backend czyta `APP_NAME` (np. temat e-maila moderacji), domyślnie „Travel Buddy”; w `.env` wpisz ją w cudzysłowie. Frontend czyta `NUXT_PUBLIC_APP_NAME` przy starcie, np.:
+
+```sh
+cd frontend
+NUXT_PUBLIC_APP_NAME="Inna nazwa" npm run dev
+```
+
+Obie wartości ustawiaj jednakowo. W tłumaczeniach nazwa występuje jako `{appName}`.
+
 ## Sprawdzenia
 
 Przy działającej bazie:
@@ -791,6 +820,8 @@ z organizatorem, aby zgłoszenie C po usunięciu B sprawdzało odzyskanie miejsc
 
 ### Lokalny odbiór etapu 7B
 
+> Stan z 19 XI 2026 (historyczny). Port 3104 używa też instancja odbioru etapu 4, a baza `travel_buddy_stage4_test_20261114` jest współdzielona. Aktualne polecenia ręcznego odbioru (port 3168, baza `travel_buddy_7b_manual_1207`) i plan testów na osobnych bazach (porty 8102/3172) są w docs/ACCEPTANCE.md, sekcja „Etap 7B”.
+
 W katalogu projektu uruchom PostgreSQL i backend. Poniższe polecenia
 korzystają z istniejącej osobnej bazy testowej etapu 7A.
 
@@ -813,7 +844,7 @@ PORT=3104 NUXT_BACKEND_URL=http://127.0.0.1:8084 NUXT_PUBLIC_SITE_URL=http://loc
 4. Automatyczny odbiór ze świeżym procesem backendu (limit raportów 5/h), w katalogu frontend:
 
 ```sh
-E2E_BASE_URL=http://localhost:3104 E2E_SETUP_ADMIN=1 E2E_STAGE7B=1 ./node_modules/.bin/playwright test tests/legal.spec.ts tests/search.spec.ts tests/deletion-relations.spec.ts tests/moderation.spec.ts tests/deletion.spec.ts
+E2E_BASE_URL=http://localhost:3104 E2E_SETUP_ADMIN=1 E2E_POSTGRES_DB=<baza_backendu> ./node_modules/.bin/playwright test tests/legal.spec.ts tests/search.spec.ts tests/deletion-relations.spec.ts tests/moderation.spec.ts tests/deletion.spec.ts
 ```
 
 Zdjęcia są zapisywane lokalnie przez backend pod `.travel-buddy-photos/` w katalogu roboczym procesu. Można wskazać inny trwały katalog przez `-Dphotos.directory=/ścieżka/do/katalogu`. Kopia danych powinna obejmować bazę i odpowiadający jej katalog zdjęć. Uruchamiaj backend z tego samego katalogu lub podaj stałą ścieżkę.

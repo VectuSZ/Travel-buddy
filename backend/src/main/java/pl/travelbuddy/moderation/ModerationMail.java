@@ -8,8 +8,9 @@ import io.quarkus.mailer.*;
 public class ModerationMail {
  public record Notice(String email,boolean english,String action,String reason){}
  @Inject Mailer mailer;
+ @org.eclipse.microprofile.config.inject.ConfigProperty(name="app.name") String appName;
  public void send(@Observes(during=TransactionPhase.AFTER_SUCCESS) Notice notice){
-  try{mailer.send(Mail.withText(notice.email(),notice.english()?"Travel Buddy moderation decision":"Decyzja moderacji Travel Buddy",
+  try{mailer.send(Mail.withText(notice.email(),notice.english()?appName+" moderation decision":"Decyzja moderacji "+appName,
    (notice.english()?"Decision: ":"Decyzja: ")+notice.action()+"\n"+(notice.english()?"Reason: ":"Uzasadnienie: ")+notice.reason()));}
   catch(RuntimeException e){org.jboss.logging.Logger.getLogger(ModerationMail.class).warn("Moderation notification delivery failed");}
  }
