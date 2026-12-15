@@ -1,6 +1,10 @@
--- psql -v a=UUID_A -v b=UUID_B -v trip=UUID_WYPRAWY -v c=UUID_C
+-- psql -v a=UUID_A -v b=UUID_B -v trip=UUID_WYPRAWY -v c=UUID_C [-v schema=stage7a_trial]  (domyślnie schemat public)
+\if :{?schema}
+\else
+\set schema public
+\endif
 BEGIN READ ONLY;
-SET LOCAL search_path TO stage7a_trial;
+SET LOCAL search_path TO :"schema";
 WITH ids(id) AS (VALUES (:'a'::uuid), (:'b'::uuid))
 SELECT label, remaining FROM (
  SELECT 'users A/B' label, count(*) remaining FROM users WHERE id IN (TABLE ids)

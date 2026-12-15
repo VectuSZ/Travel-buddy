@@ -3,11 +3,12 @@ const {t,locale}=useI18n(),route=useRoute(),{write}=useTripApi()
 const form=reactive({reporterName:'',reporterEmail:'',category:'',description:'',goodFaith:false})
 const token=ref(''),error=ref(''),busy=ref(false),done=ref(false),ready=ref(false),signedIn=ref(false)
 const config=ref<{local:boolean;siteKey:string}|null>(null)
-const widget=ref<HTMLElement|null>(null)
+const widget=ref<HTMLElement|null>(null),errorBox=ref<HTMLElement|null>(null)
 type Turnstile={render:(el:HTMLElement,options:Record<string,unknown>)=>string;reset:(id:string)=>void;remove:(id:string)=>void}
 let widgetId=''
 function turnstile(){return (window as unknown as {turnstile?:Turnstile}).turnstile}
-function fail(e:unknown){const x=e as {statusCode?:number;data?:{code?:string}};error.value=x.data?.code||(x.statusCode===429?'RATE_LIMITED':'ERROR')}
+// Error shown like the moderation panel's error notice and brought into view (stage 6 re-acceptance, U12.2).
+function fail(e:unknown){const x=e as {statusCode?:number;data?:{code?:string}};error.value=x.data?.code||(x.statusCode===429?'RATE_LIMITED':'ERROR');nextTick(()=>{errorBox.value?.scrollIntoView({block:'center',behavior:'smooth'});errorBox.value?.focus({preventScroll:true})})}
 async function verify(){
  try{token.value=(await write<{token:string}>('/api/v1/reports/challenge',{})).token}catch(e){fail(e)}
 }
@@ -37,7 +38,10 @@ async function send(){
 </script>
 <template>
 <p v-if="!ready&&!error">{{ t('loading') }}</p>
-<p v-if="error" role="alert">{{ t('moderation.errors.'+(['INVALID_REPORT','TARGET_NOT_FOUND','REPORT_TARGET_FORBIDDEN','RATE_LIMITED','CHALLENGE_INVALID','CHALLENGE_UNAVAILABLE'].includes(error)?error:'ERROR')) }}</p>
+<div v-if="error" ref="errorBox" role="alert" tabindex="-1" class="report-error">
+ <span>✕ {{ t('moderation.errors.'+(['INVALID_REPORT','TARGET_NOT_FOUND','REPORT_TARGET_FORBIDDEN','RATE_LIMITED','CHALLENGE_INVALID','CHALLENGE_UNAVAILABLE'].includes(error)?error:'ERROR')) }}</span>
+ <button type="button" :aria-label="t('moderation.closeNotice')" @click="error=''">×</button>
+</div>
 <p v-if="done" role="status">{{ t('moderation.received') }}</p>
 <form v-else-if="ready" @submit.prevent="send"><fieldset :disabled="busy">
 <p>{{ t('moderation.hint') }}</p>
@@ -49,3 +53,8 @@ async function send(){
 <button type="submit" :disabled="!token">{{ t('moderation.submit') }}</button>
 </fieldset></form>
 </template>
+<style scoped>
+.report-error{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:8px;margin:12px 0;font-weight:600;box-shadow:0 2px 10px #0002;background:#fdecea;border:2px solid #b42318;color:#7a1a12}
+.report-error:focus{outline:3px solid #b42318;outline-offset:2px}
+.report-error button{padding:0 8px;border:none;background:transparent;font-size:1.3rem;color:inherit}
+</style>

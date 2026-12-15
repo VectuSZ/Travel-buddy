@@ -579,3 +579,15 @@ Wariant autora (przekazanie roli najwcześniej przyjętemu według `decided_at`,
 6. Po odblokowaniu dawny organizator nie odzyskałby wyprawy, a jego rola w niej jest niejasna (zwykły uczestnik? brak udziału?).
 
 Przekazanie organizacji można rozważyć później jako dobrowolne przejęcie w czasie zamrożenia (osobny etap).
+
+## 13 grudnia 2026 — poprawki luk 7A przed ręcznym odbiorem
+
+- **Zgłaszający a cel raportu.** Usunięcie konta, które tylko zgłosiło cel, usuwa dane zgłaszającego, opis i uzasadnienie decyzji oraz tekst uzasadnień w audycie tego raportu. Zachowuje powiązanie z istniejącym celem, żeby moderator mógł nadal działać. Raporty o usuwanej osobie, jej wyprawach lub rozstrzygnięte przez nią są minimalizowane w całości, jak dotąd. Puste uzasadnienie decyzji pozostaje puste.
+- **Ostatni administrator.** Konto ADMIN może się usunąć tylko wtedy, gdy istnieje inne aktywne konto ADMIN (409 `LAST_ADMIN`). Kontrola blokuje wiersze administratorów w kolejności id. Nie obejmuje blokady administratora przez innego administratora (osobna sprawa z etapu 6).
+- **Wynik usunięcia w UI.** Sukces kończy się stroną `/account-deleted` (noindex). Błędy usuwania są pokazywane przy przycisku, z konkretnym kodem przyczyny. Tekst `[removed]` z bazy panel moderacji tłumaczy na „Treść usunięta wraz z kontem”.
+- **Zgłoszenia bez celu są usuwane (uwaga autora 03.5, 13 XII).** Zastępuje regułę „raport z usuniętym celem pozostaje do rozpatrzenia”. Usunięcie konta kasuje zgłoszenia o tej osobie i jej wyprawach, a retencja kasuje zgłoszenia usuwanej wyprawy. Zminimalizowany audyt zostaje do 12-miesięcznej retencji. Zgłoszenia rozstrzygnięte przez usuwanego moderatora zachowują cel, tracą tylko powiązanie z nim i tekst uzasadnienia. Istniejące wcześniej osierocone zgłoszenia nie są usuwane automatycznie.
+
+## 13 grudnia 2026 — polityka prywatności: limity prób i Turnstile (etap 7B)
+
+Polityka prywatności ma akapit „Bezpieczeństwo” (`legal.security`). Opisuje liczniki prób per IP, konto lub numer, trzymane wyłącznie w pamięci aplikacji (od 15 min do doby), oraz przekazanie Cloudflare danych potrzebnych do weryfikacji Turnstile przy zgłoszeniu nadużycia. Regulamin się nie zmienił, więc wersja akceptacji pozostaje `local-draft-2`; zmiana polityki nie wymaga ponownej zgody, bo polityka jest informacją, a nie umową.
+

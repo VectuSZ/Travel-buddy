@@ -81,16 +81,59 @@ class AccountDeletionTest extends ApplicationFixture {
    QuarkusTransaction.requiringNew().run(()->assertNotNull(User.findById(b.id)));
    deletion.erase(b.id);
    QuarkusTransaction.requiringNew().run(()-> {
-    var r=(Object[])User.getEntityManager().createNativeQuery("SELECT reporter_id,reporter_email,description,resolution_reason,target_url FROM {h-schema}reports WHERE id=:id",Object[].class).setParameter("id",report).getSingleResult();
-    assertNull(r[0]);assertNull(r[1]);assertEquals("[removed]",r[2]);assertEquals("[removed]",r[3]);assertEquals("[removed]",r[4]);
-    assertEquals("[removed]",User.getEntityManager().createNativeQuery("SELECT reason FROM {h-schema}moderation_actions WHERE id=:id",String.class).setParameter("id",action).getSingleResult());
+    var em=User.getEntityManager();
+    // A report about the deleted person is deleted; its audit entry stays minimized without the report link.
+    assertEquals(0L,em.createNativeQuery("SELECT count(*) FROM {h-schema}reports WHERE id=:id",Long.class).setParameter("id",report).getSingleResult());
+    var act=(Object[])em.createNativeQuery("SELECT reason,report_id,target_user_id FROM {h-schema}moderation_actions WHERE id=:id",Object[].class).setParameter("id",action).getSingleResult();
+    assertEquals("[removed]",act[0]);assertNull(act[1]);assertNull(act[2]);
    });
    TestDataClock.value=Instant.now().plusSeconds(366L*86400);
    retention.clean();
-   QuarkusTransaction.requiringNew().run(()->assertEquals(0L,User.getEntityManager().createNativeQuery("SELECT count(*) FROM {h-schema}reports WHERE id=:id",Long.class).setParameter("id",report).getSingleResult()));
+   QuarkusTransaction.requiringNew().run(()->assertEquals(0L,User.getEntityManager().createNativeQuery("SELECT count(*) FROM {h-schema}moderation_actions WHERE id=:id",Long.class).setParameter("id",action).getSingleResult()));
   } finally { QuarkusTransaction.requiringNew().run(()-> {
    User.getEntityManager().createNativeQuery("DELETE FROM {h-schema}moderation_actions WHERE id=:id").setParameter("id",action).executeUpdate();
    User.getEntityManager().createNativeQuery("DELETE FROM {h-schema}reports WHERE id=:id").setParameter("id",report).executeUpdate();
+  }); }
+ }
+ @Test void reporterDeletionKeepsLiveTargetButRemovesReporterData() {
+  java.util.UUID report=java.util.UUID.randomUUID(),action=java.util.UUID.randomUUID();
+  QuarkusTransaction.requiringNew().run(()-> {
+   var em=User.getEntityManager();
+   em.createNativeQuery("INSERT INTO {h-schema}reports(id,reporter_id,target_trip_id,target_url,category,description,good_faith,status,created_at,updated_at) VALUES (:r,:u,:t,:url,'OTHER','reporter text',true,'OPEN',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")
+    .setParameter("r",report).setParameter("u",b.id).setParameter("t",trip).setParameter("url","/trips/"+trip).executeUpdate();
+   em.createNativeQuery("INSERT INTO {h-schema}moderation_actions(id,report_id,target_trip_id,action,reason,created_at) VALUES (:a,:r,:t,'HIDE','reason quoting reporter',CURRENT_TIMESTAMP)").setParameter("a",action).setParameter("r",report).setParameter("t",trip).executeUpdate();
+  });
+  try {
+   deletion.request(confirm(b));deletion.erase(b.id);
+   QuarkusTransaction.requiringNew().run(()-> {
+    var em=User.getEntityManager();
+    var r=(Object[])em.createNativeQuery("SELECT reporter_id,reporter_name,reporter_email,description,target_trip_id,target_url FROM {h-schema}reports WHERE id=:id",Object[].class).setParameter("id",report).getSingleResult();
+    assertNull(r[0]);assertNull(r[1]);assertNull(r[2]);assertEquals("[removed]",r[3]);
+    assertEquals(trip,r[4]);assertEquals("/trips/"+trip,r[5]);
+    var act=(Object[])em.createNativeQuery("SELECT reason,target_trip_id FROM {h-schema}moderation_actions WHERE id=:id",Object[].class).setParameter("id",action).getSingleResult();
+    assertEquals("[removed]",act[0]);assertEquals(trip,act[1]);
+   });
+  } finally { QuarkusTransaction.requiringNew().run(()-> {
+   User.getEntityManager().createNativeQuery("DELETE FROM {h-schema}moderation_actions WHERE id=:id").setParameter("id",action).executeUpdate();
+   User.getEntityManager().createNativeQuery("DELETE FROM {h-schema}reports WHERE id=:id").setParameter("id",report).executeUpdate();
+  }); }
+ }
+ @Test void lastActiveAdminCannotDeleteAccount() {
+  @SuppressWarnings("unchecked")
+  java.util.List<java.util.UUID> others=QuarkusTransaction.requiringNew().call(()->User.getEntityManager().createNativeQuery("SELECT id FROM {h-schema}users WHERE role='ADMIN'",java.util.UUID.class).getResultList());
+  QuarkusTransaction.requiringNew().run(()->User.getEntityManager().createNativeQuery("UPDATE {h-schema}users SET role=CASE WHEN id=:a THEN 'ADMIN' ELSE 'USER' END WHERE id=:a OR role='ADMIN'").setParameter("a",a.id).executeUpdate());
+  try {
+   String token=confirm(a);
+   AuthProblem refused=assertThrows(AuthProblem.class,()->deletion.request(token));
+   assertEquals(409,refused.status);assertEquals("LAST_ADMIN",refused.code);
+   QuarkusTransaction.requiringNew().run(()->assertEquals("ACTIVE",((User)User.findById(a.id)).status));
+   QuarkusTransaction.requiringNew().run(()->User.getEntityManager().createNativeQuery("UPDATE {h-schema}users SET role='ADMIN' WHERE id=:c").setParameter("c",c.id).executeUpdate());
+   deletion.request(token);
+   QuarkusTransaction.requiringNew().run(()->assertEquals("DELETION_PENDING",((User)User.findById(a.id)).status));
+  } finally { QuarkusTransaction.requiringNew().run(()-> {
+   var em=User.getEntityManager();
+   em.createNativeQuery("UPDATE {h-schema}users SET role='USER' WHERE id IN (:a,:c)").setParameter("a",a.id).setParameter("c",c.id).executeUpdate();
+   if(!others.isEmpty())em.createNativeQuery("UPDATE {h-schema}users SET role='ADMIN' WHERE id IN (:ids)").setParameter("ids",others).executeUpdate();
   }); }
  }
  @Test void deletionRacesAcceptanceWithoutRestoringAccess() throws Exception {
@@ -123,8 +166,12 @@ class AccountDeletionTest extends ApplicationFixture {
   assertEquals("REJECTED",service.mine(b).getFirst().status());
   TestDataClock.value=Instant.parse("2028-01-04T12:00:00Z");
   retention.clean();QuarkusTransaction.requiringNew().run(()->assertNotNull(Trip.findById(trip)));
+  java.util.UUID tripReport=java.util.UUID.randomUUID();
+  QuarkusTransaction.requiringNew().run(()->User.getEntityManager().createNativeQuery("INSERT INTO {h-schema}reports(id,reporter_id,target_trip_id,target_url,category,description,good_faith,status,created_at,updated_at) VALUES (:r,:u,:t,:url,'OTHER','about trip',true,'OPEN',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)")
+   .setParameter("r",tripReport).setParameter("u",c.id).setParameter("t",trip).setParameter("url","/trips/"+trip).executeUpdate());
   TestDataClock.value=Instant.parse("2028-01-05T12:00:00Z");
   retention.clean();QuarkusTransaction.requiringNew().run(()->assertNull(Trip.findById(trip)));
+  QuarkusTransaction.requiringNew().run(()->assertEquals(0L,User.getEntityManager().createNativeQuery("SELECT count(*) FROM {h-schema}reports WHERE id=:id",Long.class).setParameter("id",tripReport).getSingleResult()));
   photoStore.clean();assertFalse(java.nio.file.Files.exists(cover));
  }
 }

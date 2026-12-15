@@ -14,6 +14,7 @@ usePublicHead('legal.privacy', 'legal.public', '/privacy', '/en/privacy')
 <p>{{ t('legal.notifications') }}</p>
 <p>{{ t('legal.proposals') }}</p>
 <p>{{ t('legal.reporter') }}</p>
+<p>{{ t('legal.security') }}</p>
 <p>{{ t('legal.rights') }}</p>
 <p>{{ t('legal.deletion') }}</p>
 <p>{{ t('legal.retention') }}</p>

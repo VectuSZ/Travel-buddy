@@ -39,6 +39,8 @@ function enabled(row:Report,action:string){
 }
 const targetActions=(row:Report)=>row.targetTripId?['hide','unhide']:row.targetUserId?['block','unblock']:[]
 function targetName(row:Report){return row.targetLabel||t('moderation.targetRemoved')}
+// Stage 7A re-acceptance (gap 3): the server stores '[removed]' after account deletion; show a translated note.
+function shown(text:string|null){return text==='[removed]'?t('moderation.removedText'):text}
 async function act(row:Report,action:string){
  if(busy.value||!confirmation.value)return
  const decision=['RESOLVED','DISMISSED'].includes(action)
@@ -83,7 +85,7 @@ async function act(row:Report,action:string){
 <article v-for="row in rows" :key="row.id">
  <h2>{{ targetName(row) }}</h2>
  <p>{{ t('moderation.'+row.category) }} · {{ t('moderation.'+row.status) }}<template v-if="row.targetStatus"> · {{ t('moderation.'+row.targetStatus) }}</template></p>
- <p>{{ row.description }}</p>
+ <p>{{ shown(row.description) }}</p>
  <p class="reporter"><strong>{{ t('moderation.reporter.title') }}:</strong>
   <template v-if="row.reporter.kind==='USER'"> <NuxtLink v-if="row.reporter.userId" :to="localePath('/profiles/'+row.reporter.userId)">{{ row.reporter.name||t('moderation.reporter.noProfile') }}</NuxtLink> ({{ t('moderation.reporter.account') }})</template>
   <template v-else-if="row.reporter.kind==='GUEST'"> {{ row.reporter.name }} · {{ row.reporter.email }} ({{ t('moderation.reporter.guest') }})</template>
@@ -92,7 +94,7 @@ async function act(row:Report,action:string){
  <details><summary>{{ t('moderation.target') }}</summary><p>{{ row.targetContent }}</p></details>
  <NuxtLink v-if="row.targetTripId||row.targetUserId" :to="row.targetUrl">{{ t('moderation.target') }}</NuxtLink>
  <p v-else>{{ t('moderation.targetRemoved') }}</p>
- <p v-if="row.resolutionReason"><strong>{{ t('moderation.reason') }}:</strong> {{ row.resolutionReason }}</p>
+ <p v-if="row.resolutionReason"><strong>{{ t('moderation.reason') }}:</strong> {{ shown(row.resolutionReason) }}</p>
  <div class="actions">
   <button v-for="action in targetActions(row)" :key="action" type="button" :disabled="busy||!enabled(row,action)" :aria-describedby="enabled(row,action)?undefined:'why-'+row.id+'-'+action" :title="enabled(row,action)?undefined:t('moderation.unavailable.'+action)" @click="act(row,action)">{{ t('moderation.'+action) }}</button>
   <template v-if="row.status==='OPEN'"><button v-for="action in ['RESOLVED','DISMISSED']" :key="action" type="button" :disabled="busy" @click="act(row,action)">{{ t('moderation.action'+action) }}</button></template>

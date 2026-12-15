@@ -406,14 +406,28 @@
       "unblock": "Niedostępne: konto nie jest zablokowane."
     },
     "moderatorBadge": "Moderator serwisu",
-    "moderatorExplain": "Konto administratora serwisu. Uwagi do jego działań kieruj na adres kontaktowy z polityki prywatności."
+    "moderatorExplain": "Konto administratora serwisu. Uwagi do jego działań kieruj na adres kontaktowy z polityki prywatności.",
+    "removedText": "Treść usunięta wraz z kontem"
   },
   "deletion": {
     "title": "Usuń konto",
     "warning": "Konto natychmiast utraci dostęp. Trwale usuniemy profil, kontakty, dane logowania, własne wyprawy oraz wszystkie zgłoszenia do nich, w tym wiadomości innych uczestników. Usuniemy również Twoje zgłoszenia do cudzych wypraw. Potwierdź hasło lub tę samą tożsamość Google (ważne 5 minut). Operacji nie można cofnąć.",
     "confirm": "Potwierdzam trwałe usunięcie danych",
     "password": "Potwierdź aktualne hasło",
-    "google": "Potwierdź tożsamość Google"
+    "google": "Potwierdź tożsamość Google",
+    "errors": {
+      "INVALID_CREDENTIALS": "Nieprawidłowe hasło. Konto nie zostało usunięte.",
+      "RATE_LIMITED": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "REAUTHENTICATION_REQUIRED": "Potwierdzenie wygasło. Wpisz hasło lub potwierdź Google ponownie.",
+      "GOOGLE_IDENTITY_MISMATCH": "To nie jest tożsamość Google powiązana z tym kontem.",
+      "LAST_ADMIN": "Jesteś jedynym aktywnym moderatorem. Przed usunięciem konta nadaj rolę moderatora innej osobie.",
+      "UNKNOWN": "Nie udało się usunąć konta. Spróbuj ponownie."
+    },
+    "done": {
+      "title": "Konto zostało usunięte",
+      "text": "Wylogowaliśmy Cię ze wszystkich urządzeń. Profil, wyprawy i kontakty nie są już widoczne. Pozostałe dane usuniemy trwale w ciągu kilku minut.",
+      "home": "Przejdź do strony głównej"
+    }
   },
   "legal": {
     "privacy": "Polityka prywatności",
@@ -430,7 +444,7 @@
     "proposals": "Propozycje zmian: gdy wyprawa ma zaakceptowanych uczestników, proponowana treść jest widoczna dla organizatora i tych uczestników. Organizator widzi, kto już zaakceptował aktywną propozycję. Historię oddanych decyzji (akceptacja albo odrzucenie, z datą) przechowujemy razem z wyprawą; usuwamy ją wraz z wyprawą lub kontem głosującej osoby.",
     "reporter": "Dane zgłaszającego: przy zgłoszeniu bez konta podajesz imię lub pseudonim i adres e-mail, a zalogowane zgłoszenie wiąże się z kontem. Służą do rozpatrzenia sprawy i wysłania informacji o decyzji. Nie przekazujemy ich osobie ani autorowi zgłoszonej treści. Okres przechowywania opisuje sekcja o retencji.",
     "deletion": "W ustawieniach konta potwierdź hasło lub tożsamość Google i wybierz usunięcie. Wszystkie sesje tracą dostęp, profil i wyprawy znikają publicznie. Zadanie w działającej aplikacji usuwa konto, kontakty, identyfikatory, tokeny, własne wyprawy i powiązane zgłoszenia wraz z wiadomościami. Po błędzie zadanie zostaje ponowione.",
-    "retention": "Wygasłe sesje i tokeny są sprzątane co godzinę. Po dniu końca wyprawy (Europe/Warsaw) zamykamy nabór. Zamknięte wyprawy i zgłoszenia usuwamy po 12 miesiącach od końca podróży. Po usunięciu konta powiązane sprawy moderacyjne tracą dane identyfikujące i tekst. Metadane zakończonych raportów i audyt przechowujemy przez 12 miesięcy od decyzji lub akcji. Otwarte raporty czekają na rozpatrzenie.",
+    "retention": "Wygasłe sesje i tokeny są sprzątane co godzinę. Po dniu końca wyprawy (Europe/Warsaw) zamykamy nabór. Zamknięte wyprawy i zgłoszenia usuwamy po 12 miesiącach od końca podróży. Po usunięciu konta usuwamy zgłoszenia dotyczące tej osoby i jej wypraw, a w pozostałych sprawach moderacyjnych usuwamy jej dane identyfikujące i tekst. Zgłoszenia wyprawy usuniętej po okresie retencji usuwamy razem z nią. Metadane zakończonych raportów i audyt przechowujemy przez 12 miesięcy od decyzji lub akcji. Otwarte raporty czekają na rozpatrzenie.",
     "rights": "Obsługa konta i wypraw służy wykonaniu umowy, a bezpieczeństwo i moderacja ochronie użytkowników (uzasadniony interes). O dostęp, kopię, sprostowanie, usunięcie, ograniczenie, przeniesienie danych lub sprzeciw możesz wystąpić do administratora. Możesz też złożyć skargę do organu nadzorczego. Lokalnie poczta trafia do Mailpit. Google jest używane przy logowaniu przez Google.",
     "necessary": "Lokalnie session utrzymuje logowanie do 7 dni, a csrf-token chroni operacje zmieniające dane. Przy logowaniu Google krótkotrwałe google-flow i ciasteczko stanu OIDC wiążą odpowiedź z rozpoczętym logowaniem. Po obsłudze odpowiedzi aplikacja usuwa q_session.",
     "essential": "Działają tylko mechanizmy niezbędne. Nie używamy reklam ani analityki marketingowej. Nie musisz dokonywać wyboru.",
@@ -440,7 +454,8 @@
     "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży.",
     "verification": "Potwierdzenie adresu e-mail: na żądanie wysyłamy jednorazowy link ważny 24 godziny (najwyżej 3 wysyłki na godzinę; nowy link unieważnia poprzedni). Zapisujemy skrót linku i datę potwierdzenia. Profil publiczny pokazuje miesiąc i rok dołączenia oraz etykietę „Potwierdzony adres e-mail”, nigdy sam adres. Etykieta oznacza dostęp do skrzynki, nie weryfikację tożsamości. Wygasłe i zużyte linki są sprzątane co godzinę.",
     "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę). Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane.",
-    "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Przy każdym polu decydujesz, czy jest publiczne, czy „tylko do porównań”. Nowe pola są domyślnie „tylko do porównań”. Pola publiczne widzi każdy na profilu podróżnika. Pola „tylko do porównań” widzisz Ty; po wprowadzeniu porównania kandydatów zobaczy je także organizator wyprawy, do której się zgłosisz, i tylko w tym celu. Możesz je zmienić lub usunąć w każdej chwili; znikają razem z kontem."
+    "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Przy każdym polu decydujesz, czy jest publiczne, czy „tylko do porównań”. Nowe pola są domyślnie „tylko do porównań”. Pola publiczne widzi każdy na profilu podróżnika. Pola „tylko do porównań” widzisz Ty; po wprowadzeniu porównania kandydatów zobaczy je także organizator wyprawy, do której się zgłosisz, i tylko w tym celu. Możesz je zmienić lub usunąć w każdej chwili; znikają razem z kontem.",
+    "security": "Bezpieczeństwo: aby ograniczać nadużycia, serwer liczy próby rejestracji, logowania, resetu i potwierdzeń hasła, wysyłki kodów oraz zgłoszeń dla adresu IP, konta lub numeru. Liczniki istnieją wyłącznie w pamięci działającej aplikacji i znikają po upływie okna limitu (od 15 minut do doby) albo po jej restarcie. Gdy włączona jest weryfikacja Cloudflare Turnstile, formularz zgłoszenia nadużycia przekazuje Cloudflare dane potrzebne do sprawdzenia, że wysyła go człowiek (m.in. adres IP i informacje o przeglądarce). Lokalnie działa symulator bez połączenia z Cloudflare."
   },
   "updates": {
     "save": "Zapisz",

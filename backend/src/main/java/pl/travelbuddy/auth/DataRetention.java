@@ -27,6 +27,8 @@ public class DataRetention {
   for(Trip t:Trip.<Trip>find("status = 'OPEN' and dateTo < ?1 order by dateTo",clock.now().atZone(java.time.ZoneId.of("Europe/Warsaw")).toLocalDate()).withLock(LockModeType.PESSIMISTIC_WRITE).page(0,batch).list())
    TripService.close(t,clock.now());
   for(Trip t:Trip.<Trip>find("status = 'CLOSED' and dateTo < ?1 order by dateTo",clock.now().atZone(java.time.ZoneId.of("Europe/Warsaw")).toLocalDate().minusMonths(tripMonths)).withLock(LockModeType.PESSIMISTIC_WRITE).page(0,batch).list()) {
+   // Reports about a trip removed by retention cannot be acted on: delete them with the trip (stage 7A remark 03.5).
+   em.createNativeQuery("DELETE FROM {h-schema}reports WHERE target_trip_id = :t").setParameter("t",t.id).executeUpdate();
    TripApplication.delete("tripId",t.id); t.delete();
   }
   var cutoff=clock.now().atZone(java.time.ZoneId.of("Europe/Warsaw")).minusMonths(moderationMonths).toInstant();

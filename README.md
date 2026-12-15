@@ -816,7 +816,7 @@ w kolejności A, B, C oraz adres i UUID wyprawy. Po zakończeniu workera
 uruchom z głównego katalogu (podstaw UUID z własnej próby):
 
 ```sh
-docker compose exec -T postgres sh -c 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d travel_buddy_stage4_test_20261114 "$@"' sh -v a=UUID_A -v b=UUID_B -v c=UUID_C -v trip=UUID_WYPRAWY < docs/VERIFY-7A.sql
+docker compose exec -T postgres sh -c 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d travel_buddy_stage4_test_20261114 "$@"' sh -v schema=stage7a_trial -v a=UUID_A -v b=UUID_B -v c=UUID_C -v trip=UUID_WYPRAWY < docs/VERIFY-7A.sql
 ```
 
 Wszystkie liczniki pierwszego wyniku powinny wynosić 0, a active_c_should_be_one

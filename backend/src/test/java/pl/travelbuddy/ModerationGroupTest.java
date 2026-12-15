@@ -18,7 +18,7 @@ class ModerationGroupTest extends ApplicationFixture {
  @Inject ReportChallenge challenge;
  @Inject pl.travelbuddy.auth.AccountDeletion deletion;
 
- @Test void removedTargetCanStillBeReviewed(){
+ @Test void reportAboutErasedAccountIsDeleted(){
   QuarkusTransaction.requiringNew().run(()->User.update("role='ADMIN' where id=?1",d.id));
   var input=json.createObjectNode().put("targetUserId",b.id.toString()).put("targetUrl","/profiles/"+b.id)
     .put("category","OTHER").put("description","Review profile").put("goodFaith",true).put("token",challenge.issue());
@@ -27,12 +27,8 @@ class ModerationGroupTest extends ApplicationFixture {
    assertThrows(AuthProblem.class,()->moderation.act(d,d.id,"block",json.createObjectNode().put("reason","Self")));
    QuarkusTransaction.requiringNew().run(()->User.update("status='DELETION_PENDING' where id=?1",b.id));
    deletion.erase(b.id);
-   var row=moderation.list(d,"OPEN").stream().filter(r->r.id().equals(id)).findFirst().orElseThrow();
-   assertNull(row.targetUserId());
-   assertNull(row.targetTripId());
-   assertEquals("[removed]",row.targetUrl());
+   assertTrue(moderation.list(d,"ALL","ALL","ALL").stream().noneMatch(r->r.id().equals(id)));
    var decision=json.createObjectNode().put("status","DISMISSED").put("reason","Target removed");
-   assertEquals("DISMISSED",moderation.resolve(d,id,decision).status());
    assertThrows(AuthProblem.class,()->moderation.resolve(d,id,decision));
   }finally{
    QuarkusTransaction.requiringNew().run(()->{ModerationAction.delete("reportId",id);Report.deleteById(id);});

@@ -994,13 +994,78 @@ UPDATE users SET role='ADMIN'
 - E2E na zbudowanym Nuxt (backend 8102, frontend 3172, stare bazy E2E z 7B, V26 nałożona na istniejące dane): `moderation.spec.ts` 1/1 (okno, pusty powód, przyciski, komunikat, URL filtrów, zgłaszający, profil moderatora), `applications.spec.ts` PL 1/1 i EN 1/1, `profiles.spec.ts` 1/1. Pierwszy przebieg EN na tej samej bazie co PL **nie przeszedł**, bo test rejestruje stałe adresy już utworzone przez PL (wymóg świeżej bazy z README). Na innej bazie przeszedł.
 - Nie sprawdzono ręcznie: ergonomii okna i komunikatów na fizycznym telefonie, czytelności maili.
 
-**Ponowny odbiór.** Instancja 3166 działa na starym buildzie i nie ma jeszcze migracji V26, więc nie nadaje się do dalszych prób. Ponowny odbiór uwag i pozostałych prób 6-D–6-H wymaga nowej bazy, seeda i nowych kroków w ściągaczu.
+**Ponowny odbiór (korekta 11 XII 2026).** Przebieg z 8 XII objął 6-B–6-H (73/73 kroków OK, zapis w ściągaczu poza repozytorium), więc ponowny odbiór dotyczy tylko uwag 2–9, 11, 12 i decyzji 1 i 10. Nowa baza nie jest potrzebna: odbiór działa dalej na **travel_buddy_6_manual_1208**, bo kroki opierają się na zgłoszeniach i stanie wypraw z pierwszego przebiegu. V26 zmienia tylko ograniczenia CHECK w `applications` i nakłada się przy starcie backendu z nowym kodem; frontend 3166 trzeba przebudować. Ściągacz: `../odbior-narzedzia/tester6/index.html` (serwer `node server.mjs`, http://localhost:3199), kroki P-0–KONIEC, uwagi zapisywane do `uwagi-6-poprawki.md` obok. Zgłoszenia w krokach U12.2 i U9.10 liczą się do limitu 5/h/IP.
+
+**Wynik ponownego odbioru (11 XII 2026).** Ściągacz: 47/47 kroków OK, 0 problemów. Decyzje do uwag 1 i 10 zaakceptowane. Jedna notatka przy U12.2: błąd odrzuconego zgłoszenia był zwykłym napisem nad formularzem i łatwo go przeoczyć po kliknięciu „Wyślij”. Poprawka w `ReportForm.vue`: błąd formularza zgłoszenia ma ten sam czerwony, przyklejony komunikat co panel moderacji (✕, przycisk zamknięcia, `role="alert"`). Po błędzie strona przewija się do komunikatu i ustawia na nim fokus, a opis zostaje w polu. Zamiast okna modalnego wybrano komunikat, żeby był spójny z uwagą 5 i nie zasłaniał formularza do poprawy. Sprawdzenia: `npm run typecheck` i `npm run build` bez błędów. Próba w headless Chromium na instancji 3166 (PL i EN, scenariusz U12.2): komunikat widoczny w oknie, ma fokus, opis zachowany, przycisk × go zamyka. Testów E2E nie uruchamiano ponownie (wymagają świeżej bazy). Pozostaje szybkie potwierdzenie autora: http://localhost:3166/report?user=7dcbdb03-a28d-40b3-8e13-47eccf8bf209.
 
 ---
 
 ## Etap 7A — usuwanie konta i retencja (6 XII 2026)
 
-**Etap 7A oczekuje na ręczny odbiór autora.** Odbiór następuje po etapie 6, który autor ma w toku na instancji 3166 (jej bazy i procesów nie ruszano). Zakres: usunięcie własnego konta po ponownym potwierdzeniu hasła, natychmiastowa utrata sesji, publicznych danych, kontaktów i miejsca, trwałe fizyczne kasowanie przez kolejkę oraz retencja. Dokumenty prawne i cookies należą do 7B.
+### Ponowny odbiór po poprawkach etapu 6 (11–12 XII 2026)
+
+**Etap 7A oczekuje na ręczny odbiór autora według nowego ściągacza.** Etap 6 autor odebrał 11 XII (poprawka U12.2 bez ponownego sprawdzenia, na życzenie autora). Od wyników z 6 XII zmieniły się: blokada konta kończy udział statusem REMOVED (V26), panel moderacji pokazuje zgłaszającego i filtruje po stanie celu, ekran konta ma nowe sekcje ze szkiców 8A1/8A2/8B (potwierdzenie e-maila, telefon, „Jak podróżuję”), a zgłoszenie na wyprawę wymaga potwierdzonego e-maila poza trybem dev. Dlatego powtórzono testy 7A i dodano próbę punktów styku z etapem 6.
+
+**Analiza statyczna.** `AccountDeletion` od 6 XII bez zmian. `request()` zmienia status konta (trigger V21) i kończy ACCEPTED/PENDING jako WITHDRAWN (trigger V20: propozycja w toku traci ważność, organizator dostaje powiadomienie). Zgłoszenia REMOVED zostają do fizycznego kasowania, które usuwa wszystkie zgłoszenia osoby. Nowe tabele 8A2 (`phone_verifications`) i 8A1 (tokeny w `auth_tokens`) mają `ON DELETE CASCADE`. Zminimalizowany raport w panelu: nagłówek „Cel usunięty”, opis „[removed]”, „Zgłaszający: Anonimowy — brak danych”, widoczny tylko przy stanie celu „Wszystkie”.
+
+**Wyniki (macOS, Docker Postgres 17.6, nowe bazy `travel_buddy_7a_*_1211`):**
+- Backend, pełny zestaw na `travel_buddy_7a_backend_1211`: **94/94**, BUILD SUCCESS (3:37 min), w tym AccountDeletionTest 6/6.
+- `npm run typecheck` i `npm run build`: bez błędów (11 XII, po poprawce U12.2; od tego czasu kod frontendu bez zmian).
+- E2E `deletion.spec.ts` na `travel_buddy_7a_e2e_del_1211` (backend 8103, worker 5 s, frontend 3173): PL **1/1**, EN **1/1**.
+- Próba API 7A × etap 6 na tej samej instancji, osobne konta: **23/23**. Zakres: usunięcie uczestnika w trakcie głosowania (propozycja znika, organizator dostaje „invalidated”, publiczny tytuł bez zmian); minimalizacja dwóch raportów (zgłaszający NONE, opis „[removed]”, brak celu i e-maila B w odpowiedzi admina, brak raportu przy `target=VISIBLE`); blokada → REMOVED → odblokowanie → nowe PENDING → usunięcie (obie pozycje i audyt zminimalizowane); usunięcie organizatorki (wyprawy 404 od razu, po workerze 0 wierszy, C aktywna, `deletion_jobs` puste). W logu backendu 0 linii ERROR.
+- E2E `deletion-relations.spec.ts` (A/B/C, PL) na świeżej `travel_buddy_7a_e2e_rel_1211`: **1/1**. `VERIFY-7A.sql` (kopia ze `search_path` public, bo plik ma na stałe `stage7a_trial`): 0 we wszystkich 10 licznikach, `active_c_should_be_one` = 1.
+- Nie uruchamiano ponownie: `applications.spec.ts` (PL/EN przeszły 8 XII po poprawkach etapu 6), `moderation.spec.ts`. Nadal niesprawdzone: prawdziwy Google, fizyczny telefon, zabicie procesu w trakcie kasowania, pliki zdjęć po usunięciu, retencja ręcznie, skan logów pod kątem danych osobowych.
+
+**Środowisko ręcznego odbioru (przygotowane 12 XII, wyłączone).** Baza **travel_buddy_7a_manual_1211** (V1–V26, dane demo i seed). Adres **http://localhost:3167** (EN: /en), backend 8097 z workerem co 5 s, Mailpit http://localhost:8025, zdjęcia `backend/.travel-buddy-photos-7a-1211`, Google wyłączony, limit rejestracji 40/h. Seed: `SEED_PASSWORD='…' SEED_DB=travel_buddy_7a_manual_1211 SEED_BASE_URL=http://localhost:3167 node scripts/seed-stage7a.mjs` (wynik: 5 kont `odbior7a-*@example.test`, M z rolą ADMIN, Tatry OPEN limit 2 z przyjętym B i propozycją „Tatry po zmianie”, Pieniny OPEN limit 4, „7A English trip” konta E, 2 otwarte raporty: B → Pieniny i C → profil B). Odczyt w Chromium potwierdził widoki kroków 01.x. Hasło testowe jest tylko w ściągaczu poza repozytorium. Start (z katalogu projektu):
+
+```sh
+docker compose up -d postgres mailpit
+./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8097 -Dauth.frontend-url=http://localhost:3167 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dprivacy.cleanup-interval=5s -Dphotos.directory=$PWD/backend/.travel-buddy-photos-7a-1211 -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7a_manual_1211
+# drugi terminal, z katalogu projektu
+(cd frontend && PORT=3167 NUXT_BACKEND_URL=http://127.0.0.1:8097 NUXT_PUBLIC_SITE_URL=http://localhost:3167 node .output/server/index.mjs)
+# trzeci terminal, z katalogu projektu; ściągacz http://localhost:3198
+(cd ../odbior-narzedzia/tester7a && node server.mjs)
+```
+
+**Instrukcja dla autora: ściągacz** `odbior-narzedzia/tester7a/index.html` (31 kroków, uwagi do `uwagi-7a.md`). Konta i role: M (Moderator7A, ADMIN), A (Anna7A, organizatorka), B (Bartek7A, uczestnik), B2 (to samo konto B w Safari jako naprawdę osobna sesja), C (Celina7A), E (Bart7A, interfejs EN), G (incognito). Kolejność: P-0–P-G przygotowanie; 7A-01 stan wyjściowy (pełna wyprawa, grupa, propozycja, raporty); 7A-02 błędne hasło; 7A-03 usunięcie B (druga sesja, 404 profilu, wolne miejsce, propozycja traci ważność, raporty zminimalizowane, C zajmuje miejsce); 7A-04 usunięcie A (wyprawy i zgłoszenie C znikają); 7A-05 EN przy 390 px na koncie E; ocena UX i decyzja o ostatnim ADMIN. Usuwanie jest nieodwracalne: powtórzenie wymaga nowej bazy i ponownego seeda.
+
+**Luki z 12 XII i ich poprawki (13 XII 2026, przed ręcznym odbiorem, na prośbę autora):**
+1. *Brak komunikatu po usunięciu, ogólny błąd hasła daleko od przycisku.* Po udanym usunięciu użytkownik trafia na nową stronę `/account-deleted` („Konto zostało usunięte” / „Your account has been deleted”). Błąd pokazuje się w czerwonej ramce tuż nad przyciskiem „Usuń konto”, z fokusem i konkretną przyczyną: złe hasło, limit prób, wygasłe potwierdzenie, inna tożsamość Google, ostatni moderator.
+2. *Usunięcie zgłaszającego kasowało także cel raportu.* Jeśli osoba tylko zgłosiła cel, z raportu znikają jej dane, opis i uzasadnienie decyzji, a powiązanie z istniejącym celem zostaje. Audyt tego raportu traci tekst uzasadnienia, ale zachowuje cel. Raporty o samej osobie lub jej wyprawach są nadal minimalizowane w całości. Dodatkowo nierozpatrzony raport nie dostaje już sztucznego uzasadnienia „[removed]”.
+3. *„[removed]” w interfejsie.* Panel pokazuje „Treść usunięta wraz z kontem” / „Content removed with the account” w miejscu opisu i uzasadnienia.
+4. *Ostatni ADMIN mógł usunąć konto.* `DELETE /api/v1/me` zwraca 409 `LAST_ADMIN`, gdy nie ma innego aktywnego konta ADMIN. Wiersze administratorów są blokowane w kolejności id, więc dwa równoczesne usunięcia nie przejdą obu kontroli.
+5. `docs/VERIFY-7A.sql` przyjmuje `-v schema=…`, domyślnie `public` (README zaktualizowane).
+6. Bez zmian, tylko odnotowane: napis „Zobacz cel zgłoszenia” jest zarówno rozwijaną treścią, jak i linkiem do celu (etap 6, odebrany).
+
+**Sprawdzenia po poprawkach (13 XII 2026, nowe bazy `travel_buddy_7a_*_1213`):**
+- Backend, pełny zestaw: **96/96**, BUILD SUCCESS (2:57 min). Dwa nowe testy w `AccountDeletionTest` (8/8): raport zgłaszającego zachowuje żywy cel; ostatni ADMIN dostaje 409 `LAST_ADMIN`, a po nadaniu roli drugiej osobie usunięcie przechodzi.
+- `npm run typecheck`, `npm run build`: bez błędów. Słowniki PL/EN: 519/519.
+- E2E `deletion.spec.ts` (rozszerzony o komunikat złego hasła z fokusem i stronę po usunięciu): PL **1/1**, EN **1/1**. `deletion-relations.spec.ts` (oczekuje teraz `/account-deleted`): pierwszy przebieg na świeżej `travel_buddy_7a_e2e_rel_1213` **nie przeszedł**. Raport nadpisała powtórka na tej samej bazie, która przeszła; w logu backendu nie było błędów, przyczyna nieustalona. Przebieg na kolejnej świeżej bazie `travel_buddy_7a_e2e_rel2_1213` przeszedł (**1/1**). `VERIFY-7A.sql` na tej bazie: 0 w 10 licznikach, C aktywna.
+- Próba API 7A × etap 6: **26/26** (w tym raport B zachowuje cel Pieniny i widnieje przy `target=VISIBLE`, ostatni ADMIN → 409, M nadal aktywny).
+- Chromium: karta raportu po usunięciu zgłaszającego pokazuje cel, „Treść usunięta wraz z kontem” i „Anonimowy — brak danych”. Komunikat dla jedynego moderatora jest widoczny z fokusem także przy 390 px.
+- Ściągacz 7A zaktualizowany (kroki 02.2, 03.1, 03.5, 04.2, 05.2, 05.3; decyzję o ostatnim ADMIN zastąpił krok 06.1). Baza odbioru `travel_buddy_7a_manual_1211` z seedem pozostaje aktualna (bez nowych migracji).
+
+**Ręczny odbiór autora (13 XII 2026).** Ściągacz 7A: **31/31 kroków OK**, 0 problemów, na bazie `travel_buddy_7a_manual_1211`. Jedna uwaga przy 03.5: zgłoszenia, które po usunięciu konta zostają z opisem „Cel usunięty”, powinny po prostu znikać, bo nie da się z nimi nic zrobić.
+
+**Poprawka uwagi 03.5 (13 XII 2026).**
+- Usunięcie konta kasuje zgłoszenia dotyczące tej osoby i jej wypraw w każdym statusie. Wpisy audytu zostają zminimalizowane, z `report_id = NULL`, do 12-miesięcznej retencji.
+- Retencja przy usuwaniu zamkniętej wyprawy kasuje też zgłoszenia tej wyprawy.
+- Zgłoszenia rozstrzygnięte przez usuwanego moderatora zachowują cel. Znika tylko powiązanie z moderatorem i tekst uzasadnienia; wcześniej były minimalizowane w całości.
+- Zgłoszenia zrobione przez usuwaną osobę zachowują cel, jak po poprawce z 13 XII.
+- Zaktualizowano tekst retencji w polityce prywatności PL/EN.
+- Starsze bazy mają już osierocone zgłoszenia, np. 2 w `travel_buddy_7a_manual_1211`. Nie usuwano ich: wymaga to zgody autora i decyzji o ewentualnej migracji.
+
+**Sprawdzenia poprawki (13 XII 2026):**
+- Pełny zestaw backendu na `travel_buddy_7a_backend_1213b`: 95/96. `GoogleOidcTest.declineConsumesPendingIdentityWithoutAccountOrSession` nie przeszedł (400 zamiast 204): Mac usnął w trakcie testu (2242 s; `pmset`: wybudzenie 09:48), więc 10-minutowa próba OIDC wygasła. Powtórka `GoogleOidcTest`, `AccountDeletionTest`, `ModerationGroupTest`: **24/24**. Pełny zestaw z `caffeinate` na świeżej `travel_buddy_7a_backend_1213c`: **96/96**, BUILD SUCCESS (2:39 min).
+- Testy zmienione pod nową regułę: `ModerationGroupTest.reportAboutErasedAccountIsDeleted` (wcześniej `removedTargetCanStillBeReviewed`), `AccountDeletionTest` (raport o usuniętej osobie znika, audyt zostaje do retencji; retencja wyprawy kasuje jej zgłoszenia).
+- `npm run typecheck`, `npm run build`: bez błędów. Słowniki PL/EN: 519/519.
+- Na świeżej `travel_buddy_7a_e2e_del_1213b`: E2E `deletion.spec.ts` PL **1/1**, EN **1/1**. Próba API **28/28**: raport o B usunięty, raport B o Pieninach zachowuje cel, po usunięciu A brak raportów i osieroconych wpisów, ostatni ADMIN → 409. W logu backendu 0 ERROR. `deletion-relations.spec.ts` nie był ponownie uruchamiany (nie dotyczy raportów).
+
+**Miejsce zatrzymania.** Zgłoś uwagi do kroków ściągacza 7A albo potwierdź odbiór etapu 7A. Decyzja o przejściu do 7B należy do autora.
+
+### Pierwszy odbiór (6 XII 2026, historyczny)
+
+**Stan z 6 XII: etap 7A oczekiwał na ręczny odbiór autora.** Odbiór następuje po etapie 6, który autor ma w toku na instancji 3166 (jej bazy i procesów nie ruszano). Zakres: usunięcie własnego konta po ponownym potwierdzeniu hasła, natychmiastowa utrata sesji, publicznych danych, kontaktów i miejsca, trwałe fizyczne kasowanie przez kolejkę oraz retencja. Dokumenty prawne i cookies należą do 7B.
 
 ### Ocena wymagań
 
@@ -1245,3 +1310,40 @@ Użyj osobnego profilu Chrome dla **A** (organizator) i okna incognito dla **G**
 8. Tekst cookies opisuje nazwy z profilu dev; w produkcji są `__Host-session` i `__Host-csrf` (do etapu 9).
 9. Brak testu backendu endpointu `sitemap-trips`, w szczególności wykluczenia zablokowanego autora.
 10. Poza lokalnym odbiorem: prawdziwy Google (akceptacja wersji przy pierwszym logowaniu), Cloudflare, fizyczny telefon i Safari, weryfikacja prawna.
+
+### Ponowny odbiór etapu 7B (13 XII 2026, po odbiorze 6 i 7A)
+
+**Zmiana przed odbiorem.** Do polityki prywatności dopisano akapit `legal.security` (PL/EN, wyświetlany po „Dane zgłaszającego”). Opisuje liczniki limitów prób (rejestracja, logowanie, reset, potwierdzenia, kody, zgłoszenia; per IP, konto lub numer; tylko w pamięci, od 15 min do doby) oraz przekazanie danych Cloudflare Turnstile przy zgłoszeniu nadużycia; lokalnie działa symulator. To zamyka ostatnią część luki 1 z 7 XII. Zdjęcia, powiadomienia, propozycje i głosy oraz dane zgłaszającego są w polityce od 8A/8B. Regulamin bez zmian, więc wersja pozostaje `local-draft-2`. Słowniki 520/520.
+
+**Status luk z 7 XII.**
+- Zamknięte: 1 (polityka), 2 (noindex na /participants), 3 (polityka w nowej karcie), 6 (komunikat zamykania), 9 (SitemapTest).
+- Otwarte do decyzji: 4 (`?page=2` noindex,follow), 5 (`lastmod` przy moderacji), 7 (nazwa „Ustawienia cookies”), 8 (nazwy cookies produkcyjnych, etap 9), 10 (poza lokalnym odbiorem).
+
+**Wyniki sprawdzeń (uruchomione 13 XII, macOS, Docker Postgres).**
+- Frontend: `npm run typecheck` i `npm run build` przechodzą (exit 0).
+- E2E, każdy przebieg na świeżej bazie `travel_buddy_7b_e2e_<nazwa>_1213b` (legal: `_1213`) i świeżym backendzie 8102, frontend 3172: legal 1/1, search: paginacja 1/1, PL 1/1, EN 1/1; trips PL 1/1, EN 1/1; moderation (`E2E_SETUP_ADMIN=1`) 1/1; profiles 1/1; auth PL 1/1, EN 1/1; applications PL 1/1, EN 1/1; deletion-relations 1/1. Razem 13/13, 0 linii ERROR w logach backendu.
+- Pierwsza próba tego zestawu padła na 6 przebiegach z `ERR_CONNECTION_REFUSED`. Skrypt uruchomieniowy zabijał wszystkie procesy z połączeniem do 8102, w tym frontend. Po poprawce skryptu (tylko proces nasłuchujący) wszystkie przeszły; legal nie był powtarzany.
+- Logi backendu z 13 przebiegów nie zawierają adresów e-mail, haseł ani tokenów.
+- Maven nie był uruchamiany ponownie dla 7B: od pełnego przebiegu 96/96 z 12–13 XII backend się nie zmienił, a zmiana 7B dotyczy tylko tekstów frontendu.
+- T4 na instancji symulacyjnej (`travel_buddy_7b_sim_1213`, seed 7B): 48/49.
+  - SSR, `lang`, canonical i hreflang dla list i dokumentów PL/EN; `?page=2` daje noindex,follow.
+  - Kanoniczny adres wyprawy wg języka treści; zamknięta wyprawa 200 z etykietą; szkic i ukryta 404; stary slug 301.
+  - Sitemap: no-store, bez szkicu, ukrytej i profili; robots.txt.
+  - Gość: 0 cookies, pusty storage, 0 zapytań do domen zewnętrznych. Po zalogowaniu tylko `session` i `csrf-token`.
+  - noindex na 9 stronach prywatnych i technicznych; brak wycieków e-maili, kontaktów i wiadomości w 10 anonimowych odpowiedziach.
+  - Jedyny FAIL to błąd samej próby: znak `?` z deklaracji `<?xml`. Ręczne sprawdzenie potwierdziło brak filtrów i profili w sitemap.
+
+**Znaleziony błąd (nie poprawiono, do decyzji autora).** `GET /api/v1/sitemap-trips` zwraca kolumnę `trips.slug`, którą żaden kod nie wypełnia (NULL we wszystkich wyprawach). Dlatego sitemap zawiera adresy `/pl/wyprawy/<id>/null` i `/en/trips/<id>/null`. Działają, bo przekierowują 301 na kanoniczny adres, ale sitemap powinna wskazywać adresy kanoniczne. SitemapTest tego nie wykrywa, bo sam ustawia `slug`. Najprostsza poprawka: liczyć slug przez `TripSearch.slug(title)`, tak jak `TripView`.
+
+**Seed.** `scripts/seed-stage7b.mjs` zakłada przez API:
+- konta: M `odbior7b-admin` (ADMIN), A `odbior7b-a` (Agata7B), B `odbior7b-b` (Borys7B);
+- wyprawy A: Bieszczady (PL, OPEN, B przyjęty), Lisbon walk (EN, OPEN), Mazury (CLOSED), szkic;
+- wyprawę B „Odbiór 7B ukryta”, ukrytą przez M. Limit `trips.publish-per-day=3` nie pozwala A opublikować czwartej wyprawy tego samego dnia.
+
+Seed jest idempotentny. Przy okazji w seedach 7A i 7B poprawiono przyjmowanie odpowiedzi 204 z logowania (ponowne uruchomienie na istniejących kontach kończyło się błędem). Nowe konta z prób 7B-00 i 7B-06 autor zakłada ręcznie.
+
+**Środowisko ręcznego odbioru (przygotowane, wyłączone).**
+- Baza `travel_buddy_7b_manual_1213` z seedem, hasło fikcyjnych kont `Odbior7B-Haslo-Testowe!`.
+- Backend 8098: `./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8098 -Dauth.frontend-url=http://localhost:3168 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dphotos.directory=backend/.travel-buddy-photos-7b -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7b_manual_1213`
+- Frontend 3168 (build): `PORT=3168 NUXT_BACKEND_URL=http://127.0.0.1:8098 NUXT_PUBLIC_SITE_URL=http://localhost:3168 node .output/server/index.mjs`
+- Ściągacz: `odbior-narzedzia/tester7b` (`node server.mjs`, http://localhost:3197, uwagi do `uwagi-7b.md`), 29 kroków. Scenariusze 7B-00–7B-06 dostosowano do seeda: A sprawdza gotowe wyprawy, zamykanie tylko z „Anuluj”, polityka otwiera się w nowej karcie, doszedł krok sitemap ze znanym błędem.
