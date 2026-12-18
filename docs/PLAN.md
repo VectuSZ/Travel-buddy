@@ -9,7 +9,7 @@ Docelowe miejsce w repozytorium: `docs/PLAN.md`.
 **Najpierw budujemy i testujemy produkt wyłącznie lokalnie na macOS. Wdrożenie nastąpi dopiero, gdy produkt będzie użyteczny.**
 
 - Setup narzędzi i lokalnego repozytorium został wykonany przez autora. Nie zakładaj, że istnieje już kod aplikacji — sprawdź repozytorium.
-- Etapy 1–7B są zaimplementowane lokalnie. Autor odebrał 1, 2A, 2B, 3 i 4. Trwa ponowny odbiór poprawek etapu 5. Stan odbiorów dokumentują STATUS.md i ACCEPTANCE.md.
+- Etapy 1–7B są zaimplementowane lokalnie i odebrane przez autora (7B: 15 XII 2026). Etapy 8.0, 8A1, 8A2 i 8B cz. 1 istnieją jako DRAFT. Stan odbiorów dokumentują STATUS.md i ACCEPTANCE.md.
 - Ten dokument opisuje cały kierunek produktu. **Nie jest poleceniem implementacji całego MVP w jednym zadaniu.** Realizuj tylko etap wskazany w aktualnym poleceniu.
 - Instrukcje pracy z kodem znajdują się w głównym `AGENTS.md`.
 - Istotne decyzje i odstępstwa zapisuj w `docs/DECISIONS.md`, a rzeczywiste polecenia uruchamiania w `README.md`.
@@ -591,7 +591,7 @@ Autor zakończył odbiór 1 i 2A. Trwa odbiór 2B, w tym próba z rzeczywistym G
 
 ### Etap 8 — Bezpieczeństwo, zaufanie, dopasowanie i przygotowanie podróży
 
-> **Aktualny szczegółowy plan: [PLAN-8.md](PLAN-8.md) (7 XII 2026).** Zastępuje poniższy opis 8A–8H tam, gdzie się różnią: podział na 8.0, 8A1/8A2, 8D1/8D2 i 8H1/8H2, wersje ustaleń oparte na istniejących propozycjach, zgody per kanał i decyzje autora D1–D15 (`PLAN-8-DECYZJE.md`). Poniższy tekst zostaje jako historyczny punkt wyjścia.
+> **Aktualny szczegółowy plan: [PLAN-8.md](PLAN-8.md), wersja 1.2 (18 XII 2026: ustalenia zespołu w §3a, decyzje oczekujące K1–K16 w §3b, nowy podetap 8A3).** Zastępuje poniższy opis 8A–8H tam, gdzie się różnią: podział na 8.0, 8A1/8A2, 8D1/8D2 i 8H1/8H2, wersje ustaleń oparte na istniejących propozycjach, zgody per kanał i decyzje autora D1–D15 (`PLAN-8-DECYZJE.md`). Poniższy tekst zostaje jako historyczny punkt wyjścia.
 
 Punktem wyjścia są migracje V1–V13, moduły auth, profiles i moderation oraz TripService i ApplicationService. Rozdziały 2–4 i polecenia dla etapów 1–7 opisują pierwotny zakres. Poniższe reguły wprowadzamy kolejno w modularnym monolicie Quarkusa, PostgreSQL i Nuxt. Ścieżki API są względne wobec `/api/v1`.
 

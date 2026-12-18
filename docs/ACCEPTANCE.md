@@ -1347,3 +1347,160 @@ Seed jest idempotentny. Przy okazji w seedach 7A i 7B poprawiono przyjmowanie od
 - Backend 8098: `./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8098 -Dauth.frontend-url=http://localhost:3168 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dphotos.directory=backend/.travel-buddy-photos-7b -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_7b_manual_1213`
 - Frontend 3168 (build): `PORT=3168 NUXT_BACKEND_URL=http://127.0.0.1:8098 NUXT_PUBLIC_SITE_URL=http://localhost:3168 node .output/server/index.mjs`
 - Ściągacz: `odbior-narzedzia/tester7b` (`node server.mjs`, http://localhost:3197, uwagi do `uwagi-7b.md`), 29 kroków. Scenariusze 7B-00–7B-06 dostosowano do seeda: A sprawdza gotowe wyprawy, zamykanie tylko z „Anuluj”, polityka otwiera się w nowej karcie, doszedł krok sitemap ze znanym błędem.
+
+**Ręczny odbiór autora (15 XII 2026): 29/29 kroków OK, jedna notatka.**
+- **03.6:** po zmianie tytułu Bieszczad stary adres nadal kończył się na `odbior-7b-bieszczady`.
+- **Przyczyna:** błąd ściągacza, nie aplikacji. Bieszczady mają przyjętego uczestnika (Borys7B), więc zmiana tytułu w 03.5 nie zapisała się od razu, tylko utworzyła propozycję dla grupy (reguła etapu 6; w bazie `trip_proposals.outcome = invalidated`). Tytuł i adres pozostały bez zmian, co jest poprawnym zachowaniem.
+- **Poprawka:** w ściągaczu (`tester7b`, klucz `odbior7b-v2`) kroki 03.5 i 03.6 używają teraz wyprawy „Odbiór 7B Lisbon walk” bez uczestników (nowy tytuł „Odbiór 7B Lisbon autumn walk”). Przekierowanie ze starego slugu potwierdzają T4 (301 na aktualny slug) i trips.spec PL/EN.
+- Kroku nie sprawdzano ponownie ręcznie.
+- **Błąd sitemap `/null` (krok 04.4):** poprawiony 15 XII na prośbę autora (wyniki poniżej).
+
+**Etap 7B odebrany przez autora (15 XII 2026).**
+
+**Poprawka sitemap (15 XII 2026).** `TripResource.sitemap()` pobiera tytuł wyprawy i wylicza slug przez `TripSearch.slug(title)`, tak jak `TripView`. Kolumna `trips.slug` (V6) nie jest już czytana; nadal nikt jej nie wypełnia. `SitemapTest` nie ustawia już `slug` w danych testowych. Sprawdza, że każdy wpis ma slug różny od `null`, a slug wyprawy „Sitemap CLOSED Łódź” to `sitemap-closed-lodz`.
+Wyniki (15 XII): SitemapTest 1/1 (baza `travel_buddy_7b_sitemapfix_1215`), pełny backend 96/96 (`travel_buddy_7b_full_1215`), legal.spec 1/1 (`travel_buddy_7b_e2e_sitemap_1215`). `/sitemap.xml` podaje `/pl/wyprawy/…/weekend-w-tatrach` i `/en/trips/…/discover-portugal`, oba odpowiadają 200 bez przekierowania.
+
+## Etapy 8.0 i 8A1 — nazwa produktu, potwierdzenie e-maila (przygotowanie 18 XII 2026)
+
+**Etapy 8.0 i 8A1 czekają na ręczny odbiór autora.** Oba powstały 7 XII 2026 jako DRAFT przed końcem odbioru MVP. MVP (1–7B) jest już odebrane, więc bramka z `PLAN.md` nie blokuje odbioru. **18 XII niczego nie uruchomiono**: nie było testów, bazy, backendu, frontendu, seeda ani symulacji. Sprawdzono tylko składnię nowych skryptów (`node --check`: seed, serwer ściągacza; JS strony ściągacza przez `new Function`). Docker był wyłączony. Ostatnie rzeczywiste wyniki pochodzą z 7–8 XII (STATUS.md): 8.0 backend 73/73, 8A1 backend 81/81, 8B cz. 1 backend 88/88, oraz 15 XII pełny backend 96/96. Playwright dla 8A1 nie był nigdy uruchamiany.
+
+Odbiór 8A2 (telefon) i 8B cz. 1 (preferencje) jest osobny. Ich migracje V24 i V25 wykonają się jednak na bazie tego odbioru, bo backend działa z bieżącego kodu.
+
+### Co zaimplementowano
+
+**8.0 — przygotowanie (bez migracji)**
+- Nazwa produktu z konfiguracji: backend `app.name` (`APP_NAME`, domyślnie „Travel Buddy”), frontend `runtimeConfig.public.appName` (`NUXT_PUBLIC_APP_NAME`), w tłumaczeniach `{appName}`. Nazwa jest w nagłówku, tytułach stron, regulaminie, stronach logowania i Google oraz w tematach e-maili (moderacja, potwierdzenie adresu, SMS z 8A2). W kodzie i słownikach nie ma już wpisanego na stałe „Travel Buddy”, poza wartością domyślną i adresem nadawcy `no-reply@travel-buddy.test` (adres zmieni się w etapie 9).
+- `NotificationService.notify(...)`: zapis powiadomienia dzwonka w transakcji wywołującego, pominięcie nieaktywnego odbiorcy, powtórka jako no-op. **Na razie nie ma wywołań w kodzie produkcyjnym**; pierwsze użycie przyjdzie w 8C/8D. Dla użytkownika niewidoczne.
+- `shared.Vocabulary`: wspólna walidacja kodów (pojedynczy kod, lista bez powtórzeń z limitem, skala 1–5). Używają jej języki i style profilu oraz preferencje z 8B cz. 1. Dla użytkownika niewidoczne, poza tym, że błędne kody dają 400.
+- Polityka prywatności PL/EN uzupełniona o zaległość z 7B: zdjęcia, powiadomienia, propozycje zmian i głosy, dane zgłaszającego nadużycie (klucze `legal.photos`, `legal.notifications`, `legal.proposals`, `legal.reporter`).
+- Przeniesione do 8B i 8C: `<CodeSelect>` / `<CodeChips>` oraz tablica linków dzwonka.
+
+**8A1 — potwierdzenie e-maila i data dołączenia (migracja V23)**
+- V23: `auth_tokens.purpose` przyjmuje też `EMAIL_VERIFY`, indeks na niezużyte tokeny użytkownika.
+- `POST /api/v1/me/email-verification` (zalogowany): wysyła link, odpowiada 202. Przy przekroczeniu limitu 3 na godzinę na konto odpowiada 429, gdy adres jest już potwierdzony 409, a gdy poczta nie działa 503. Nowy link unieważnia poprzednie. Link jest ważny 24 h, token siedzi we fragmencie adresu (`/verify-email#token=…`), a w bazie zapisujemy tylko skrót SHA-256.
+- `POST /api/v1/auth/email-verification/confirm` (publiczny, limit 10 na IP): 204 albo 400 `TOKEN_INVALID` (błędny, wygasły, zużyty, unieważniony, zablokowane konto). Potwierdzenie blokuje użytkownika i token, więc dwa równoczesne użycia kończą się jednym sukcesem.
+- Blokada `EmailVerification.require`: 403 `EMAIL_NOT_VERIFIED` przy **publikacji** (`TripService.transition`) i **nowym zgłoszeniu** (`ApplicationService`). Istniejące wyprawy i zgłoszenia zostają bez zmian. Wiadomości dojdą w 8C.
+- Przełącznik `auth.email-verification.required`: włączony w produkcji, **wyłączony w profilu dev i test** (testy włączają go profilem `EmailVerificationProfile`). Odbiór musi uruchomić backend z `-Dauth.email-verification.required=true`.
+- Konta Google mają adres potwierdzony od rejestracji (`GoogleAccounts`).
+- `GET /me`: `emailVerified`, `emailVerificationRequired`. Profil publiczny (`/profiles/{id}`, strona uczestników): `memberSince` (rok i miesiąc, strefa Europe/Warsaw) i `verifications: ["EMAIL", "PHONE"]`, bez adresu.
+- UI PL/EN: sekcja „Adres e-mail” na koncie (`EmailVerificationNotice`) z przyciskiem „Wyślij link potwierdzający” i komunikatami (wysłano, limit, błąd poczty). Strona `/verify-email` (`noindex`) usuwa token z paska adresu. Komunikaty odmowy w edytorze wyprawy i w formularzu zgłoszenia mają link „Przejdź do ustawień konta”. Na profilu są „Na platformie od: <miesiąc rok>” i „✓ Potwierdzony adres e-mail” z wyjaśnieniem.
+- E-mail PL/EN według `ui_locale`, z nazwą produktu w temacie.
+- Polityka PL/EN: akapit `legal.verification`.
+
+### Ocena wymagań (analiza statyczna, 18 XII 2026)
+
+| Wymaganie (PLAN-8 §5, §6.1) | Ocena | Podstawa i uwagi |
+| --- | --- | --- |
+| Nazwa produktu z konfiguracji (front, tytuły, e-mail) | Zaimplementowane | `useAppName`, `app.vue`, `usePublicHead`, `application.properties` `app.name`. Test e-maila moderacji i SSR z inną nazwą (7 XII). Odmiana: temat „Potwierdź adres e-mail w {nazwa}” z nazwą w mianowniku („w Wspólna Droga”) brzmi źle; do decyzji. |
+| `NotificationService` z testem duplikatu i nieaktywnego odbiorcy | Zaimplementowane | `NotificationServiceTest` (2). Nieużywany w kodzie produkcyjnym. |
+| Wzorzec słowników (kody, listy, skala) | Częściowo (zgodnie z planem) | `shared.Vocabulary` + `VocabularyTest` (2). Komponent UI przeniesiony do 8B/8C. |
+| Polityka uzupełniona o zaległość 7B | Zaimplementowane | `legal.photos/notifications/proposals/reporter` PL i EN. Zmiany regulaminu w `local-draft-3` (8C). |
+| Tabela `account_verifications` | **Odstępstwo** | Brak tabeli; etykiety liczone z `users.email_verified_at` (DECISIONS.md, 7 XII). Telefon (8A2) ma osobną tabelę `phone_verifications`. |
+| Link 24 h, nowy unieważnia stary, limit 3/h | Zaimplementowane | `EmailVerification.request`, `ProfileResource` (`RateLimiter`). Limit jest w pamięci procesu (restart go zeruje) i liczy także próbę na potwierdzonym koncie (409). |
+| Jednorazowe zużycie, wyścig, reset ≠ weryfikacja | Zaimplementowane | `confirm` z blokadą; `EmailVerificationTest` (wyścig, zły cel tokenu, wygaśnięcie zegarem). |
+| Blokada publikacji i zgłoszenia | Zaimplementowane | `TripService:139`, `ApplicationService:30`, `EmailVerificationGuardTest`. Sprawdzenie adresu poprzedza sprawdzenie profilu i kontaktu. |
+| Blokada wiadomości | Nie dotyczy | Rozmowy powstaną w 8C. |
+| Metody `Verifications.requireForPublish/Apply/Message` | **Odstępstwo** | Jedna metoda `EmailVerification.require` (opisane w PLAN-8 1.2, §6.2 uwaga). |
+| Baner przy próbie publikacji/zgłoszenia z przyciskiem i licznikiem limitu | **Częściowo** | Przy próbie pojawia się komunikat z linkiem do konta; przycisk wysyłki jest tylko na koncie. Licznika nie ma, jest tylko komunikat po przekroczeniu limitu. |
+| Strona `/verify-email` `noindex` | Zaimplementowane | `pages/verify-email.vue`; SSR `no-store`, `no-referrer`, `noindex` sprawdzone 7 XII. |
+| Profil: „Na platformie od”, etykieta z wyjaśnieniem, bez adresu | Zaimplementowane | `ProfileDtos.publicDto`, `PublicTravelerProfile.vue`; `profiles.spec.ts` sprawdza listę pól DTO. Wyjaśnienie jest widoczne jako tekst i jako `title`. |
+| Konta Google potwierdzone | Zaimplementowane | `GoogleAccounts`, test `alreadyVerifiedGoogleStyleAccountNeedsNoLink`. |
+| E-mail PL/EN wg `ui_locale` | Zaimplementowane | `EmailVerification.request`; test sprawdza tylko temat PL. |
+| Retencja tokenów | Zaimplementowane | Istniejące `AuthCleanup`. |
+| E2E PL/EN: odmowa → Mailpit → kliknięcie → publikacja i zgłoszenie | **Brak** | W `frontend/tests` nie ma testu przepływu 8A1. Lukę pokryje symulacja (S1), a test jest do dopisania (decyzja autora). |
+| Wymóg w dev | Do decyzji | Wyłączony od 7 XII, żeby nie blokować odbiorów MVP. Po odbiorze MVP można go włączyć w dev; wtedy lokalne konta w bazie `travel_buddy` stracą możliwość publikacji do czasu potwierdzenia (README opisuje Mailpit). |
+
+**Role.** Gość widzi profil z datą i etykietą. Zalogowany niepotwierdzony widzi sekcję „Adres e-mail” i odmowy przy publikacji oraz zgłoszeniu. Zalogowany potwierdzony publikuje i zgłasza się jak dotąd. ADMIN nie ma w tym etapie nowych uprawnień.
+
+### Plan sprawdzeń technicznych (nie uruchomiono)
+
+Porty Codex/Claude: backend **8103**, frontend **3173**. Każdy niezależny przebieg na nowej bazie `travel_buddy_8a1_<nazwa>_1218` (`createdb` w kontenerze postgres) i świeżym procesie backendu (limity są w pamięci). Nie wolno używać baz `travel_buddy`, `travel_buddy_7b_manual_1213` ani bazy odbioru autora `travel_buddy_8a1_manual_1218`.
+
+- **T1. Backend, pełny zestaw** na `travel_buddy_8a1_test_1218`: `./scripts/backend.sh test -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_8a1_test_1218`. Oczekiwane minimum: 96 testów (15 XII 96/96), w tym EmailVerificationTest 5, EmailVerificationGuardTest 3, NotificationServiceTest 2, VocabularyTest 2.
+- **T2. Frontend:** `cd frontend && npm run typecheck && npm run build`, zgodność kluczy PL/EN (skrypt node).
+- **T3. E2E na zbudowanym Nuxt**, backend `./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8103 -Dauth.frontend-url=http://localhost:3173 -Dauth.google.enabled=false -Ddebug=false -Dauth.rate.register-ip=40 -Dphotos.directory=$PWD/backend/.travel-buddy-photos-8a1-e2e -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/<baza>`, frontend `PORT=3173 NUXT_BACKEND_URL=http://127.0.0.1:8103 NUXT_PUBLIC_SITE_URL=http://localhost:3173 node .output/server/index.mjs`, testy `E2E_BASE_URL=http://localhost:3173 ./node_modules/.bin/playwright test <plik>`.
+  - Regresja z wymogiem **wyłączonym** (jak dziś w dev): `legal.spec.ts` (niezaliczony 7 XII z powodu braku backendu), `trips.spec.ts` PL i EN (tytuł z `NUXT_PUBLIC_APP_NAME`), `profiles.spec.ts`, `auth.spec.ts` PL i EN, `applications.spec.ts` PL i EN.
+  - Z inną nazwą: `trips.spec.ts` PL z `APP_NAME="Wspólna Droga"` dla backendu i `NUXT_PUBLIC_APP_NAME="Wspólna Droga"` dla frontendu i testu.
+  - Z wymogiem **włączonym** (`-Dauth.email-verification.required=true`): `trips.spec.ts` i `applications.spec.ts` przewidywalnie nie przejdą, bo publikują nowymi kontami. Uruchomić raz, żeby potwierdzić, że odmowa jest jedyną przyczyną błędu.
+- **T4. Próby poza testami** (curl na `travel_buddy_8a1_sim_1218`, backend z wymogiem włączonym):
+  1. `POST /me/email-verification` bez sesji (401), bez CSRF (403), 4× (202, 202, 202, 429), po potwierdzeniu (409).
+  2. `confirm` z tokenem złym, zużytym, unieważnionym i z tokenem resetu hasła: 400; po potwierdzeniu `GET /me` → `emailVerified: true`.
+  3. Publiczne DTO i HTML/SSR `/profiles/{id}` i `/participants/{trip}` bez adresu logowania; `memberSince` w formacie `YYYY-MM`.
+  4. SSR `/verify-email` i `/en/verify-email`: `noindex`, `no-referrer`; token nie trafia do logów backendu ani do nagłówka Referer.
+  5. Grep tras i słowników: brak „Travel Buddy” i niepodstawionego `{appName}` przy `NUXT_PUBLIC_APP_NAME="Wspólna Droga"` (powtórka z 7 XII po zmianach 8A2/8B).
+  6. Logi backendu z T3/T4: brak tokenów, adresów i haseł.
+  7. Konto zablokowane przez ADMIN z niezużytym linkiem: `confirm` → 400.
+
+### Plan symulacji użytkownika (nie uruchomiono)
+
+Chromium z osobnymi kontekstami: N (nowe konto przez formularz), U (niepotwierdzona z profilem), G (gość), E (EN). Backend z wymogiem włączonym i nazwą „Wspólna Droga”. Mailpit przez API.
+- **S1.** N rejestruje się przez formularz i uzupełnia profil i kontakt. Tworzy szkic przez ekran organizatora, próbuje opublikować i dostaje odmowę. Otwiera link „Przejdź do ustawień konta”, wysyła link, pobiera go z Mailpit, otwiera `/verify-email`, publikuje.
+- **S2.** U próbuje zgłosić się do wyprawy N (odmowa) → potwierdza → zgłasza się → N akceptuje → G na stronie uczestników widzi etykietę U i nie widzi adresu.
+- **S3.** Cztery wysyłki (limit), stary, nowy i ponowny link.
+- **S4.** E w EN: temat i treść e-maila, `/en/verify-email`, etykiety EN. Przy 390 px: konto, `/verify-email`, profil.
+
+Pokrycie przez E2E: brak dla przepływu 8A1 (S1–S4 w całości). `profiles.spec.ts` pokrywa tylko listę pól publicznego DTO, a `trips.spec.ts` tytuł z nazwą produktu.
+
+### Środowisko ręcznego odbioru (polecenia dla autora, nie uruchomiono)
+
+- Adres: **http://localhost:3169** (PL: /, EN: /en). Backend **8099**. Mailpit http://localhost:8025. Ściągacz http://localhost:3198.
+- Baza: **travel_buddy_8a1_manual_1218** (nowa; migracje V1–V25 i dane demo). Zdjęcia: `backend/.travel-buddy-photos-8a1`.
+- Nazwa produktu w odbiorze: **„Wspólna Droga”**, żeby każde pozostałe „Travel Buddy” było widoczne (test 8.0).
+- Wymóg potwierdzenia **włączony**, Google wyłączone, rejestracja 40/h.
+- Hasło kont z seeda: `Odbior8A1-Haslo-Testowe!` (fikcyjne, takie samo jest w ściągaczu).
+
+Kolejność w katalogu projektu (najpierw uruchom Docker Desktop):
+
+```sh
+docker compose up -d postgres mailpit
+docker compose exec -T postgres sh -c 'createdb -U "$POSTGRES_USER" travel_buddy_8a1_manual_1218'
+APP_NAME="Wspólna Droga" ./scripts/backend.sh quarkus:dev -Dquarkus.http.port=8099 \
+  -Dauth.frontend-url=http://localhost:3169 -Dauth.google.enabled=false -Ddebug=false \
+  -Dauth.rate.register-ip=40 -Dauth.email-verification.required=true \
+  -Dphotos.directory=$PWD/backend/.travel-buddy-photos-8a1 \
+  -Dquarkus.datasource.jdbc.url=jdbc:postgresql://127.0.0.1:5433/travel_buddy_8a1_manual_1218
+# drugi terminal
+cd frontend && npm run build
+PORT=3169 NUXT_BACKEND_URL=http://127.0.0.1:8099 NUXT_PUBLIC_SITE_URL=http://localhost:3169 \
+  NUXT_PUBLIC_APP_NAME="Wspólna Droga" node .output/server/index.mjs
+# trzeci terminal, gdy http://localhost:3169 odpowiada
+SEED_PASSWORD='Odbior8A1-Haslo-Testowe!' SEED_BASE_URL=http://localhost:3169 SEED_MAILPIT_URL=http://localhost:8025 \
+  SEED_IDS_FILE=../odbior-narzedzia/tester8a1/ids.json node scripts/seed-stage8a1.mjs
+cd ../odbior-narzedzia/tester8a1 && node server.mjs
+```
+
+`APP_NAME` przekazujemy jako zmienną środowiska, bo `scripts/backend.sh` wczytuje `.env`, w którym go nie ma. Quarkus mapuje `APP_NAME` na `app.name`. Sprawdzenie: http://localhost:3169 ma w nagłówku „Wspólna Droga”, a seed kończy się „Gotowe.” i zapisuje `ids.json`. Seed przerywa pracę z komunikatem, jeśli backend działa bez wymogu potwierdzenia. Seed jest idempotentny; tylko konto V dostaje od niego link (wyczerpuje 1 z 3 wysyłek V na godzinę).
+
+**Stan po seedzie:** V `odbior8a1-v@example.test` (Wiktor8A, potwierdzony): „Odbiór 8A1 Tatry” (PL, OPEN) i „Odbiór 8A1 Porto walk” (EN, OPEN). U `odbior8a1-u@…` (Ula8A, niepotwierdzona): szkic „Odbiór 8A1 Beskidy (szkic Uli)”. W `odbior8a1-w@…` (Wera8A, niepotwierdzona). E `odbior8a1-en@…` (Emma8A, EN, niepotwierdzona): szkic „Odbiór 8A1 Lake walk draft”. Każde konto ma profil i kontakt.
+
+### Instrukcja dla autora
+
+Kroki klikasz w ściągaczu (http://localhost:3198, przycisk „Wyskakujące okno”). Uwagi zapisują się do `../odbior-narzedzia/tester8a1/uwagi-8a1.md`. Okna: profil Chrome **U** (Ula8A i Mailpit w drugiej karcie), profil lub incognito **W** (Wera8A i Mailpit), incognito **N**, **G** i **E**. Link z Mailpit otwieraj w oknie tej samej osoby. Potwierdzenie nie wymaga sesji, ale kartę konta trzeba potem odświeżyć.
+
+| ID | Cel użytkownika | Początek | Kroki (skrót; pełne napisy w ściągaczu) | Oczekiwany wynik |
+| --- | --- | --- | --- | --- |
+| 8.0-1 (80.1) | Widzę nazwę produktu | G, strona główna | Nagłówek i tytuł karty na stronie głównej, liście, regulaminie i logowaniu, PL i EN | Wszędzie „Wspólna Droga”, nigdzie „Travel Buddy” ani `{appName}` |
+| 8.0-2 (80.2–80.3) | Wiem, co aplikacja zapisuje | G, `/privacy`, `/en/privacy` | Znajdź akapity: zdjęcia, powiadomienia, propozycje, dane zgłaszającego, potwierdzenie e-maila | Pięć akapitów w obu językach; ocena treści |
+| 8A1-01 | Po rejestracji wiem, że trzeba potwierdzić adres | N, `/register` | Rejestracja → „Moje konto” → sekcja „Adres e-mail” | Tekst o braku potwierdzenia i przycisk „Wyślij link potwierdzający”; e-mail nie przychodzi sam (decyzja 01.2) |
+| 8A1-02 | Rozumiem, dlaczego nie mogę opublikować ani się zgłosić | U | „Edytuj wyprawę” przy szkicu → „Opublikuj” → „Opublikuj wyprawę”; Tatry → wiadomość, „Rozumiem zasady udostępniania.”, „Wyślij zgłoszenie” | „Przed publikacją potwierdź adres e-mail.” / „Przed wysłaniem zgłoszenia potwierdź adres e-mail.” z linkiem „Przejdź do ustawień konta” |
+| 8A1-03 | Potwierdzam adres i odblokowuję konto | U + Mailpit | „Wyślij link potwierdzający” → Mailpit → link → konto → publikacja → zgłoszenie | „Wysłaliśmy link…”, temat „Potwierdź adres e-mail w Wspólna Droga”, „Adres e-mail został potwierdzony.”, „✓ Adres e-mail jest potwierdzony.”, wyprawa opublikowana, „Zgłoszenie zostało wysłane” |
+| 8A1-04 | Oceniam wiarygodność innej osoby | G | Profil Uli, Wiktora (z etykietą) i Wery (bez) | „Na platformie od: grudzień 2026”, „✓ Potwierdzony adres e-mail” z wyjaśnieniem; brak adresu |
+| 8A1-05 | Zamawiam link kilka razy | W + Mailpit | 3× wysyłka, 4. wysyłka, najstarszy link, najnowszy, ten sam ponownie, konto | 3× „Wysłaliśmy link…”, potem „Limit wysyłek: 3 na godzinę…”, stary link nieważny, najnowszy działa, ponowny nieważny, konto potwierdzone |
+| 8A1-06 | Potwierdzam adres po angielsku | E (EN) | „Publish” (odmowa) → „Send confirmation link” → Mailpit → link → „Publish”; G: profil EN | Komunikaty EN, temat „Confirm your Wspólna Droga email address”, `/en/verify-email`, „Member since: December 2026”, „✓ Email address confirmed” |
+| 8A1-07 | Korzystam z telefonu | G/U, 390 px | `/verify-email#token=abc`, profil Uli, konto | Czytelne komunikaty, brak poziomego przewijania, przycisk łatwy do trafienia |
+
+**Uwagi autora:** w ściągaczu przy każdym kroku (✘ Problem wymaga opisu). Brak warunku wstępnego zaznacz notatką „pominięto: …”.
+
+**Krótka ścieżka oceny UX:** (1) Czy rozumiesz, dlaczego trzeba potwierdzić adres? (2) Czy łatwo znaleźć, gdzie wysłać link? (3) Czy komunikaty po kliknięciu linku są jasne? (4) Czy nazwa w temacie e-maila brzmi naturalnie? (5) Co byś zmienił?
+
+**Próby zależne od konfiguracji, poza odbiorem autora:** konto Google (wymaga kluczy; pokrywa test `alreadyVerifiedGoogleStyleAccountNeedsNoLink`), wygaśnięcie linku po 24 h (test z zegarem), wyścig dwóch potwierdzeń (test), zablokowane konto (T4.7), strona uczestników z etykietą (S2).
+
+### Pytania do decyzji autora
+
+1. Czy pierwszy link ma przychodzić automatycznie po rejestracji (dziś tylko przyciskiem na koncie)?
+2. Czy dodać przycisk wysyłki bezpośrednio w komunikacie odmowy (PLAN-8 §6.1 przewiduje baner z przyciskiem i licznikiem)?
+3. Temat e-maila „Potwierdź adres e-mail w {nazwa}”: zmienić na formę bez odmiany, np. „{nazwa}: potwierdź adres e-mail”?
+4. Czy po odbiorze włączyć wymóg potwierdzenia także w profilu dev?
+5. Czy dopisać brakujący test E2E przepływu 8A1 (PL/EN)?
+
+**Miejsce zatrzymania.** Autor przechodzi kroki w ściągaczu i zgłasza uwagi albo potwierdza odbiór 8.0 i 8A1. Środowisko uruchamia Claude dopiero na polecenie „uruchom środowisko 8A1”. Decyzja o przejściu do odbioru 8A2 albo do implementacji 8B cz. 2 należy do autora.

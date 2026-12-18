@@ -1,6 +1,6 @@
 # Plan implementacji etapów 8A–8H
 
-Wersja: 1.1 — 7 grudnia 2026 (1.1: decyzje D1–D15). Źródła: `PLAN.md` (§5, etap 8), odpowiedzi autora w `PLAN-8-PYTANIA.md` i `PLAN-8-DECYZJE.md`, FigJam „projekt-JAZDA” (tabela rozwiązań zaufania, badania 1–8, 19 user stories, ścieżki użytkownika) i obecny kod (migracje V1–V22).
+Wersja: 1.2 — 18 grudnia 2026 (1.1: decyzje D1–D15; 1.2: ustalenia zespołu, §3a). Źródła: `PLAN.md` (§5, etap 8), odpowiedzi autora w `PLAN-8-PYTANIA.md` i `PLAN-8-DECYZJE.md`, FigJam „projekt-JAZDA” (tabela rozwiązań zaufania, badania 1–8, 19 user stories, ścieżki użytkownika) i obecny kod (migracje V1–V22).
 
 Ten dokument **zastępuje szczegółowy opis 8A–8H z `PLAN.md`**. Ogólne zasady z `PLAN.md` (§2–§4, §5.1, wspólne warunki odbioru etapu 8) i `AGENTS.md` nadal obowiązują. Plan to specyfikacja do realizacji podetap po podetapie, a nie polecenie wykonania całości naraz.
 
@@ -79,6 +79,68 @@ Pytania i pełne odpowiedzi: `PLAN-8-DECYZJE.md`. Wszystkie decyzje podjęte 7 g
 | D13 | Dokumenty | Regulamin: `local-draft-3` w 8C, `local-draft-4` w 8F, z ponowną akceptacją. Polityka prywatności w każdym podetapie. Zaległość z 7B (zdjęcia, powiadomienia, propozycje, dane zgłaszającego) w 8.0 dla polityki, a w regulaminie razem z `local-draft-3`. | §4.8, §5, §8.8 |
 | D14 | Kontakt po wyjeździe | Udostępnienia działają 14 dni po COMPLETED, potem wygasają. Rozmowa tylko do odczytu, usuwana po 90 dniach. „Zostańmy w kontakcie” trafia do backlogu. | §9.4, §17 |
 | D15 | Spotkanie zapoznawcze | Pole wyprawy: brak / zalecane / wymagane. Przy „wymaganym” obie strony deklarują „spotkaliśmy się”, wybierając na żywo albo online. Na żywo rekomendowane. To deklaracja, bez weryfikacji. | §7.2, §9.4 |
+
+## 3a. Ustalenia zespołu z 18 grudnia 2026 (wersja 1.2)
+
+Źródło: dokument „JAZDA plan wdrożenia dla Claude Code” (odpowiedzi trzech autorów: A1, A2, L). Decyzje D1–D15 nadal obowiązują. Punkty sprzeczne z D1–D15, z tym planem albo z `AGENTS.md` są zebrane w §3b i rozstrzygnięte przez autora 18 grudnia 2026. W tekście podetapów oznaczono je „(K…)”.
+
+### Zasady potwierdzone ponownie
+
+- Aplikacja nie pośredniczy w płatnościach: nie przyjmuje, nie trzyma i nie inicjuje płatności, nie pobiera opłat, nie przechowuje numerów kont.
+- Kontakty dopiero po akceptacji i za zgodą właściciela (§9.4).
+- Weryfikacja dokumentu poza etapem 8 (D3). Przechowujemy najwyżej wynik.
+
+### Co już było w planie 1.1 (bez zmian)
+
+Osobne odznaki weryfikacji (D2), telefon w 8A2, pole spotkania zapoznawczego (D15), blokowanie i zgłaszanie (8C), usunięcie uczestnika z powodem (8D1), lista oczekujących i przekazanie roli (8D2), opinie po wyjeździe (8F), liczba wspólnych wyjazdów jako odznaka, porównanie kandydatów (8G), księga rozliczeń bez pośrednictwa (8H2), budżet w PLN i wielowalutowa księga (D6).
+
+### Nowe elementy według podetapów
+
+| Podetap | Nowe w wersji 1.2 | Szczegóły |
+| --- | --- | --- |
+| **8A3 (nowy)** | Odwołanie od blokady konta (limity nowych kont odłożone, K11) | §6.3 |
+| 8B | Tryb wyjazdu (Razem / Mieszany / Luźny) i reguła „można się odłączyć”, sposób rozliczania w ogłoszeniu, miejsce zamieszkania organizatora jako filtr; część 3 profilu: kraje odwiedzone, wishlist, opcjonalne pola, dostępność w kalendarzu, wskaźnik kompletności profilu, pytania pomocnicze do „O mnie” (szybkie pytania i „typ podróżnika” przechodzą do późniejszego quizu, K14) | §7.9 |
+| 8C | Nieobowiązkowe podpowiedzi „Wasza wspólna droga” w rozmowie | §8.10 |
+| 8D1 | Statusy „zainteresowany” i „potwierdzony” z jednym terminem potwierdzenia ustalanym przez organizatora (K10), nazwa „Umowa podróży” dla wersji ustaleń i jej treść, powód usunięcia `non_payment` | §9.11 |
+| 8D2 | Rezygnacja z powodem i wiadomością do grupy, opis skutków i ostrzeżenie finansowe, rezerwowi z kolejnością ustalaną przez organizatora (K15), filtr „Zastępstwo” na liście wypraw, automatyczna oferta przejęcia roli (K16), historia późnych rezygnacji (K7) | §10.8 |
+| 8E | Awaryjne opuszczenie podróży (informacja i numery, bez własnego supportu), podsumowanie dla zaufanej osoby z uczestnikami za ich zgodą (K12), treści ostrzegawcze o płatnościach, plan B w checkliście | §11.7 |
+| 8F | Prawo do publicznej odpowiedzi na opinię | §12.10 |
+| 8G | Dopasowanie do wyprawy z uwzględnieniem obecnych uczestników, zbieżność dostępności | §13.5 |
+| 8H1 | Pozycje kosztorysu z wariantami ceny (np. pokoje), kolejność płatności | §14.3 |
+| 8H2 | Lista opłat ze statusem każdego uczestnika, terminy i przypomnienia, opcjonalny link do zewnętrznego Splitwise | §14.4 |
+
+Poza etapem 8 (backlog, §17): SOS z lokalizacją, logowanie przez inne serwisy społecznościowe, odznaki za quizy, wspólne quizy i „travel challenges”, wideo, weryfikacja dokumentu + selfie, afiliacja, premium, narzędzia i konta organizatorów/biur, wspólne planowanie noclegów i atrakcji z partnerami, własne biuro podróży i wyjazdy platformy. Opłata za ogłoszenie odrzucona.
+
+## 3b. Decyzje K1–K16 (podjęte 18 grudnia 2026)
+
+K1–K7 pochodzą z dokumentu zespołu, K8–K16 to sprzeczności znalezione przy porównaniu z planem i kodem.
+
+**Odpowiedź autora: wszystko według R, poza K10, K11 i K14:**
+- **K10:** termin potwierdzenia nie jest liczony od akceptacji. Organizator ustala **jeden termin dla całej wyprawy**. Do niego uczestnik jest „zainteresowany”: może poznać grupę, rozmawiać i zrezygnować bez skutków. Przed terminem zaznacza „potwierdzam”. Kto nie potwierdzi, traci miejsce, a organizator od razu wie, że ma wolne. Cel: uniknąć sytuacji, w której ktoś był na czacie i pytał, ale ostatecznie nie jedzie. Szczegóły w §9.11.
+- **K11:** limitów dla nowych kont na razie nie ma, wartości do ustalenia później. 8A3 obejmuje tylko odwołanie od blokady (§6.3). Istniejące limity z MVP bez zmian.
+- **K14:** szybkie pytania (w tym „zachowanie w konflikcie”) i „typ podróżnika” wejdą później w osobnym quizie (backlog, §17). Nie wchodzą do 8B cz. 3.
+- **K3:** według R zostaje jedno opcjonalne zdjęcie profilu, model z etapu 4 bez zmian.
+
+Tabela poniżej pokazuje pytania i rekomendacje w pierwotnej postaci.
+
+| # | Pytanie | R | Blokuje |
+| --- | --- | --- | --- |
+| K1 | Telefon wymagany do publikacji i zgłoszenia (L) czy opcjonalny (D1)? | D1 bez zmian; ewentualny wymóg po becie | 8A3 |
+| K2 | Płeć i preferencje składu w profilu (A1, A2) czy D4? | D4 bez zmian | — |
+| K3 | Dwa obowiązkowe zdjęcia profilu (A1)? | Nie. Jedno opcjonalne jak dziś; ewentualnie do 3 opcjonalnych w 8B cz. 3 | 8B cz. 3 |
+| K4 | Usuwanie zaakceptowanego uczestnika: już zdecydowane w 8D1 (pytanie 15). Czy dodać powód „nie płaci” (A2)? | Tak, `non_payment` | 8D1 |
+| K5 | Czy cała grupa widzi status opłat każdego uczestnika („kto komu wisi”)? | Tak, tylko potwierdzona grupa, bez kwot spoza wyprawy | 8H2 |
+| K6 | Własny support i SOS (L)? | Nie w etapie 8: tylko informacja i numery alarmowe | 8E |
+| K7 | Historia późnych rezygnacji: czy w ogóle (dziś „rezygnacja nie wpływa na reputację”, §10.1, §12.2), progi i kary po 3+ późnych? | Tak, widoczna tylko organizatorowi przy rozpatrywaniu zgłoszenia, wygasa po 12 mies. Progi: ≥ 30 dni przed `date_from` bez wpisu, 14–29 dni „późna”, < 14 dni „bardzo późna”. Kary: ostrzeżenie po 2 wpisach, limit 1 aktywnego zgłoszenia po 3 wpisach w 12 mies. Bez automatycznego usuwania ze społeczności | 8D2 |
+| K8 | Linki do mediów społecznościowych na publicznym profilu (A1) łamią zasadę „publiczne DTO bez kontaktów” (`AGENTS.md`) i model kontaktów po akceptacji | Nie publikować. Instagram zostaje kanałem udostępnianym w 8D1 | 8B cz. 3 |
+| K9 | Czat z organizatorem przed wysłaniem zgłoszenia (A2) narusza model „rozmowa = zgłoszenie” (8C) | Bez osobnego czatu. Zgłoszenie już otwiera rozmowę przed decyzją, a wycofanie PENDING nie ma skutków | 8C |
+| K10 | Termin potwierdzenia: stałe 7 dni (pytanie 14) czy ustawiany przez organizatora i „okres zobowiązania 2–4 tyg.” (A1, A2)? | Organizator wybiera 7–28 dni, domyślnie 14, liczone od akceptacji | 8D1 |
+| K11 | Limity nowych kont i zawieszenie (A1, L): wartości, znaczenie „max 2 zgłoszenia” (L), czy zawieszenie automatyczne? | Konto < 14 dni: 1 otwarta wyprawa i 2 zgłoszenia PENDING. Zawieszenie tylko decyzją moderatora, z odwołaniem | 8A3 |
+| K12 | Podsumowanie dla zaufanej osoby z listą uczestników (A1) vs D11 i §11.4 („bez cudzych danych”) | Tylko pseudonimy uczestników, którzy wyrazili zgodę na tej wyprawie; nic nie przechowujemy o osobie trzeciej | 8E |
+| K13 | Tryb wyjazdu Razem / Mieszany / Luźny dubluje pole wyprawy `together_scale` 1–5 (§7.2) | Tryb zastępuje `together_scale` w wyprawie (pole jeszcze niezaimplementowane). Profil zachowuje skalę; porównanie: 1–2 = luźny, 3 = mieszany, 4–5 = razem | 8B cz. 2 |
+| K14 | Szybkie pytanie „zachowanie w konflikcie” i „typ podróżnika” vs „poza zakresem: profilowanie psychologiczne” (`PLAN.md` §7) | Dopuścić jako opcjonalne deklaracje, domyślnie „tylko do porównań”. Etykieta „typ podróżnika” tylko z wyboru użytkownika, bez wyliczania typu osobowości | 8B cz. 3 |
+| K15 | Rezerwowi z odrzuconych (A1) vs „brak ponownego zgłaszania po odrzuceniu” | Organizator zamiast odrzucenia wybiera „Na listę rezerwową”. REJECTED pozostaje ostateczne | 8D2 |
+| K16 | Automatyczne przejęcie roli organizatora (A2) vs obecna reguła „odejście bez przekazania = odwołanie” | Oferta kolejno dla potwierdzonych uczestników według daty akceptacji, 3 dni na każdą; brak chętnych → odwołanie | 8D2 |
 
 ## 4. Zasady przekrojowe
 
@@ -221,6 +283,25 @@ Integracja ma być niezależna od dostawcy (D3): interfejs `IdentityVerification
 
 **Ryzyka.** Koszt SMS i nadużycia (pompowanie SMS) po wdrożeniu. Limity są obowiązkowe przed etapem 9.
 
+> **Uwaga 1.2 (stan kodu).** Metody `Verifications.requireForPublish/Apply/Message` nie powstały. Warunek sprawdza jedna metoda `auth.EmailVerification.require`, wywoływana w `TripService` (publikacja) i `ApplicationService` (zgłoszenie). Ewentualny wymóg telefonu (K1) to nowa reguła w tym miejscu, bez migracji.
+
+### 6.3. Etap 8A3 — Odwołanie od blokady konta (3–5 h, nowy w 1.2)
+
+**Historyjka.** Jako zablokowany użytkownik mogę się odwołać, podając powód (L).
+
+**Poza zakresem (K11).** Osobne limity dla nowych kont (A1, L) są odłożone do ustalenia wartości. Istniejące limity MVP (`TripService`: 3 publikacje dziennie, maks. 5 otwartych; `ApplicationService`: 20 zgłoszeń dziennie) zostają bez zmian. Kod 8A3 ich nie dotyka.
+
+**Reguły.**
+- Zawieszenie to istniejący status `BLOCKED` (etap 6), wyłącznie decyzją moderatora. Bez automatycznego blokowania.
+- **Odwołanie.** Zablokowany nie może się zalogować, więc odwołanie przyjmuje istniejący formularz `POST /reports` bez konta, z nową kategorią `ACCOUNT_APPEAL` (e-mail konta, powód 50–2000 znaków, Turnstile, limit 1 na dobę na adres). Link do formularza jest w e-mailu o blokadzie. Decyzja admina (`unblock` albo odrzucenie) ma powód i audyt jak dziś.
+- „Czerwona lista” (L) bez decyzji, poza zakresem.
+
+**Model.** Bez migracji: `reports.category` (V11) nie ma CHECK, kategoria `ACCOUNT_APPEAL` dochodzi tylko do słownika walidowanego w API. Cel raportu: `target_user_id` ustalany po stronie serwera z adresu, bez ujawniania wyniku w odpowiedzi.
+
+**Testy.** Odwołanie anonimowe z limitem 1 na dobę, brak ujawnienia, czy adres ma konto (neutralna odpowiedź), odwołanie widoczne w panelu admina, odblokowanie z powodem i audytem.
+
+**Dokumenty.** Regulamin (w `local-draft-3`): procedura odwołania. Polityka: dane w odwołaniu.
+
 ---
 
 ## 7. Etap 8B — Rozbudowane profile, preferencje i filtry (24–34 h)
@@ -313,7 +394,28 @@ Kolumny znikają razem z profilem lub wyprawą, bez nowych zależności. Polityk
 
 - API: stare filtry (kraj, budżet, daty) łączone z nowymi; NULL nie pasuje do filtra; błędne kody; zakaz cudzej edycji; pole „tylko do porównań” nieobecne w publicznym DTO ani w HTML/SSR; wiek poza przedziałem; migracja starych profili.
 - E2E PL/EN: minimalna publikacja bez preferencji → uzupełnienie tempa i transportu → odnalezienie po filtrze; profil z jednym polem publicznym i jednym prywatnym w widoku anonimowym.
-- **Szacunek:** 24–34 h.
+- **Szacunek:** 24–34 h (1.1) + 8–12 h za §7.9.
+
+### 7.9. Zmiany w wersji 1.2
+
+**Część 2 (pola wyprawy) — dodatkowo:**
+- `travel_mode` (jedna): `together`, `mixed`, `loose` (Razem / Mieszany / Luźny) oraz `split_allowed boolean?` („każdy może w każdej chwili odłączyć się na własną rękę”). Według K13 zastępuje pole wyprawy `together_scale`, a filtr `together` korzysta z `travel_mode`. Oba pola widoczne na karcie wyprawy, w szczegółach i w umowie podróży (§9.11).
+- `settlement_method` (jedna): `each_own` (każdy płaci za siebie), `shared_ledger` (wspólna księga w aplikacji), `external_app` (zewnętrzna aplikacja, np. Splitwise), `to_agree`. Informacja dla zgłaszających, część umowy podróży.
+- Filtr `organizerRegion` na liście wypraw (A2), według miejsca zamieszkania organizatora, tylko gdy organizator oznaczył je jako publiczne.
+- `travel_mode`, `split_allowed` i `settlement_method` po akceptacji są polami propozycji (§7.4).
+
+**Część 3 (profil, nowa, po 8F; K3 i K8 według R):**
+- Nowe opcjonalne preferencje w istniejącej kolumnie `preferences jsonb` (V25), bez nowych kolumn. Słownik w `profiles.Preferences`:
+  - `visited_countries` (lista kodów ISO, do 100), `wishlist_countries` (do 30),
+  - pola tekstowe (A1): `occupation`, `education` (do 80 znaków), `residence_region` (region/miasto, do 80 znaków), `music` (do 120), `prompts` (do 3 odpowiedzi na stałe pytania pomocnicze, po 300 znaków).
+- **Migracja.** CHECK `cardinality(public_preferences) <= 16` z V25 trzeba podnieść (11 istniejących + 7 nowych pól = 18; zapas na przyszły quiz, np. do 40). Walidacja tekstów w API (limity, wykrywanie kontaktów jak w opisach).
+- **Dostępność w kalendarzu** (A1): `availability_windows(user_id FK CASCADE, date_from, date_to)`, maks. 5 przedziałów w przyszłości, domyślnie „tylko do porównań”. Używa 8G (§13.5). Przeterminowane przedziały usuwa `DataRetention`.
+- **Szybkie pytania i „typ podróżnika”** (A1, L) nie wchodzą do 8B (K14). Powstaną później jako quiz z dobranymi pytaniami (§17). Odpowiedzi trafią do tej samej kolumny `preferences jsonb`, z widocznością per pole.
+- **Wskaźnik kompletności profilu** (A1): procent wypełnionych pól widoczny tylko dla właściciela, z podpowiedzią brakujących pól. Niczego nie blokuje.
+- **Pytania pomocnicze w „O mnie”** (A1): podpowiedzi w edytorze, bez zmian modelu.
+- Bez linków do mediów społecznościowych na publicznym profilu (K8) i bez obowiązkowych zdjęć (K3).
+- Polityka prywatności: nowe pola, dostępność, widoczność.
+- Testy: pola tekstowe z kontaktem odrzucone, „tylko do porównań” nieobecne w HTML/SSR, migracja starych profili, limit przedziałów dostępności.
 
 ---
 
@@ -389,7 +491,13 @@ Regulamin `local-draft-3` (D13): zasady rozmów, blokad, zgłaszania i retencji 
 
 - API: obcy `application_id` lub `messageId` w raporcie, wysyłka podczas blokady (wyścig), brak kontaktów mimo ACCEPTED przy blokadzie, zgłoszenie do wyprawy blokującego, retencja na granicy 90 dni (zegar), uprawnienia do dowodu, usunięcie konta z otwartą sprawą, niepotwierdzony e-mail.
 - E2E na trzech kontach (A organizator, B zgłaszający, C obcy): rozmowa przed decyzją, licznik i odczyt, C nie widzi wątku, raport z blokadą, neutralny komunikat po stronie B.
-- **Szacunek:** 30–44 h.
+- **Szacunek:** 30–44 h (1.1) + 2 h za §8.10.
+
+### 8.10. Zmiany w wersji 1.2
+
+- **„Wasza wspólna droga”** (A1): w widoku rozmowy zwijana sekcja z nieobowiązkowymi, pomijalnymi sugestiami: porozmawiajcie o oczekiwaniach, porównajcie preferencje (link do 8G, gdy dostępne), umówcie spotkanie (z informacją o polu `meetup`), sprawdźcie umowę podróży. Podpowiedź pojawia się po co najmniej 10 wiadomościach w wątku. Stan „ukryj” zapisany lokalnie w przeglądarce, bez nowych tabel i bez zadań wymuszonych.
+- **Rozdzielenie „niedopasowania” od „naruszenia”** (A2, L): formularz zgłoszenia z rozmowy wyjaśnia, że zgłaszamy złe zachowanie, a nie brak sympatii. Do niedopasowania służy blokada albo prywatny sygnał w 8F.
+- Czat przed zgłoszeniem (A2) nie wchodzi (K9). Zgłoszenie otwiera rozmowę przed decyzją.
 
 ---
 
@@ -397,7 +505,8 @@ Regulamin `local-draft-3` (D13): zasady rozmów, blokad, zgłaszania i retencji 
 
 ### 9.1. Historyjki
 
-- Jako uczestnik po akceptacji potwierdzam aktualną wersję ustaleń w ciągu 7 dni. Wcześniej dostaję przypomnienie (pytanie 14).
+- Jako uczestnik po akceptacji jestem „zainteresowany”: poznaję grupę i mogę zrezygnować bez skutków. Do terminu ustalonego przez organizatora potwierdzam aktualną wersję ustaleń i staję się „potwierdzony”. Wcześniej dostaję przypomnienia (pytanie 14, K10, §9.11).
+- Jako organizator wiem zaraz po terminie, kto nie potwierdził i ile mam wolnych miejsc.
 - Jako organizator i uczestnik zatwierdzamy istotne zmiany przez głosowanie, które tworzy nową wersję ustaleń (pytanie 2, 17).
 - Jako właściciel kontaktu udostępniam wybrane kanały wybranej osobie lub grupie i mogę to cofnąć (pytanie 16).
 - Jako organizator mogę usunąć uczestnika, podając powód z listy i opis (pytanie 15).
@@ -419,8 +528,8 @@ Termin (`date_mode`, `date_from`, `date_to`, `duration_days`), lokalizacje (kier
 ### 9.4. Reguły
 
 - **Liczba miejsc** = `target_people − 1 − ACCEPTED` (z potwierdzeniem i bez). ACCEPTED rezerwuje miejsce. Każda decyzja, zmiana warunków, rezygnacja, usunięcie i wygaśnięcie blokuje wyprawę `PESSIMISTIC_WRITE`.
-- **Pierwsza wersja** powstaje przy pierwszej akceptacji, jeśli jej brak. Akceptacja przez organizatora jest jego potwierdzeniem bieżącej wersji dla tej pary. Uczestnik ma 7 dni (`confirm_by`).
-- **Przypomnienie** `confirmation_due` 48 h przed terminem. Po terminie zadanie ustawia `EXPIRED`, zwalnia miejsce i wysyła powiadomienia `confirmation_expired` do obu stron. Po wygaśnięciu można złożyć nowe zgłoszenie (`retry_allowed = true`).
+- **Pierwsza wersja** powstaje przy pierwszej akceptacji, jeśli jej brak. Akceptacja przez organizatora jest jego potwierdzeniem bieżącej wersji dla tej pary. Termin uczestnika (`confirm_by`) wynika z terminu wyprawy (§9.11).
+- **Przypomnienia** `confirmation_due` 7 dni i 48 h przed `confirm_by`. Po terminie zadanie ustawia `EXPIRED`, zwalnia miejsce i wysyła powiadomienia `confirmation_expired` do obu stron. Po wygaśnięciu można złożyć nowe zgłoszenie (`retry_allowed = true`).
 - **Wymagane spotkanie** (D15): potwierdzenie wymaga od obu stron deklaracji „spotkaliśmy się” z wyborem: na żywo albo online (`met_mode`). UI rekomenduje spotkanie na żywo w miejscu publicznym. Organizator może złożyć deklarację przy akceptacji lub później. Aplikacja niczego nie weryfikuje.
 - **Propozycja zmian pól istotnych** działa jak dziś (jednomyślność, jedna aktywna, reset głosów przy nowej rewizji). Zatwierdzenie tworzy w tej samej transakcji nową wersję ustaleń i zapisuje potwierdzenia wszystkich głosujących oraz organizatora. Uczestnik, który nie chce zmiany, głosuje „nie” albo rezygnuje. W trakcie głosowania przyjmowanie nowych osób jest wstrzymane (bez zmian).
 - **Nowa wersja nie wygasza udostępnień.** Powstaje przy jednomyślności, więc wszyscy potwierdzają ją jednocześnie. Jedynym wyjątkiem jest przekazanie roli organizatora (8D2): pozostali uczestnicy potwierdzają wtedy nową wersję w 7 dni, a do tego czasu zachowują udostępnienia wobec siebie. Udostępnienia wygasają przy: rezygnacji, usunięciu, wygaśnięciu, blokadzie, ukryciu wyprawy, blokadzie konta oraz 14 dni po COMPLETED (D14).
@@ -465,9 +574,27 @@ Polityka: udostępnienia per kanał, zakres odbiorców, wygaszanie. Regulamin: z
 
 ### 9.10. Testy i odbiór
 
-- API i współbieżność na PostgreSQL: dwie równoczesne akceptacje ostatniego miejsca; rezygnacja równolegle z potwierdzeniem; zatwierdzenie propozycji równolegle z rezygnacją; potwierdzenie starej wersji (`409`); wygaśnięcie na granicy 7 dni i przypomnienie po 5 dniach (zegar); usunięcie zwalnia miejsce raz; widoczność kontaktu po cofnięciu, blokadzie, ukryciu wyprawy i 14 dniach po zakończeniu; migracja starych ACCEPTED; usunięcie konta.
+- API i współbieżność na PostgreSQL: dwie równoczesne akceptacje ostatniego miejsca; rezygnacja równolegle z potwierdzeniem; zatwierdzenie propozycji równolegle z rezygnacją; potwierdzenie starej wersji (`409`); wygaśnięcie na granicy terminu i przypomnienia 7 dni i 48 h wcześniej (zegar), testy z §9.11; usunięcie zwalnia miejsce raz; widoczność kontaktu po cofnięciu, blokadzie, ukryciu wyprawy i 14 dniach po zakończeniu; migracja starych ACCEPTED; usunięcie konta.
 - E2E: stare ACCEPTED → potwierdzenie przez uczestnika → udostępnienie WhatsApp tylko organizatorowi → organizator widzi WhatsApp, a nie Instagram → cofnięcie → brak dostępu. Odwołanie wyprawy przez organizatora i komunikaty u uczestników.
-- **Szacunek:** 34–48 h.
+- **Szacunek:** 34–48 h (1.1) + 3–5 h za §9.11.
+
+### 9.11. Zmiany w wersji 1.2
+
+- **Dwa statusy uczestnika: „zainteresowany” i „potwierdzony”** (A1, decyzja K10). Zastępują stałe 7 dni z pytania 14.
+  - **Zainteresowany** = ACCEPTED bez potwierdzenia bieżącej wersji. Zajmuje miejsce, widzi prywatną listę grupy, rozmawia z organizatorem (8C) i może udostępniać kontakty wybranym osobom (§9.4, z ostrzeżeniem). Rezygnuje bez powodu, bez skutków i bez wpisu późnej rezygnacji (§10.8). Przycisk „Potwierdzam” jest dostępny przez cały czas do terminu.
+  - **Potwierdzony** = potwierdził bieżącą wersję umowy podróży. Rezygnacja potwierdzonego idzie według §10.1 i §10.8.
+  - W bazie bez nowego statusu: stan wynika z `agreement_confirmations`. Etykiety PL/EN „Zainteresowany(-a)” / „Potwierdzony(-a)” w panelu organizatora, grupie i „Moich wyprawach”.
+- **Jeden termin potwierdzenia dla wyprawy, ustalany przez organizatora** (K10):
+  - `trips.confirm_deadline date?`. Organizator ustawia go w edytorze. Jeśli jest pusty, ustawia go w oknie pierwszej akceptacji, bo bez terminu nie można przyjąć uczestnika. Warunek: dziś < termin < `date_from` (dla FLEXIBLE `date_from` okna). UI podpowiada termin 2–4 tygodnie przed wyjazdem i wyjaśnia, że po nim zalecamy opłacanie lotów i noclegów (okres zobowiązania z 5.2 dokumentu zespołu to ten sam termin).
+  - Termin uczestnika: `applications.confirm_by` = koniec dnia `confirm_deadline` (strefa Europe/Warsaw). Osoba przyjęta później albo mniej niż 7 dni przed terminem (np. zastępca) dostaje 7 dni od akceptacji, ale nie dłużej niż do dnia przed `date_from`.
+  - **Po terminie** zadanie harmonogramu w jednej transakcji pod blokadą wyprawy ustawia niepotwierdzonym `EXPIRED`, zwalnia miejsca i wysyła organizatorowi jedno zbiorcze powiadomienie `confirmation_expired` (liczba zwolnionych miejsc, link do panelu), a uczestnikom osobne. Od razu działa „Otwórz miejsce” i lista rezerwowa (§10.8).
+  - **Zmiana terminu:** przedłużenie organizator robi bez głosowania, z powiadomieniem `trip_updated`, i przelicza `confirm_by` niepotwierdzonych. Skrócenie po akceptacji idzie przez propozycję (pole istotne, należy do migawki).
+  - Panel organizatora: licznik „potwierdzeni / zainteresowani / wolne” i data terminu. Ogłoszenie składu potwierdzonego (8D2) jest naturalnym krokiem po terminie.
+  - Migracja starych ACCEPTED bez zmian: `confirm_by` = migracja + 7 dni, a organizator dostaje prośbę o ustawienie terminu.
+  - Testy: termin w przeszłości i ≥ `date_from` odrzucony (`400 INVALID_CONFIRM_DEADLINE`), akceptacja bez terminu wymaga jego podania, późna akceptacja dostaje 7 dni, przedłużenie przelicza terminy, wygaśnięcie dokładnie na granicy (zegar), jedno zbiorcze powiadomienie organizatora, rezygnacja zainteresowanego bez wpisu.
+- **„Umowa podróży”** (L, A1) to nazwa wersji ustaleń w UI. Migawka obejmuje dodatkowo: `travel_mode`, `split_allowed`, `settlement_method` (§7.9), `confirm_deadline`, a od 8D2 zasady rezygnacji. Po skompletowaniu grupy każdy widzi przycisk „Akceptuję” (to istniejące potwierdzenie wersji). UI wyjaśnia, że to deklaracja uczestników, a nie umowa prawna z platformą.
+- **Powód usunięcia `non_payment`** (A2, K4) dopisany do CHECK `removal_reason`, opis wymagany.
+- Nowe `kind`: bez zmian.
 
 ---
 
@@ -551,7 +678,22 @@ Głosowania, głosy i oferty usuwane z wyprawą. Usunięcie konta usuwa głosy o
 - Migracja bez `group_consent` (widoki grupy dalej działają).
 - E2E (cztery konta): skład potwierdzony → rezygnacja z powodem → zastępstwo → propozycja zastępcy zatwierdzona przez pozostałych. Druga rezygnacja → głosowanie → „mniejszy skład” → propozycja → zatwierdzenie.
 
-**Szacunek:** 28–40 h.
+**Szacunek:** 28–40 h (1.1) + 10–14 h za §10.8.
+
+### 10.8. Zmiany w wersji 1.2
+
+- **Rezygnacja potwierdzonego uczestnika** (A1, A2): oprócz powodu z listy wymagana jest krótka wiadomość do grupy (20–500 znaków, trafia do powiadomienia `participant_withdrew` dla organizatora i potwierdzonych uczestników). Przed przyciskiem ekran skutków: powiadomienie grupy, zwolnienie miejsca, ewentualny wpis w historii (K7) oraz ostrzeżenie, że koszty wspólne i ryzyko finansowe rezygnacji ponoszą uczestnicy między sobą. Powód nadal widzi tylko organizator. Rezygnacja „zainteresowanego” (bez potwierdzenia) pozostaje bez powodu i skutków.
+- **Ponowne otwarcie miejsca jednym kliknięciem** (A1): w powiadomieniu o rezygnacji przycisk „Otwórz miejsce” (zwykłe zwolnienie przed składem potwierdzonym, zastępstwo po nim). Rezygnacja nie zamyka wyprawy.
+- **Rezerwowi** (A1, K15): organizator może przy zgłoszeniu PENDING wybrać „Na listę rezerwową” zamiast „Odrzuć”, także gdy są wolne miejsca. Lista oczekujących ma kolejność ustalaną przez organizatora: `applications.waitlist_position smallint?`. Kolejność to tylko podpowiedź w panelu; nadal bez automatycznego przyjmowania. Limit 10 bez zmian.
+- **Filtr „Zastępstwo”** (A2): `GET /trips?replacement=true` zwraca wyprawy z `replacement_slots > 0`. Oznaczenie na karcie już było w planie. Kombinacja filtrów `noindex` jak inne.
+- **Automatyczna oferta przejęcia roli** (A2, K16): gdy organizator rezygnuje bez wskazania następcy, system składa ofertę kolejno potwierdzonym uczestnikom według daty akceptacji, po 3 dni na osobę (`organizer_transfers` z `auto boolean`). Brak chętnych → odwołanie wyprawy jak dziś. Usunięcie konta organizatora działa tak samo.
+- **Historia późnych rezygnacji** (A1, K7 według R; dotyczy tylko potwierdzonych, nie zainteresowanych):
+  - `late_withdrawals(id, user_id FK users CASCADE, trip_id uuid NULL (bez FK), days_before smallint, zone varchar(16) CHECK IN ('LATE','VERY_LATE'), created_at)`, indeks `(user_id, created_at)`. Wpis powstaje przy rezygnacji potwierdzonego uczestnika według progów K7. Organizator rezygnujący też dostaje wpis.
+  - Widoczna wyłącznie organizatorowi przy rozpatrywaniu zgłoszenia tej osoby (liczba i strefy z ostatnich 12 mies., bez nazw wypraw) i w porównaniu kandydatów 8G. Nie trafia do publicznego profilu, opinii ani `GET /profiles/{id}`.
+  - Skutki według K7 (ostrzeżenie, limit aktywnych zgłoszeń `409 APPLICATION_LIMIT_LATE_WITHDRAWALS`). Usunięcie ze społeczności tylko decyzją moderatora z odwołaniem (§6.3).
+  - Retencja: 12 miesięcy w `DataRetention.clean`, przy usunięciu konta kaskadowo. Rezygnacja z powodu zmiany warunków (§10.1, `smaller_group`, `reschedule`) i odwołanie wyprawy nie tworzą wpisu.
+  - To zmienia zasadę „rezygnacja nie wpływa na reputację” z §10.1 i §12.2: wpis nie jest reputacją publiczną, ale jest widoczny dla organizatorów.
+- Polityka i regulamin: wiadomość do grupy przy rezygnacji, historia późnych rezygnacji (cel, odbiorcy, 12 mies.).
 
 ## 11. Etap 8E — Centrum bezpieczeństwa (12–18 h)
 
@@ -588,7 +730,15 @@ Głosowania, głosy i oferty usuwane z wyprawą. Usunięcie konta usuwa głosy o
 
 Partner nie odczyta cudzej checklisty (`404`). Limit 10 własnych punktów. Lista znika po rezygnacji i usunięciu konta. Podsumowanie nie zawiera danych spoza listy dozwolonych pól (asercja na pełnej odpowiedzi). E2E PL/EN: postęp checklisty, podgląd i kopiowanie, rezygnacja usuwa dostęp.
 
-**Szacunek:** 12–18 h. Koszt redakcyjny: przegląd linków co kwartał.
+**Szacunek:** 12–18 h (1.1) + 4–6 h za §11.7. Koszt redakcyjny: przegląd linków co kwartał.
+
+### 11.7. Zmiany w wersji 1.2
+
+- **Tryby wyjazdu** (A1) są polami wyprawy z 8B (§7.9). Centrum bezpieczeństwa i panel wyprawy przypominają wybrany tryb i regułę „można się odłączyć”.
+- **Awaryjne opuszczenie podróży** (L, K6): w panelu wyprawy przycisk „Muszę wrócić / opuszczam wyjazd” prowadzi do strony z numerami alarmowymi (112, MSZ, ambasada), wskazówkami powrotu i noclegu oraz do rezygnacji i zgłoszenia. Bez własnego supportu, bez obietnicy pomocy operacyjnej i bez lokalizacji. Rezygnacja z tej ścieżki ma powód `emergency` i nie tworzy wpisu późnej rezygnacji.
+- **Zaufana osoba z uczestnikami** (A1, K12): podsumowanie może zawierać pseudonimy uczestników, którzy na tej wyprawie zaznaczyli zgodę „Mój pseudonim może pojawić się w podsumowaniach dla bliskich” (`trusted_summary_consents(trip_id, user_id, created_at)`, PK obu kolumn, kasowane z wyprawą, kontem i przy rezygnacji). Bez kontaktów i zdjęć. Nadal nic nie jest wysyłane ani przechowywane o osobie trzeciej (D11).
+- **Treści ostrzegawcze o płatnościach** (A1, A2) w centrum bezpieczeństwa i w 8H: płać za siebie, wybieraj taryfy z możliwością zmiany („flex”) i ubezpieczenie z kosztami rezygnacji, nie przelewaj całości osobie, której nie znasz, unikaj płatności bez możliwości anulacji. Przykład zaliczki (np. 20% teraz, reszta później) jako porada, nie funkcja.
+- **Plan B w checkliście** (A1): nowy punkt `plan_b` („Mam plan B na wypadek rezygnacji kogoś z grupy”) oraz `flexible_booking`. Lista stałych punktów rośnie do 13.
 
 ---
 
@@ -663,7 +813,13 @@ Regulamin `local-draft-4`: zasady opinii, zakaz treści o osobach trzecich, mode
 
 Granica 14 dni (zegar), równoczesne dwie opinie (atomowe ujawnienie), duplikat, opinia bez wzajemnej deklaracji, anulowany wyjazd lub REMOVED bez okna, blokada w trakcie okna, brak metadanych przed ujawnieniem, brak prywatnych pól w SSR. E2E: trzyosobowa grupa, jednostronna deklaracja, niezależne ujawnienie opinii pary.
 
-**Szacunek:** 26–38 h. Główny koszt operacyjny to moderacja.
+**Szacunek:** 26–38 h (1.1) + 4–6 h za §12.10. Główny koszt operacyjny to moderacja.
+
+### 12.10. Zmiany w wersji 1.2
+
+- **Prawo do odpowiedzi** (L): osoba oceniana może raz opublikować odpowiedź na opublikowaną opinię (`reviews.reply_body varchar(1000)?`, `reply_at?`), w ciągu 30 dni od publikacji, bez edycji po upływie 24 h. Odpowiedź widoczna pod opinią i podlega tym samym zgłoszeniom i ukryciu (cel `REVIEW_REPLY`). Ścieżka `APPEAL` do moderacji zostaje dla opinii naruszających zasady.
+- **Odznaka wspólnych wyjazdów** (A1, A2): liczba obustronnie potwierdzonych wyjazdów, jak w 1.1. Bez sformułowania „zweryfikowany” po 2 wyjazdach (D2: weryfikacja oznacza e-mail, telefon albo dokument).
+- Wzajemne opinie zostają w wersji z §12.1–§12.2 (dokument zespołu, pkt 7.4).
 
 ---
 
@@ -695,9 +851,13 @@ Granica 14 dni (zegar), równoczesne dwie opinie (atomowe ujawnienie), duplikat,
 
 Lista z obcym zgłoszeniem odrzucona w całości. Blokada omijana przez porównanie → `404`. Pola „tylko do porównań” niewidoczne w porównaniu użytkownik–wyprawa. Brak danych po obu stronach. E2E: dwie osoby z różnymi i brakującymi danymi, porównanie trzech kandydatów.
 
-**Szacunek:** 12–20 h.
+**Szacunek:** 12–20 h (1.1) + 4–6 h za §13.5.
 
----
+### 13.5. Zmiany w wersji 1.2
+
+- **Dopasowanie do konkretnej wyprawy** (A2, L): `GET /trips/{id}/comparison` porównuje profil pytającego także z **publicznymi** preferencjami potwierdzonych uczestników (nie tylko organizatora). Wynik per preferencja: u ilu osób zgodność / niewielka różnica / różnica / brak danych, bez imion i bez procentu. Pola „tylko do porównań” uczestników nie są używane. Komunikat: „To wskazówka, nie ocena osoby”.
+- **Dostępność** (A1): jeśli obie strony mają przedziały z §7.9, porównanie pokazuje część wspólną z terminem wyprawy. W porównaniu kandydatów organizator widzi, czy dostępność kandydata obejmuje termin.
+- **Przy rozpatrywaniu kandydatów** (L) organizator widzi też historię późnych rezygnacji (K7) obok porównania.
 
 ## 14. Etap 8H — Planowanie podróży i koszty
 
@@ -740,6 +900,21 @@ Lista z obcym zgłoszeniem odrzucona w całości. Blokada omijana przez porówna
 
 **Dokumenty.** Polityka: księga, deklaratywny charakter, retencja. Regulamin: aplikacja nie pośredniczy w płatnościach.
 
+### 14.3. Zmiany w wersji 1.2 — 8H1 (+4–6 h)
+
+- **Warianty ceny** (A1, np. pokoje o różnej cenie): pozycja może mieć `split = 'VARIANTS'` z listą wariantów (`trip_cost_variants(item_id FK CASCADE, label varchar(60), amount numeric(10,2), slots smallint)`). Kalkulator pokazuje kwotę na osobę jako przedział (najtańszy–najdroższy wariant), a suma grupowa liczy warianty × miejsca. Walidacja budżetu sprawdza przedział względem [`budget_min`, `budget_max`]. Przypisanie osoby do wariantu odbywa się w przygotowaniach (tekst), bez nowej logiki.
+- **Kalkulator na osobę** (A2) to istniejący podgląd „na osobę / cała grupa”.
+- **Kolejność płatności** (A1): pole przygotowań `payment_order text?` (np. „najpierw organizator: noclegi, potem…”), opisowe.
+- Kategorie budżetu (A2) już są (transport, nocleg, wyżywienie, atrakcje, inne). Treści ostrzegawcze z §11.7 przy edytorze kosztorysu.
+
+### 14.4. Zmiany w wersji 1.2 — 8H2 (+8–12 h)
+
+- **Lista opłat ze statusem każdego uczestnika** (A2): `settlement_dues(id, trip_id FK CASCADE, label varchar(120), amount numeric(10,2), currency char(3), due_date date?, created_by)` i `settlement_due_status(due_id FK CASCADE, user_id FK users SET NULL, status CHECK IN ('UNPAID','DECLARED_PAID','CONFIRMED_RECEIVED'), updated_at)`. Organizator tworzy opłatę (np. „zaliczka za nocleg”) dla wybranych osób. Uczestnik oznacza „zapłaciłem”, odbiorca „otrzymałem”. „Oddałem” = istniejące `settlement_transfers`.
+- **Widoczność** (K5): według R lista i salda widoczne dla potwierdzonej grupy. W przeciwnym razie każdy widzi tylko własne pozycje, a organizator wszystkie.
+- **Przypomnienia** (A2): `payment_due` 3 dni i 1 dzień przed `due_date` dla osób ze statusem UNPAID, przez `NotificationService` i harmonogram `DataRetention`.
+- **Splitwise** (A2): opcjonalny link do zewnętrznej grupy rozliczeń w przygotowaniach (`external_ledger_url`, tylko `https://`, dozwolona domena `splitwise.com`), widoczny tylko dla potwierdzonej grupy.
+- Nadal bez numerów kont, płatności i przeliczania walut.
+
 ---
 
 ## 15. Kolejność, zależności i czas
@@ -764,6 +939,26 @@ Przy 18–20 h tygodniowo daje to ok. 12–18 tygodni. Pierwotny szacunek wynosi
 
 8E i 8G mogą być wykonane wcześniej (8G po 8B, część treściowa 8E w dowolnym momencie), gdyby autor chciał szybciej pokazać je w becie.
 
+### 15.1. Kolejność i czas w wersji 1.2
+
+Stan: 8.0, 8A1, 8A2 i 8B cz. 1 są zaimplementowane jako DRAFT (STATUS.md), MVP 1–7B odebrane.
+
+Zespół proponuje kolejność: 8A → blokowanie (8C) → 8D → 8E → 8F → 8B/8G w tle → 8H. Pola wyprawy z 8B cz. 2 (`min_people`, przedział wieku, `meetup`, tryb wyjazdu, sposób rozliczania) są jednak częścią umowy podróży i reguł 8D, więc muszą powstać przed 8D1. Rekomendowana kolejność:
+
+| Krok | Podetap | Zmiana szacunku 1.2 |
+| --- | --- | --- |
+| 1 | Przegląd DRAFT 8.0, 8A1, 8A2, 8B cz. 1 (decyzje K1–K16 podjęte) | — |
+| 2 | 8A3 Odwołanie od blokady | +3–5 h (nowy) |
+| 3 | 8B cz. 2 Pola wyprawy, `TripEligibility`, filtry | +2–3 h |
+| 4 | 8C Rozmowy i blokady | +2 h |
+| 5 | 8D1, potem 8D2 | +3–5 h, +10–14 h |
+| 6 | 8E Centrum bezpieczeństwa | +4–6 h |
+| 7 | 8F Opinie | +4–6 h |
+| 8 | 8B cz. 3 Profil rozszerzony, potem 8G | +4–7 h, +4–6 h |
+| 9 | 8H1, potem 8H2 | +4–6 h, +8–12 h |
+
+**Razem 1.2: 274–402 h** (1.1: 226–330 h; dodatkowo 48–72 h). Przy 18–20 h tygodniowo ok. 14–22 tygodni. Przy braku czasu do bety najłatwiej przesunąć: 8A2, 8H2, przekazanie roli (także automatyczne), 8B cz. 3, warianty ceny i odpowiedzi na opinie.
+
 ---
 
 ## 16. Do walidacji w becie
@@ -774,7 +969,7 @@ Przy 18–20 h tygodniowo daje to ok. 12–18 tygodni. Pierwotny szacunek wynosi
 - Czy zastępstwa i głosowanie przy spadku poniżej minimum są zrozumiałe i wystarczające (D7)?
 - Czy po 14 dniach brakuje dalszego kontaktu, czyli funkcji „zostańmy w kontakcie” (D14)?
 - Wykorzystanie preferencji i proporcja pól publicznych do prywatnych.
-- Czy 7 dni na potwierdzenie i wymagane spotkanie są akceptowalne?
+- Czy podział na „zainteresowanych” i „potwierdzonych” z terminem organizatora ogranicza późne wycofania? Jakie terminy wybierają organizatorzy? Czy wymagane spotkanie jest akceptowalne?
 - Użycie rozmów vs wczesnego udostępnienia kontaktów. Zapotrzebowanie na czat grupowy (35%).
 - Czy opinie bez gwiazdek wystarczają do oceny zaufania? Rozkład tagów.
 - Użycie porównania kilku kandydatów.
@@ -786,6 +981,8 @@ Przy 18–20 h tygodniowo daje to ok. 12–18 tygodni. Pierwotny szacunek wynosi
 - Faza 2: **czat grupowy jako pierwszy punkt (P1)**. Dołączanie na wybranym etapie podróży (US 15). Głosowanie nad aktywnościami i priorytetami (US 14). Wyprawy z ograniczeniem płci (D4; schemat przygotowany przez `TripEligibility`). Wzajemne „zostańmy w kontakcie” po wyjeździe (D14). Wymóg telefonu dla organizatorów, jeśli beta to uzasadni (D1). Kontakt z poprzednimi współpodróżnikami (tabela zaufania, „średni”) tylko za zgodą obu stron.
 - Weryfikacja telefonu przechodzi do 8A2 (D1). Ewidencja wydatków przechodzi do 8H2 (D12). Weryfikacja dokumentu pozostaje w Fazie 3 z kontraktem niezależnym od dostawcy z §5.3 (D3).
 - Nadal poza zakresem: publiczny safety score, automatyczna ocena bezpieczeństwa osoby, kopie dokumentów, GPS, własny system alarmowy, infrastruktura wideo, płatności.
+- **Dopisane w 1.2 (P3, dokument zespołu §10):** logowanie przez inne serwisy (Instagram), odznaki i quiz z widokiem odpowiedzi, wspólne quizy i „travel challenges”, rozmowy wideo, SOS z lokalizacją (K6), „czerwona lista”, weryfikacja dokumentu + selfie u zewnętrznego dostawcy i mObywatel (D3), afiliacja, premium tylko z wygodą (nie z bezpieczeństwem), narzędzia dla organizatorów (statystyki, szablony, wyróżnienia), konta biur podróży, wspólne planowanie noclegów i atrakcji z partnerami, wyjazdy organizowane przez platformę z wyraźnym oznaczeniem, własne biuro podróży (osobny projekt). Opłata za wstawienie ogłoszenia odrzucona.
+- **Decyzje z 18 XII 2026:** quiz z szybkimi pytaniami (poranki, wieczory, planowanie budżetu, zachowanie w konflikcie, czas dla siebie, jedzenie, ryzyko) i „typem podróżnika” z możliwością powtórzenia (K14), pytania dobierze zespół. Limity dla nowych kont i ewentualne zawieszenie po przekroczeniu (K11), wartości do ustalenia.
 
 ## 18. Polecenia dla kolejnych podetapów
 
@@ -794,7 +991,8 @@ Każde polecenie obejmuje §4 tego dokumentu i wspólne warunki odbioru z `PLAN.
 - **8.0:** „Wykonaj lokalnie 8.0 według PLAN-8.md: nazwa produktu w konfiguracji, NotificationService i wspólne słowniki.”
 - **8A1:** „Wykonaj lokalnie 8A1 według PLAN-8.md. Rozszerz auth_tokens, dodaj account_verifications, zabezpiecz publikację i zgłoszenie, sprawdź ścieżki Mailpit i Google.”
 - **8A2:** „Wykonaj lokalnie 8A2 według PLAN-8.md z adapterem SMS do Mailpit, bez zewnętrznego dostawcy.”
-- **8B:** „Wykonaj lokalnie 8B według PLAN-8.md. Rozszerz DTO, edytory i wyszukiwanie, sprawdź widoczność per pole i migrację starych profili.”
+- **8A3:** „Wykonaj lokalnie 8A3 według PLAN-8.md: odwołanie od blokady przez formularz zgłoszeń, bez limitów nowych kont.”
+- **8B:** „Wykonaj lokalnie 8B według PLAN-8.md. Rozszerz DTO, edytory i wyszukiwanie, sprawdź widoczność per pole i migrację starych profili.” Część 2 obejmuje §7.9 (tryb wyjazdu, sposób rozliczania), część 3 wykonuj osobno, bez szybkich pytań i „typu podróżnika” (K14).
 - **8C:** „Wykonaj lokalnie 8C według PLAN-8.md. Powiąż rozmowę ze zgłoszeniem, wdróż blokady, dowody i retencję, sprawdź dostęp na trzech kontach.”
 - **8D1:** „Wykonaj lokalnie 8D1 według PLAN-8.md. Rozbuduj propozycje o wersje ustaleń, dodaj potwierdzenia z terminem, udostępnienia per kanał i usuwanie uczestnika, przetestuj wyścigi na PostgreSQL.”
 - **8D2:** „Wykonaj lokalnie 8D2 według PLAN-8.md: zasady rezygnacji, skład potwierdzony, zastępstwa przez propozycję składu, głosowanie przy spadku poniżej minimum, lista oczekujących i przekazanie roli.”

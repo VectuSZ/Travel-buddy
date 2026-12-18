@@ -18,7 +18,7 @@ class SitemapTest extends ApplicationFixture {
  final List<UUID> extra=new ArrayList<>();
 
  UUID trip(User organizer,String status,String moderation){
-  Trip t=new Trip();t.id=UUID.randomUUID();t.organizerId=organizer.id;t.title="Sitemap "+status;t.slug="sitemap-"+status.toLowerCase();
+  Trip t=new Trip();t.id=UUID.randomUUID();t.organizerId=organizer.id;t.title="Sitemap "+status+" Łódź";
   t.itinerary="Plan";t.lookingFor="Travelers";t.contentLanguage="en";t.dateMode="EXACT";
   t.dateFrom=LocalDate.of(2027,2,1);t.dateTo=LocalDate.of(2027,2,4);t.budgetMin=java.math.BigDecimal.ONE;t.budgetMax=java.math.BigDecimal.TEN;
   t.targetPeople=3;t.styles=new String[]{"trekking"};t.currency="PLN";t.status=status;t.moderationStatus=moderation;
@@ -40,7 +40,9 @@ class SitemapTest extends ApplicationFixture {
   List<Map<String,Object>> entries=given().get("/api/v1/sitemap-trips").then().statusCode(200)
    .extract().as(new TypeRef<List<Map<String,Object>>>(){});
   Set<String> listed=new HashSet<>();
-  for(var e:entries){listed.add((String)e.get("id"));assertEquals(Set.of("id","slug","contentLanguage","updatedAt"),e.keySet());}
+  for(var e:entries){listed.add((String)e.get("id"));assertEquals(Set.of("id","slug","contentLanguage","updatedAt"),e.keySet());
+   assertNotNull(e.get("slug"));assertNotEquals("null",e.get("slug"));
+   if(ids[0].toString().equals(e.get("id")))assertEquals("sitemap-closed-lodz",e.get("slug"),"slug derived from title");}
   assertTrue(listed.contains(trip.toString()),"open visible trip");
   assertTrue(listed.contains(ids[0].toString()),"closed visible trip");
   assertFalse(listed.contains(ids[1].toString()),"draft");

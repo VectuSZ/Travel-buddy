@@ -591,3 +591,29 @@ Przekazanie organizacji można rozważyć później jako dobrowolne przejęcie w
 
 Polityka prywatności ma akapit „Bezpieczeństwo” (`legal.security`). Opisuje liczniki prób per IP, konto lub numer, trzymane wyłącznie w pamięci aplikacji (od 15 min do doby), oraz przekazanie Cloudflare danych potrzebnych do weryfikacji Turnstile przy zgłoszeniu nadużycia. Regulamin się nie zmienił, więc wersja akceptacji pozostaje `local-draft-2`; zmiana polityki nie wymaga ponownej zgody, bo polityka jest informacją, a nie umową.
 
+## 15 grudnia 2026 — slug w sitemap liczony z tytułu
+
+Sitemap wylicza slug wyprawy z tytułu (`TripSearch.slug`), tak jak strona szczegółów i API. Wcześniej czytała nieużywaną kolumnę `trips.slug` i podawała adresy `/null`. Kolumny nie usuwamy ani nie wypełniamy, bo wymagałoby to migracji, a jedynym źródłem slugu pozostaje tytuł.
+
+## 18 grudnia 2026 — plan 8 w wersji 1.2 (ustalenia zespołu)
+
+Dokument zespołu („JAZDA plan wdrożenia dla Claude Code”, autorzy A1, A2, L) został porównany z PLAN-8 1.1 i kodem. Wnioski są w PLAN-8.md §3a. Zasady bez zmian: brak pośrednictwa w płatnościach, kontakty po akceptacji i za zgodą, dokument tożsamości poza etapem 8. D1–D15 obowiązują.
+
+Nowy podetap 8A3 (limity nowych kont, odwołanie od blokady przez formularz zgłoszeń z kategorią `ACCOUNT_APPEAL`). Nowe elementy w 8B–8H opisują sekcje „Zmiany w wersji 1.2” w każdym podetapie. Szacunek etapu 8 rośnie z 226–330 h do 278–408 h. Kolejność: pola wyprawy z 8B cz. 2 przed 8C/8D, bo należą do umowy podróży. Rozszerzony profil (8B cz. 3) po 8F, zgodnie z priorytetem zespołu.
+
+Nierozstrzygnięte, do decyzji autora (PLAN-8.md §3b): K1 telefon wymagany, K2 płeć, K3 dwa zdjęcia, K4 powód `non_payment`, K5 widoczność opłat w grupie, K6 support i SOS, K7 historia późnych rezygnacji (zmienia zasadę „rezygnacja nie wpływa na reputację”), K8 linki społecznościowe na publicznym profilu (sprzeczne z AGENTS.md), K9 czat przed zgłoszeniem, K10 termin potwierdzenia ustawiany przez organizatora, K11 wartości limitów nowych kont, K12 uczestnicy w podsumowaniu dla zaufanej osoby, K13 tryb wyjazdu zamiast `together_scale`, K14 pytania o zachowanie w konflikcie i „typ podróżnika”, K15 rezerwowi zamiast odrzucenia, K16 automatyczna oferta przejęcia roli.
+
+Korekta planu: furtka z D1 nie istnieje jako `Verifications.requireForPublish`. Warunek sprawdza `auth.EmailVerification.require`, wywoływane w `TripService` i `ApplicationService`.
+
+## 18 grudnia 2026 — decyzje K1–K16 do planu 8 (wersja 1.2)
+
+Autor przyjął rekomendacje z PLAN-8.md §3b poza trzema punktami:
+
+- **K10:** każda wyprawa ma jeden termin potwierdzenia (`trips.confirm_deadline`) ustalany przez organizatora, zamiast stałych 7 dni od akceptacji. Do terminu uczestnik jest „zainteresowany”: poznaje grupę i rezygnuje bez skutków. Po potwierdzeniu staje się „potwierdzony”. Niepotwierdzeni tracą miejsce po terminie, a organizator dostaje zbiorcze powiadomienie. Osoba przyjęta po terminie albo mniej niż 7 dni przed nim ma 7 dni. Przedłużenie terminu bez głosowania, skrócenie przez propozycję. Statusy wynikają z potwierdzeń, bez nowego statusu w bazie (PLAN-8.md §9.11).
+- **K11:** bez limitów dla nowych kont, wartości do ustalenia. 8A3 obejmuje tylko odwołanie od blokady. Limity MVP bez zmian.
+- **K14:** szybkie pytania i „typ podróżnika” wejdą później w osobnym quizie (backlog), nie w 8B cz. 3.
+
+Przyjęte według R: telefon opcjonalny (K1), bez płci (K2), jedno opcjonalne zdjęcie profilu (K3), powód usunięcia `non_payment` (K4), status opłat widoczny dla potwierdzonej grupy (K5), bez własnego supportu i SOS (K6), historia późnych rezygnacji tylko dla organizatora, z progami 30/14 dni i karami bez automatycznego usuwania (K7), bez linków społecznościowych na publicznym profilu (K8), bez czatu przed zgłoszeniem (K9), pseudonimy za zgodą w podsumowaniu dla zaufanej osoby (K12), tryb wyjazdu zamiast `together_scale` w wyprawie (K13), „Na listę rezerwową” zamiast odrzucenia (K15), automatyczna oferta przejęcia roli (K16).
+
+Szacunek etapu 8 po decyzjach: 274–402 h. Istniejąca implementacja (1–7B, 8.0, 8A1, 8A2, 8B cz. 1) nie wymaga zmian przed kolejnymi podetapami.
+

@@ -13,9 +13,12 @@ public class TripResource {
  User user(){var c=routing.request().getCookie(sessions.cookieName());return sessions.require(c==null?null:c.getValue());}
  static final String VISIBLE="moderationStatus = 'VISIBLE' and organizerId in (select u.id from User u where u.status = 'ACTIVE')";
  public record SitemapEntry(UUID id,String slug,String contentLanguage,java.time.Instant updatedAt) {}
+ public record SitemapRow(UUID id,String title,String contentLanguage,java.time.Instant updatedAt) {}
  @GET @Path("/sitemap-trips") public List<SitemapEntry> sitemap() {
+  // trips.slug is not maintained; the canonical slug is derived from the title, as in TripView.
   return Trip.find("status in ('OPEN','CLOSED') and "+VISIBLE+" order by id")
-      .project(SitemapEntry.class).list();
+      .project(SitemapRow.class).<SitemapRow>list().stream()
+      .map(r->new SitemapEntry(r.id(),TripSearch.slug(r.title()),r.contentLanguage(),r.updatedAt())).toList();
  }
  @Inject PhotoStore photos;
  @GET @Path("/trips/{id}/photos/{photo}") @Produces("image/jpeg")

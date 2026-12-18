@@ -1,8 +1,12 @@
 # Status projektu
 
+## 18 grudnia 2026 — przygotowany odbiór 8.0 i 8A1
+
+MVP (1–7B) odebrane (7B: 15 XII). Przygotowano ręczny odbiór DRAFT-ów **8.0** (nazwa produktu z konfiguracji, `NotificationService`, `shared.Vocabulary`, uzupełniona polityka) i **8A1** (potwierdzenie e-maila, „Na platformie od”, etykieta na profilu). Opis zakresu, ocena wymagań, plan testów T1–T4, symulacja S1–S4, środowisko i instrukcja: ACCEPTANCE.md, sekcja „Etapy 8.0 i 8A1”. Nowe narzędzia: seed `scripts/seed-stage8a1.mjs`, ściągacz `../odbior-narzedzia/tester8a1` (port 3198, 32 kroki). Środowisko: baza `travel_buddy_8a1_manual_1218`, backend 8099 z `-Dauth.email-verification.required=true` i `APP_NAME="Wspólna Droga"`, frontend 3169. **Niczego nie uruchomiono** (sprawdzono tylko składnię skryptów). Luki: brak E2E przepływu 8A1, przy odmowie jest tylko komunikat z linkiem do konta (bez banera z przyciskiem i licznikiem), temat e-maila źle odmienia nazwę. **Punkt wznowienia: autor czyta instrukcję i pisze „uruchom środowisko 8A1”, potem wykonuje odbiór w ściągaczu.**
+
 ## 13 grudnia 2026 — etap 7A odebrany, ponowny odbiór 7B przygotowany
 
-**Etap 7B** powtórzony technicznie: typecheck i build OK, E2E 13/13 na świeżych bazach, T4 48/49 (jedyny FAIL to błąd próby). Do polityki dopisano akapit o limitach prób i Turnstile (`legal.security`). Znaleziony, **niepoprawiony** błąd: sitemap podaje adresy wypraw zakończone `/null` (kolumna `trips.slug` nie jest wypełniana); czeka na decyzję autora. Seed `scripts/seed-stage7b.mjs`, baza `travel_buddy_7b_manual_1213`, ściągacz `odbior-narzedzia/tester7b` (port 3197). Środowisko wyłączone. **Punkt wznowienia: autor pisze „uruchom środowisko 7B” i wykonuje ręczny odbiór 7B.**
+**Etap 7B** powtórzony technicznie: typecheck i build OK, E2E 13/13 na świeżych bazach, T4 48/49 (jedyny FAIL to błąd próby). Do polityki dopisano akapit o limitach prób i Turnstile (`legal.security`). Znaleziony, **niepoprawiony** błąd: sitemap podaje adresy wypraw zakończone `/null` (kolumna `trips.slug` nie jest wypełniana); czeka na decyzję autora. Seed `scripts/seed-stage7b.mjs`, baza `travel_buddy_7b_manual_1213`, ściągacz `odbior-narzedzia/tester7b` (port 3197). Środowisko wyłączone. **15 XII: ręczny odbiór 7B 29/29**; notatka 03.6 wynikała z błędu ściągacza (zmiana tytułu wyprawy z uczestnikiem idzie do głosowania grupy), ściągacz poprawiony. Środowisko wyłączone. **15 XII: autor potwierdził odbiór etapu 7B.** Błąd sitemap `/null` poprawiony (slug liczony z tytułu). **Punkt wznowienia: etap 8 (dokończenie 8B i dalsze części wg PLAN-8), decyzja autora.**
 
 ## 12 grudnia 2026 — etap 6 odebrany, ponowny odbiór 7A przygotowany
 
@@ -109,8 +113,8 @@ Etapy 8A–8H rozwijają bezpieczeństwo, zaufanie, dopasowanie i organizację p
 
 | Etap | Zakres | Status |
 | --- | --- | --- |
-| 8A | Wiarygodność konta | Planowany po pełnym odbiorze MVP |
-| 8B | Profile, preferencje i filtry | Planowany |
+| 8A | Wiarygodność konta | 8A1 i 8A2 jako DRAFT; odbiór 8.0 i 8A1 przygotowany 18 XII |
+| 8B | Profile, preferencje i filtry | Część 1 jako DRAFT, części 2–3 planowane |
 | 8C | Rozmowy i blokowanie | Planowany |
 | 8D | Potwierdzenie wspólnej podróży | Planowany |
 | 8E | Centrum bezpieczeństwa | Planowany |
