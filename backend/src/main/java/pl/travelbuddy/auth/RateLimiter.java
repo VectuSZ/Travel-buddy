@@ -23,5 +23,13 @@ public class RateLimiter {
   if (old.count() >= limit) throw new AuthProblem(429,"RATE_LIMITED");
   windows.put(key,new Window(old.until(),old.count()+1));
  }
+ /** Remaining attempts and seconds until the current window ends (0 when no window is open). Does not count as an attempt. */
+ public record Usage(int remaining, long resetSeconds) {}
+ public synchronized Usage usage(String key, int limit) {
+  Instant now=clock.instant();
+  Window w=windows.get(key);
+  if (w == null || !w.until().isAfter(now)) return new Usage(limit,0);
+  return new Usage(Math.max(0,limit-w.count()),(Duration.between(now,w.until()).toMillis()+999)/1000);
+ }
  synchronized void clear() { windows.clear(); }
 }

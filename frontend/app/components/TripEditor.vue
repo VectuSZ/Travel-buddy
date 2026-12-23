@@ -133,10 +133,10 @@ onMounted(load)
 <template><ConfirmDialog ref="confirmation"/>
  <NuxtLink :to="path('/my-trips')">{{ t('owner.mine') }}</NuxtLink>
  <p v-if="loading" role="status">{{ t('loading') }}</p>
- <FormNotice :key="error+noticeAttempt" v-if="error" role="alert">{{ t('owner.'+error) }}
+ <EmailVerificationBanner v-if="error==='emailNotVerified'" :key="'verify'+noticeAttempt" :message="t('owner.emailNotVerified')"/>
+ <FormNotice :key="error+noticeAttempt" v-else-if="error" role="alert">{{ t('owner.'+error) }}
   <NuxtLink v-if="error==='session'" :to="path('/login')">{{ t('auth.login') }}</NuxtLink>
   <NuxtLink v-if="['profile','profileContact','contact'].includes(error)" :to="path('/account')+(error==='contact'?'#contacts':'#profile')">{{ t('owner.fixAccount') }}</NuxtLink>
-  <NuxtLink v-if="error==='emailNotVerified'" :to="path('/account')+'#email'">{{ t('verify.goToAccount') }}</NuxtLink>
   <NuxtLink v-if="error==='profileContact'" :to="path('/account')+'#contacts'">{{ t('profile.contacts') }}</NuxtLink>
   <button v-if="error==='conflict'||error==='stateConflict'" type="button" :disabled="busy" @click="load">{{ t('owner.reload') }}</button>
   <button v-if="!loaded&&error==='error'" type="button" @click="load">{{ t('retry') }}</button>

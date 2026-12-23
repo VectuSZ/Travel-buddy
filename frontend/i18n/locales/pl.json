@@ -453,9 +453,9 @@
     "deny": "Odrzuć opcjonalne",
     "list": "Znajdź wyprawę i poznaj osoby, które szukają współtowarzyszy podróży.",
     "verification": "Potwierdzenie adresu e-mail: na żądanie wysyłamy jednorazowy link ważny 24 godziny (najwyżej 3 wysyłki na godzinę; nowy link unieważnia poprzedni). Zapisujemy skrót linku i datę potwierdzenia. Profil publiczny pokazuje miesiąc i rok dołączenia oraz etykietę „Potwierdzony adres e-mail”, nigdy sam adres. Etykieta oznacza dostęp do skrzynki, nie weryfikację tożsamości. Wygasłe i zużyte linki są sprzątane co godzinę.",
-    "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę). Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane.",
-    "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Przy każdym polu decydujesz, czy jest publiczne, czy „tylko do porównań”. Nowe pola są domyślnie „tylko do porównań”. Pola publiczne widzi każdy na profilu podróżnika. Pola „tylko do porównań” widzisz Ty; po wprowadzeniu porównania kandydatów zobaczy je także organizator wyprawy, do której się zgłosisz, i tylko w tym celu. Możesz je zmienić lub usunąć w każdej chwili; znikają razem z kontem.",
-    "security": "Bezpieczeństwo: aby ograniczać nadużycia, serwer liczy próby rejestracji, logowania, resetu i potwierdzeń hasła, wysyłki kodów oraz zgłoszeń dla adresu IP, konta lub numeru. Liczniki istnieją wyłącznie w pamięci działającej aplikacji i znikają po upływie okna limitu (od 15 minut do doby) albo po jej restarcie. Gdy włączona jest weryfikacja Cloudflare Turnstile, formularz zgłoszenia nadużycia przekazuje Cloudflare dane potrzebne do sprawdzenia, że wysyła go człowiek (m.in. adres IP i informacje o przeglądarce). Lokalnie działa symulator bez połączenia z Cloudflare."
+    "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę), także dla numeru. Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane.",
+    "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Pola, które wypełnisz i zapiszesz, widzi każdy na profilu podróżnika. Odpowiedzi zapisane wcześniej jako „tylko do porównań” pozostają niepubliczne: widzisz je tylko Ty, dopóki nie potwierdzisz ich publikacji w edytorze profilu. Każdą odpowiedź możesz zmienić lub usunąć w każdej chwili; wszystkie znikają razem z kontem.",
+    "security": "Bezpieczeństwo: aby ograniczać nadużycia, serwer liczy próby rejestracji, logowania, resetu i potwierdzeń hasła, wysyłki linków potwierdzających oraz zgłoszeń dla adresu IP lub konta. Liczniki istnieją wyłącznie w pamięci działającej aplikacji i znikają po upływie okna limitu (od 15 minut do godziny) albo po jej restarcie. Gdy włączona jest weryfikacja Cloudflare Turnstile, formularz zgłoszenia nadużycia przekazuje Cloudflare dane potrzebne do sprawdzenia, że wysyła go człowiek (m.in. adres IP i informacje o przeglądarce). Lokalnie działa symulator bez połączenia z Cloudflare."
   },
   "updates": {
     "save": "Zapisz",
@@ -497,7 +497,11 @@
     "working": "Potwierdzamy adres…",
     "success": "Adres e-mail został potwierdzony.",
     "invalid": "Link jest nieprawidłowy, wygasł albo został już użyty. Wyślij nowy z ustawień konta.",
-    "goToAccount": "Przejdź do ustawień konta"
+    "goToAccount": "Przejdź do ustawień konta",
+    "resend": "Wyślij link ponownie",
+    "remaining": "Pozostało wysyłek: {remaining} z {limit} na godzinę.",
+    "wait": "Wykorzystano limit wysyłek ({limit} na godzinę). Kolejny link możesz wysłać za {time}.",
+    "retry": "Adres e-mail jest potwierdzony. Możesz teraz ponowić próbę."
   },
   "phone": {
     "title": "Telefon (opcjonalnie)",
@@ -613,6 +617,9 @@
         "room_apartment": "Pokój / apartament",
         "hotel": "Hotel"
       }
-    }
+    },
+    "publicIntro": "Wszystkie pola są opcjonalne. Pola, które wypełnisz i zapiszesz, zobaczy każdy na Twoim profilu publicznym. Żeby coś ukryć, wybierz „Nie podaję” albo odznacz odpowiedzi i zapisz.",
+    "heldBack": "Ta odpowiedź została zapisana wcześniej jako niepubliczna. Widzisz ją tylko Ty.",
+    "publish": "Pokaż ją na moim profilu publicznym"
   }
 }

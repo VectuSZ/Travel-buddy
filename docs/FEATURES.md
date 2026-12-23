@@ -1,13 +1,13 @@
 # Funkcje produktu — stan i plan
 
-Stan na 21 grudnia 2026. Źródła: kod (`backend/`, `frontend/`, migracje V1–V26), `PLAN.md`, `PLAN-8.md` (wersja 1.2, decyzje D1–D15 i K1–K16), `DECISIONS.md`, `STATUS.md`.
+Stan na 23 grudnia 2026. Zakres i kolejność prac do bety: `PLAN-BETA.md`. Źródła: kod (`backend/`, `frontend/`, migracje V1–V26), `PLAN.md`, `PLAN-8.md` (wersja 1.2, decyzje D1–D15 i K1–K16), `DECISIONS.md`, `STATUS.md`.
 
 Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i modelu danych są w planach i decyzjach.
 
 **Oznaczenia statusu:**
 
 - ✅ — zaimplementowane i odebrane przez autora (etapy 1–7B, MVP),
-- 🟡 — zaimplementowane jako DRAFT, czeka na odbiór (8.0, 8A1, 8A2, 8B cz. 1),
+- 🟡 — zaimplementowane i zweryfikowane technicznie, ręczny odbiór odłożony do wspólnego odbioru przed B7 (B0 z 8.0, 8A1 i 8B cz. 1); 8A2 jest dodatkowo ukryte flagą,
 - 📋 — zaplanowane, jeszcze niezaimplementowane (8A3, 8B cz. 2–3, 8C–8H, 9),
 - 💡 — backlog po etapie 8 (bez terminu),
 - ⏸ — decyzja podjęta, wdrożenie odłożone jako osobne zadanie.
@@ -34,8 +34,8 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 - Jako użytkownik konta lokalnego potwierdzam adres e-mail linkiem z wiadomości (ważny 24 h, ponowne wysłanie maks. 3 razy na godzinę, nowy link unieważnia poprzedni). Strona `/verify-email`.
 - Jako użytkownik bez potwierdzonego e-maila nie mogę opublikować wyprawy ani wysłać nowego zgłoszenia (`403 EMAIL_NOT_VERIFIED`). Wymóg jest wyłączony w profilu dev, włączony w produkcji i w testach.
 - Jako użytkownik Google mam adres potwierdzony automatycznie, gdy Google potwierdza ten sam adres.
-- Jako użytkownik mogę opcjonalnie potwierdzić numer telefonu kodem SMS (6 cyfr, 10 min, 5 prób, limity wysyłek). Lokalnie SMS trafia do Mailpit. Numer przechowujemy tylko jako HMAC i dwie ostatnie cyfry, jeden numer na jedno konto. Mogę usunąć weryfikację telefonu. Telefon niczego nie blokuje (D1).
-- Znane luki 8A1: brak banera z przyciskiem wysyłki i licznikiem przy odmowie (jest tylko komunikat z linkiem do konta), brak E2E przepływu, temat e-maila źle odmienia nazwę produktu.
+- Po odmowie widzę baner z przyciskiem wysyłki linku i licznikiem limitu (pozostałe wysyłki, a po trzeciej odliczanie do następnej). Ten sam przycisk i licznik są na koncie. Po potwierdzeniu w innej karcie baner informuje, że mogę ponowić próbę.
+- **Ukryte na start (flaga wyłączona domyślnie, backlog po becie):** jako użytkownik mogę opcjonalnie potwierdzić numer telefonu kodem SMS (6 cyfr, 10 min, 5 prób, limity wysyłek). Lokalnie SMS trafia do Mailpit. Numer przechowujemy tylko jako HMAC i dwie ostatnie cyfry, jeden numer na jedno konto. Mogę usunąć weryfikację telefonu. Telefon niczego nie blokuje (D1).
 
 ### 📋 Zaplanowane
 
@@ -65,9 +65,11 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 
 ### 🟡 DRAFT (8A1, 8A2, 8B cz. 1)
 
-- Jako przeglądający widzę na profilu „Na platformie od: miesiąc rok” oraz etykiety „Potwierdzony adres e-mail” i „Potwierdzony telefon”, z wyjaśnieniem, że nie oznaczają weryfikacji tożsamości.
+- Jako przeglądający widzę na profilu „Na platformie od: miesiąc rok” oraz etykietę „Potwierdzony adres e-mail”, z wyjaśnieniem, że nie oznacza weryfikacji tożsamości. Etykieta „Potwierdzony telefon” jest ukryta razem z 8A2.
 - Jako użytkownik wypełniam sekcję „Jak podróżuję” (11 opcjonalnych pól): motywacje, tempo, poziom aktywności, doświadczenie, sposób organizacji, rola w grupie, czas razem i osobno (1–5), wielkość grupy, forma poznania przed wyjazdem, poziom wydatków, standard noclegu.
-- Jako użytkownik przy każdej preferencji decyduję: „publiczne” albo „tylko do porównań” (domyślnie). Publiczny profil pokazuje tylko pola jawne.
+- Wypełnione pola „Jak podróżuję” są publiczne i edytor mówi o tym przed zapisem. Wyczyszczone pole znika z profilu.
+- Odpowiedzi zapisane wcześniej jako „tylko do porównań” pozostają niepubliczne, dopóki ich publikacji nie potwierdzę w edytorze.
+- Ukryte flagą do etapu P7: wybór „publiczne” albo „tylko do porównań” przy każdym polu.
 - Nowy słownik 8 stylów podróży. Styl `comfort` jest archiwalny: zostaje w starych rekordach, ale nie można go wybrać na nowo (D5).
 
 ### 📋 Zaplanowane
@@ -326,7 +328,7 @@ Wszystko w tej sekcji ma status 📋.
 
 ### 🟡 DRAFT (8.0, 8A1, 8A2, 8B cz. 1)
 
-- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, propozycje i głosowania, dane zgłaszającego, weryfikację e-maila i telefonu, preferencje i ich widoczność, limity prób i Turnstile.
+- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, propozycje i głosowania, dane zgłaszającego, weryfikację e-maila, publiczne preferencje, limity prób i Turnstile. Akapit o telefonie pokazuje się tylko przy włączonej fladze.
 
 ### 📋 Zaplanowane
 
@@ -335,11 +337,11 @@ Wszystko w tej sekcji ma status 📋.
 
 ---
 
-## 12. Wdrożenie i beta (etap 9) — 📋
+## 12. Wdrożenie i beta (etapy B7–B8 z PLAN-BETA) — 📋
 
 - Produkcyjne obrazy i Compose, Caddy, domena i SSL, CI/CD z ręczną zgodą, szyfrowany backup poza VPS z próbą odtworzenia, monitoring, rollback.
 - Prawdziwy dostawca poczty i SMS, produkcyjne Google OIDC i Turnstile.
-- Zamknięta beta dla 5–10 osób po odbiorze 8A–8H.
+- Zamknięta beta dla 5–10 osób po etapach B0–B8 z `PLAN-BETA.md`, a nie po całym 8A–8H.
 
 ## 13. Monetyzacja i dalszy backlog — 💡
 

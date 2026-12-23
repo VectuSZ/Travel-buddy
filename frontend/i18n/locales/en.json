@@ -453,9 +453,9 @@
     "deny": "Reject optional technologies",
     "list": "Find a trip and meet travelers looking for companions.",
     "verification": "Email confirmation: on request we send a one-time link valid for 24 hours (at most 3 emails per hour; a new link replaces the previous one). We store a hash of the link and the confirmation date. The public profile shows the month and year you joined and an “Email address confirmed” label, never the address itself. The label means access to the mailbox, not identity verification. Expired and used links are cleaned hourly.",
-    "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day). The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data.",
-    "preferences": "Travel preferences (optional): pace, activity, experience, motivations, organization style, group role, time together, group size, how to meet the group, spending level and accommodation standard. For each field you decide whether it is public or “comparison only”. New fields are “comparison only” by default. Public fields are visible to anyone on the traveler profile. “Comparison only” fields are visible to you; once candidate comparison is introduced, the organizer of a trip you apply to will also see them, for that purpose only. You can change or remove them at any time; they are deleted with your account.",
-    "security": "Security: to limit abuse, the server counts registration, sign-in, password reset and confirmation attempts, code requests and reports per IP address, account or number. Counters exist only in the memory of the running app and disappear when the limit window ends (15 minutes to one day) or when the app restarts. When Cloudflare Turnstile verification is enabled, the abuse report form sends Cloudflare the data needed to check that a person is submitting it (including IP address and browser information). Locally a simulator runs without contacting Cloudflare."
+    "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day), also per number. The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data.",
+    "preferences": "Travel preferences (optional): pace, activity, experience, motivations, organization style, group role, time together, group size, how to meet the group, spending level and accommodation standard. Anyone can see the fields you fill in and save on the traveler profile. Answers saved earlier as “comparison only” remain private: only you can see them until you confirm publication in the profile editor. You can change or remove any answer at any time; all of them are deleted with your account.",
+    "security": "Security: to limit abuse, the server counts registration, sign-in, password reset and confirmation attempts, confirmation link requests and reports per IP address or account. Counters exist only in the memory of the running app and disappear when the limit window ends (15 minutes to one hour) or when the app restarts. When Cloudflare Turnstile verification is enabled, the abuse report form sends Cloudflare the data needed to check that a person is submitting it (including IP address and browser information). Locally a simulator runs without contacting Cloudflare."
   },
   "updates": {
     "save": "Save",
@@ -497,7 +497,11 @@
     "working": "Confirming your address…",
     "success": "Your email address is confirmed.",
     "invalid": "The link is invalid, expired or already used. Send a new one from your account settings.",
-    "goToAccount": "Go to account settings"
+    "goToAccount": "Go to account settings",
+    "resend": "Send the link again",
+    "remaining": "Emails left: {remaining} of {limit} per hour.",
+    "wait": "You have reached the limit ({limit} emails per hour). You can send another link in {time}.",
+    "retry": "Your email address is confirmed. You can try again now."
   },
   "phone": {
     "title": "Phone (optional)",
@@ -613,6 +617,9 @@
         "room_apartment": "Room / apartment",
         "hotel": "Hotel"
       }
-    }
+    },
+    "publicIntro": "All fields are optional. Anyone can see the fields you fill in and save on your public profile. To hide something, choose “Not specified” or untick your answers and save.",
+    "heldBack": "You saved this answer earlier as not public. Only you can see it.",
+    "publish": "Show it on my public profile"
   }
 }

@@ -18,5 +18,10 @@ class RateLimiterTest {
   clock.now=clock.now.plusSeconds(900);
   assertDoesNotThrow(()->limiter.check("a",1,Duration.ofMinutes(15)));
   assertDoesNotThrow(()->limiter.check("c",1,Duration.ofMinutes(15)));
+  // Reading usage never counts and reports the remaining time of the window.
+  assertEquals(new RateLimiter.Usage(1,900),limiter.usage("a",2));
+  assertEquals(new RateLimiter.Usage(0,900),limiter.usage("a",1));
+  clock.now=clock.now.plusSeconds(900);
+  assertEquals(new RateLimiter.Usage(1,0),limiter.usage("a",1));
  }
 }

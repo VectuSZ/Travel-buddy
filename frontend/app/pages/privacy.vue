@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const phoneVerification = useRuntimeConfig().public.features.phoneVerification
 usePublicHead('legal.privacy', 'legal.public', '/privacy', '/en/privacy')
 </script>
 <template><article><h1>{{ t('legal.privacy') }}</h1>
@@ -8,7 +9,7 @@ usePublicHead('legal.privacy', 'legal.public', '/privacy', '/en/privacy')
 <p>{{ t('legal.public') }}</p>
 <p>{{ t('legal.private') }}</p>
 <p>{{ t('legal.verification') }}</p>
-<p>{{ t('legal.phone') }}</p>
+<p v-if="phoneVerification">{{ t('legal.phone') }}</p>
 <p>{{ t('legal.preferences') }}</p>
 <p>{{ t('legal.photos') }}</p>
 <p>{{ t('legal.notifications') }}</p>

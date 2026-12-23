@@ -2,6 +2,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const { account, ready, load, logout, post } = useAuth()
+const phoneVerification = useRuntimeConfig().public.features.phoneVerification
 const error = ref(false)
 const confirmed = ref(false)
 const password = ref('')
@@ -56,7 +57,7 @@ useHead({ title: () => t('auth.account'), meta: [{ name: 'robots', content: 'noi
   <p>{{ t(methods.password ? 'google.passwordOn' : 'google.passwordOff') }}</p>
   <p>{{ t(methods.google ? 'google.connected' : 'google.disconnected') }}</p>
   <button v-if="methods.enabled && methods.password && !methods.google" @click="linkGoogle">{{ t('google.link') }}</button>
-</section><EmailVerificationNotice /><PhoneVerificationSection /><ProfileEditor /><section><h2>{{ t("deletion.title") }}</h2><p>{{ t("deletion.warning") }}</p><label v-if="methods?.password">{{ t("deletion.password") }}<input v-model="password" type="password" autocomplete="current-password"></label><button v-if="methods?.google && methods.enabled" @click="reauthenticateGoogle">{{ t("deletion.google") }}</button><label><input v-model="confirmed" type="checkbox"> {{ t("deletion.confirm") }}</label><div v-if="deleteError" ref="deleteErrorBox" role="alert" tabindex="-1" class="delete-error">✕ {{ t('deletion.errors.' + deleteError) }}</div><button :disabled="!confirmed || deleting" @click="deleteAccount">{{ t("deletion.title") }}</button></section></template><p v-else-if="!ready">{{ t('loading') }}</p></ClientOnly></template>
+</section><EmailVerificationNotice /><PhoneVerificationSection v-if="phoneVerification" /><ProfileEditor /><section><h2>{{ t("deletion.title") }}</h2><p>{{ t("deletion.warning") }}</p><label v-if="methods?.password">{{ t("deletion.password") }}<input v-model="password" type="password" autocomplete="current-password"></label><button v-if="methods?.google && methods.enabled" @click="reauthenticateGoogle">{{ t("deletion.google") }}</button><label><input v-model="confirmed" type="checkbox"> {{ t("deletion.confirm") }}</label><div v-if="deleteError" ref="deleteErrorBox" role="alert" tabindex="-1" class="delete-error">✕ {{ t('deletion.errors.' + deleteError) }}</div><button :disabled="!confirmed || deleting" @click="deleteAccount">{{ t("deletion.title") }}</button></section></template><p v-else-if="!ready">{{ t('loading') }}</p></ClientOnly></template>
 <style scoped>
 .delete-error{margin:12px 0;padding:12px 16px;border-radius:8px;font-weight:600;background:#fdecea;border:2px solid #b42318;color:#7a1a12}
 .delete-error:focus{outline:3px solid #b42318;outline-offset:2px}

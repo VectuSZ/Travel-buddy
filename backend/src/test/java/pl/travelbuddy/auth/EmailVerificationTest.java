@@ -47,7 +47,7 @@ class EmailVerificationTest {
  String requestToken(String session) {
   request(session).post("/api/v1/me/email-verification").then().statusCode(202);
   var mail = mailbox.getMailsSentTo(email).getLast();
-  assertEquals("Potwierdź adres e-mail w Travel Buddy", mail.getSubject());
+  assertEquals("Travel Buddy: potwierdź adres e-mail", mail.getSubject());
   var m = Pattern.compile("/verify-email#token=([A-Za-z0-9_-]{43})").matcher(mail.getText());
   assertTrue(m.find());
   return m.group(1);
@@ -79,6 +79,28 @@ class EmailVerificationTest {
   confirm(first).then().statusCode(400);
   confirm(second).then().statusCode(400);
   me(session, false);
+ }
+
+ @Test void limitCounterFollowsSendingAndVerification() {
+  String session = register();
+  request(null).get("/api/v1/me/email-verification").then().statusCode(401);
+  status(session).body("verified", is(false)).body("required", is(true)).body("limit", is(3)).body("remaining", is(3)).body("retryAfterSeconds", is(0));
+  request(session).post("/api/v1/me/email-verification").then().statusCode(202).body("remaining", is(2)).body("retryAfterSeconds", is(0));
+  requestToken(session);
+  String last = requestToken(session);
+  // One hour from the first link; reading the counter does not use up an attempt.
+  for (int i = 0; i < 2; i++) status(session).body("remaining", is(0)).body("retryAfterSeconds", allOf(greaterThan(3500), lessThanOrEqualTo(3600)));
+  request(session).post("/api/v1/me/email-verification").then().statusCode(429).body("code", is("RATE_LIMITED"));
+  confirm(last).then().statusCode(204);
+  status(session).body("verified", is(true));
+ }
+ io.restassured.response.ValidatableResponse status(String session) {
+  return given().cookie("session", session).get("/api/v1/me/email-verification").then().statusCode(200).header("Cache-Control", "private, no-store");
+ }
+
+ @Test void subjectDoesNotDeclineTheConfigurableName() {
+  assertEquals("Wspólna Droga: potwierdź adres e-mail", EmailVerification.subject("Wspólna Droga", false));
+  assertEquals("Confirm your Wspólna Droga email address", EmailVerification.subject("Wspólna Droga", true));
  }
 
  @Test void expiredAndWrongPurposeTokensAreRejected() {

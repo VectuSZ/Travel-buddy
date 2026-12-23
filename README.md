@@ -57,30 +57,54 @@ npm run dev
 
 Otwórz http://localhost:3000. Backend: http://localhost:8080/api/v1/trips. Baza: 127.0.0.1:5433. Oba serwery obsługują hot reload.
 
-### Potwierdzenie e-maila (etap 8A1, draft)
+### Potwierdzenie e-maila (etap 8A1, uzupełnione w B0)
 
-W profilu dev wymóg potwierdzenia jest wyłączony (`%dev.auth.email-verification.required=false`), żeby nie blokować trwających odbiorów MVP. Żeby sprawdzić blokadę lokalnie, uruchom backend z włączonym wymogiem:
+W profilu dev wymóg potwierdzenia jest wyłączony (`%dev.auth.email-verification.required=false`), żeby istniejące konta lokalne mogły publikować bez potwierdzania. Żeby sprawdzić blokadę lokalnie, uruchom backend z włączonym wymogiem:
 
 ```sh
 ./scripts/backend.sh quarkus:dev -Dauth.email-verification.required=true
 ```
 
 Ręczna próba:
-1. Zarejestruj nowe konto i spróbuj opublikować wyprawę. Powinien pojawić się komunikat o potwierdzeniu adresu z linkiem do konta.
-2. Na koncie w sekcji „Adres e-mail” kliknij „Wyślij link potwierdzający”.
-3. W Mailpit (http://localhost:8025) otwórz link. Strona `/verify-email` potwierdza adres.
-4. Publikacja i zgłoszenie działają, a profil publiczny pokazuje „Na platformie od” i etykietę „Potwierdzony adres e-mail”.
+1. Zarejestruj nowe konto i spróbuj opublikować wyprawę. Powinien pojawić się baner z przyciskiem „Wyślij link potwierdzający” i licznikiem „Pozostało wysyłek: 3 z 3 na godzinę”. Ten sam przycisk jest na koncie w sekcji „Adres e-mail”.
+2. Kliknij przycisk. Po trzech wysyłkach w ciągu godziny blokuje się i odlicza czas (restart backendu zeruje limit).
+3. W Mailpit (http://localhost:8025) otwórz link z wiadomości „Travel Buddy: potwierdź adres e-mail”. Strona `/verify-email` potwierdza adres.
+4. Wróć do karty z banerem i ponów próbę. Publikacja i zgłoszenie działają, a profil publiczny pokazuje „Na platformie od” i etykietę „Potwierdzony adres e-mail”.
 
-### Potwierdzenie telefonu (etap 8A2, draft)
+### Potwierdzenie telefonu (etap 8A2, ukryte na start)
 
-Na koncie w sekcji „Telefon (opcjonalnie)” podaj numer w formacie międzynarodowym. Kod SMS trafia do Mailpit (http://localhost:8025) jako wiadomość do `sms+<dwie ostatnie cyfry>@sms.local`. Po wpisaniu kodu profil publiczny pokazuje „Potwierdzony telefon”. W produkcji ustaw `PHONE_HMAC_SECRET` (min. 16 znaków). Bez dostawcy SMS wysyłka jest wyłączona.
+Funkcja jest domyślnie wyłączona: endpointy zwracają 404, a konto, profil i polityka prywatności jej nie pokazują. Do prób włącz ją jednocześnie po obu stronach:
 
-### Preferencje profilu (etap 8B część 1, draft)
+```sh
+./scripts/backend.sh quarkus:dev -Dapp.features.phone-verification=true
+(cd frontend && NUXT_PUBLIC_FEATURES_PHONE_VERIFICATION=true npm run dev)
+```
+
+Wtedy na koncie w sekcji „Telefon (opcjonalnie)” podaj numer w formacie międzynarodowym. Kod SMS trafia do Mailpit (http://localhost:8025) jako wiadomość do `sms+<dwie ostatnie cyfry>@sms.local`. Po wpisaniu kodu profil publiczny pokazuje „Potwierdzony telefon”. W produkcji ustaw `PHONE_HMAC_SECRET` (min. 16 znaków). Bez dostawcy SMS wysyłka jest wyłączona.
+
+### Preferencje profilu „Jak podróżuję” (etap 8B część 1, uzupełnione w B0)
 
 Migracja V25 wykona się przy pierwszym uruchomieniu backendu z tego katalogu (dodaje kolumny `preferences` i `public_preferences` z wartościami domyślnymi; stare profile nie mają żadnych preferencji). Ręczna próba:
-1. Na koncie w edytorze profilu otwórz sekcję „Jak podróżuję (opcjonalnie)”, wybierz np. tempo i motywacje, przy tempie zaznacz „Pokaż publicznie na profilu” i zapisz.
-2. W oknie prywatnym otwórz profil publiczny: widać tylko tempo, motywacji nie ma (także w źródle strony).
-3. Lista stylów ma 8 nowych kodów. Profil lub wyprawa z dawnym stylem „Komfort (archiwalny)” zachowują go, ale po odznaczeniu nie da się go wybrać ponownie.
+1. Na koncie w edytorze profilu otwórz sekcję „Jak podróżuję (opcjonalnie)”, przeczytaj, kto zobaczy odpowiedzi, wybierz np. tempo i motywacje i zapisz.
+2. W oknie prywatnym otwórz profil publiczny: widać oba pola. Wyczyść jedno, zapisz i odśwież profil: pole znika.
+3. Odpowiedzi zapisane przed B0 jako „tylko do porównań” są oznaczone w edytorze i pozostają niepubliczne, dopóki nie zaznaczysz „Pokaż ją na moim profilu publicznym” i nie zapiszesz.
+4. Lista stylów ma 8 nowych kodów. Profil lub wyprawa z dawnym stylem „Komfort (archiwalny)” zachowują go, ale po odznaczeniu nie da się go wybrać ponownie.
+
+Przełącznik „publiczne / tylko do porównań” jest ukryty do etapu P7. Do prób: `NUXT_PUBLIC_FEATURES_COMPARE_ONLY_PREFERENCES=true` przy starcie frontendu.
+
+### Ręczny odbiór etapu B0
+
+Przy działającym Docker Desktop: `./scripts/odbior-b0.sh`. Skrypt tworzy osobną bazę, buduje i uruchamia aplikację (http://localhost:3170), zakłada fikcyjne konta oraz wyprawy i uruchamia ściągacz (http://localhost:3196). Ctrl+C zatrzymuje aplikację, a dane zostają. [Opis i konta](docs/ACCEPTANCE.md#etap-b0--start-bety-przygotowanie-23-xii-2026)
+
+### Testy E2E etapu B0
+
+Każdy plik i język uruchamiaj na świeżej bazie i świeżym backendzie (limity są w pamięci), na zbudowanym frontendzie. `verification.spec.ts` wymaga backendu z `-Dauth.email-verification.required=true` i zmiennej `E2E_EMAIL_VERIFICATION=1`; bez niej testy publikacji i zgłoszenia są pomijane.
+
+```sh
+cd frontend
+E2E_BASE_URL=http://localhost:3000 E2E_EMAIL_VERIFICATION=1 npx playwright test tests/verification.spec.ts
+E2E_BASE_URL=http://localhost:3000 npx playwright test tests/preferences.spec.ts
+```
 
 ### Robocza nazwa produktu
 

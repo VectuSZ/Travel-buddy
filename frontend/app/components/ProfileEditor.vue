@@ -14,6 +14,13 @@ const profileError = ref(''), loadError = ref(false)
 const savedProfile = ref(false)
 const ageEntered = ref<number | undefined>()
 const preferences = ref<Preferences>({}), publicPreferences = ref<string[]>([])
+// B0: filled preferences are public; values saved earlier as "comparison only" wait for the owner's confirmation.
+const compareOnly = useRuntimeConfig().public.features.compareOnlyPreferences
+const heldBack = ref<string[]>([])
+function fieldsToPublish() {
+ if(compareOnly) return publicPreferences.value
+ return Object.keys(preferences.value).filter(key=>!heldBack.value.includes(key) || publicPreferences.value.includes(key))
+}
 const conflict = computed(() => profileError.value === 'PROFILE_VERSION_CONFLICT')
 const fields = ['contactEmail','instagramHandle','whatsappE164'] as const
 const fieldCodes = {contactEmail:'INVALID_CONTACT_EMAIL',instagramHandle:'INVALID_INSTAGRAM',whatsappE164:'INVALID_WHATSAPP'}
@@ -27,6 +34,7 @@ async function handle(error: unknown, target: typeof profileError) {
 function fillProfile(data: Me) {
  photos.value=data.profile?.photo?[data.profile.photo]:[]
  preferences.value={...(data.profile?.preferences??{})}; publicPreferences.value=[...(data.profile?.publicPreferences??[])]
+ heldBack.value=Object.keys(preferences.value).filter(key=>!publicPreferences.value.includes(key))
  if(data.profile) { Object.assign(profile,data.profile); ageEntered.value=data.profile.age }
  else { Object.assign(profile,{displayName:'',bio:'',languages:[],travelStyles:[],version:0}); ageEntered.value=undefined }
 }
@@ -53,7 +61,7 @@ async function save() {
  busy.value=true
  try {
   const csrf = await $fetch<{token:string}>('/api/v1/auth/csrf',{cache:'no-store',retry:0})
-  const body = {contacts:{...contacts},profile:{photos:photos.value,displayName:profile.displayName,age:ageEntered.value,bio:profile.bio,languages:profile.languages,travelStyles:profile.travelStyles,version:profile.version,preferences:preferences.value,publicPreferences:publicPreferences.value}}
+  const body = {contacts:{...contacts},profile:{photos:photos.value,displayName:profile.displayName,age:ageEntered.value,bio:profile.bio,languages:profile.languages,travelStyles:profile.travelStyles,version:profile.version,preferences:preferences.value,publicPreferences:fieldsToPublish()}}
   const data = await $fetch<Me>('/api/v1/me',{method:'PATCH',body,headers:{'X-CSRF-TOKEN':csrf.token},retry:0})
   me.value=data
   fillProfile(data); savedProfile.value=true
@@ -76,7 +84,7 @@ async function save() {
     <fieldset><legend>{{ t('profile.styles') }}</legend><label v-for="code in selectableStyles(profile.travelStyles)" :key="code" class="choice"><input v-model="profile.travelStyles" type="checkbox" :value="code" name="travelStyles">{{ t('profile.styleLabels.'+code) }}</label><p v-if="profileError==='INVALID_TRAVEL_STYLES'">{{ t('profile.errors.INVALID_TRAVEL_STYLES') }}</p></fieldset>
     <label>{{ t('profile.bio') }}<textarea v-model="profile.bio" name="bio" maxlength="1000" rows="4"/><span v-if="profileError==='INVALID_BIO'">{{ t('profile.errors.INVALID_BIO') }}</span></label>
   </section>
-  <ProfilePreferences v-model:preferences="preferences" v-model:public-fields="publicPreferences" />
+  <ProfilePreferences v-model:preferences="preferences" v-model:public-fields="publicPreferences" :held-back="heldBack" />
   <p v-if="profileError==='INVALID_PREFERENCES'" role="alert">{{ t('profile.errors.INVALID_PREFERENCES') }}</p>
   <section id="contacts"><h2>{{ t('profile.contacts') }}</h2><p>{{ t('profile.contactsHint') }}</p><p>{{ t('profile.phoneHint') }}</p>
 

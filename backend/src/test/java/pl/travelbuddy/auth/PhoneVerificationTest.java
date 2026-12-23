@@ -18,7 +18,7 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @QuarkusTest
-@TestProfile(EmailVerificationProfile.class)
+@TestProfile(PhoneVerificationProfile.class)
 class PhoneVerificationTest {
  static final String PASSWORD = "A long test passphrase 123!";
  @Inject RateLimiter limiter;

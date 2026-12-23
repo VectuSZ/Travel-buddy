@@ -6,7 +6,25 @@
 
 **Decyzja autora, 3 grudnia 2026. Etap 5 odebrany wraz ze wszystkimi 23 poprawkami.** Poprzednie wpisy zachowują wyniki poszczególnych prób. Punktem wznowienia jest [odbiór etapu 6](#etap-6--moderacja-i-zgłaszanie-nadużyć).
 
+**23 grudnia 2026.** Ręczne odbiory etapów B są odłożone do jednego wspólnego odbioru przed B7. Lista: [Odłożone odbiory](#odłożone-odbiory).
+
 **7 grudnia 2026.** Przygotowano z wyprzedzeniem [instrukcję odbioru 7B](#etap-7b--dokumenty-plen-cookies-i-seo-przygotowanie-7-xii-2026) (analiza statyczna, plan testów i symulacji, nic nie uruchomiono). Kolejność odbioru: 6 → 7A → 7B.
+
+## Odłożone odbiory
+
+Etapy zaimplementowane i zweryfikowane technicznie, ale jeszcze nieodebrane przez autora. Połączymy je w jeden wspólny ściągacz, najpóźniej przed B7 (DECISIONS.md, 23 XII 2026).
+
+### B0 — start bety (z 8.0, 8A1 i 8B cz. 1)
+
+Do sprawdzenia ręcznie:
+1. Nazwa produktu z konfiguracji jest wszędzie, w PL i EN.
+2. Odmowa publikacji i zgłoszenia bez potwierdzonego e-maila: baner, wysyłka, link z Mailpit, powodzenie obu akcji.
+3. Limit trzech wysyłek z odliczaniem; działa tylko najnowszy link i tylko raz.
+4. Profil: „Na platformie od” i etykieta e-maila, bez adresu i bez telefonu.
+5. „Jak podróżuję”: przed zapisem wiadomo, że pola są publiczne; wyczyszczone pole znika; dawne wartości prywatne wymagają zgody.
+6. To samo po angielsku i na ekranie 390 px.
+
+Narzędzia (**żadnego jeszcze nie uruchomiono**): `scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, ściągacz `../odbior-narzedzia/testerB0`. Konta i pełny opis: [Etap B0](#etap-b0--start-bety-przygotowanie-23-xii-2026).
 
 ## Etap 1 — 19 listopada 2026
 
@@ -1362,6 +1380,8 @@ Wyniki (15 XII): SitemapTest 1/1 (baza `travel_buddy_7b_sitemapfix_1215`), pełn
 
 ## Etapy 8.0 i 8A1 — nazwa produktu, potwierdzenie e-maila (przygotowanie 18 XII 2026)
 
+> **Zastąpione 23 XII 2026 przez [Etap B0](#etap-b0--start-bety-przygotowanie-23-xii-2026).** Opis poniżej jest historyczny: podaje dawny komunikat odmowy, dawny temat e-maila i ściągacz `tester8a1`. Tego odbioru nie wykonuj.
+
 **Etapy 8.0 i 8A1 czekają na ręczny odbiór autora.** Oba powstały 7 XII 2026 jako DRAFT przed końcem odbioru MVP. MVP (1–7B) jest już odebrane, więc bramka z `PLAN.md` nie blokuje odbioru. **18 XII niczego nie uruchomiono**: nie było testów, bazy, backendu, frontendu, seeda ani symulacji. Sprawdzono tylko składnię nowych skryptów (`node --check`: seed, serwer ściągacza; JS strony ściągacza przez `new Function`). Docker był wyłączony. Ostatnie rzeczywiste wyniki pochodzą z 7–8 XII (STATUS.md): 8.0 backend 73/73, 8A1 backend 81/81, 8B cz. 1 backend 88/88, oraz 15 XII pełny backend 96/96. Playwright dla 8A1 nie był nigdy uruchamiany.
 
 Odbiór 8A2 (telefon) i 8B cz. 1 (preferencje) jest osobny. Ich migracje V24 i V25 wykonają się jednak na bazie tego odbioru, bo backend działa z bieżącego kodu.
@@ -1504,3 +1524,73 @@ Kroki klikasz w ściągaczu (http://localhost:3198, przycisk „Wyskakujące okn
 5. Czy dopisać brakujący test E2E przepływu 8A1 (PL/EN)?
 
 **Miejsce zatrzymania.** Autor przechodzi kroki w ściągaczu i zgłasza uwagi albo potwierdza odbiór 8.0 i 8A1. Środowisko uruchamia Claude dopiero na polecenie „uruchom środowisko 8A1”. Decyzja o przejściu do odbioru 8A2 albo do implementacji 8B cz. 2 należy do autora.
+
+## Etap B0 — start bety (przygotowanie 23 XII 2026)
+
+**Etap B0: zaimplementowany, ręczny odbiór odłożony** do wspólnego odbioru przed B7 ([Odłożone odbiory](#odłożone-odbiory)). Obejmuje 8.0, 8A1 z uzupełnieniami, 8B cz. 1 z publicznymi polami i ukryty telefon (8A2). Zakres zmian: STATUS.md, wpis z 23 XII.
+
+**Skryptu startowego, seeda i ściągacza jeszcze nie uruchomiono.** Sprawdzono składnię (`bash -n`, `node --check`, `new Function`), zgodność wywołań seeda z API i proxy przez czytanie kodu oraz cytowane w ściągaczu napisy ze słownikami PL/EN.
+
+### Ocena wymagań
+
+| Wymaganie | Ocena | Podstawa |
+| --- | --- | --- |
+| Baner przy `EMAIL_NOT_VERIFIED` z przyciskiem i licznikiem | Zaimplementowane | `EmailVerificationBanner`, `GET /me/email-verification`, `verification.spec.ts` |
+| Temat e-maila bez odmiany nazwy | Zaimplementowane | `EmailVerification.subject`, `EmailVerificationTest`, E2E z nazwą „Wspólna Droga” |
+| E2E PL/EN: odmowa → Mailpit → publikacja i zgłoszenie | Zaimplementowane | `verification.spec.ts` |
+| Telefon ukryty flagą, domyślnie wyłączony | Zaimplementowane | `Features`, `PhoneVerificationDisabledTest`, `preferences.spec.ts` |
+| Preferencje publiczne, informacja przed zapisem | Zaimplementowane | `ProfilePreferences.vue`, `preferences.spec.ts` |
+| Dawne wartości prywatne bez automatycznej publikacji | Zaimplementowane | `ProfilePreferencesTest`, `preferences.spec.ts` |
+
+Flaga „tylko do porównań” działa tylko w interfejsie; API nadal przyjmuje pole prywatne. Limit wysyłek jest w pamięci, więc restart backendu go zeruje.
+
+### Sprawdzenia techniczne
+
+**Uruchomione 23 XII** (porty i bazy osobne od odbioru): backend 100/100, typecheck i build, nowe E2E 6/6, dotychczasowe 15/15, z tego 6 dopiero w powtórce (przyczyny w STATUS.md). Główna ścieżka przeszła też w Chromium skryptem, PL 1100 px i EN 390 px.
+
+**Nie uruchomiono:** `scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, ściągacz `testerB0`. Plan próby przed odbiorem, jeśli autor o nią poprosi: start na innej bazie i portach, drugi start (seed nie może niczego zmienić), Ctrl+C (porty 8100, 3170 i 3196 wolne, kontenery działają), kroki ściągacza w Chromium.
+
+### Środowisko
+
+Uruchom Docker Desktop, potem w katalogu projektu:
+
+```sh
+./scripts/odbior-b0.sh
+```
+
+Skrypt uruchamia PostgreSQL i Mailpit, tworzy bazę `travel_buddy_b0_manual_1223` (gdy jej nie ma), buduje frontend, startuje backend 8100 i frontend 3170, zakłada konta i wyprawy oraz uruchamia ściągacz 3196. Kończy komunikatem „GOTOWE.”. Przy błędzie podaje przyczynę i plik logu z `../odbior-narzedzia/testerB0/logs`.
+
+- Ściągacz: **http://localhost:3196**. Aplikacja: http://localhost:3170. Mailpit: http://localhost:8025.
+- Ctrl+C zatrzymuje backend, frontend i ściągacz. Baza i kontenery zostają.
+- Ponowny start zachowuje postęp: `SKIP_BUILD=1 ./scripts/odbior-b0.sh`. Zeruje tylko limity trzymane w pamięci.
+- Nazwa produktu w odbiorze to „Wspólna Droga”, żeby każde pozostałe „Travel Buddy” było widoczne. Wymóg potwierdzenia e-maila jest włączony, Google wyłączone, obie flagi funkcji wyłączone.
+- Hasło wszystkich kont: `OdbiorB0-Haslo-Testowe!` (fikcyjne).
+
+| Konto | E-mail | Stan początkowy |
+| --- | --- | --- |
+| V WiktorB0 | `odbiorb0-v@example.test` | Potwierdzony. Otwarte wyprawy „Odbiór B0 Tatry” i „Odbiór B0 Porto walk” |
+| U UlaB0 | `odbiorb0-u@example.test` | Niepotwierdzona, bez preferencji. Szkic „Odbiór B0 Beskidy (szkic Uli)” |
+| W WeraB0 | `odbiorb0-w@example.test` | Niepotwierdzona, do prób limitu |
+| P PolaB0 | `odbiorb0-p@example.test` | Tempo i doświadczenie publiczne; wydatki i motywacje dawniej „tylko do porównań” |
+| E EmmaB0 | `odbiorb0-en@example.test` | EN, niepotwierdzona. Szkic „Odbiór B0 Lake walk draft”; wielkość grupy dawniej „tylko do porównań” |
+| N | `odbiorb0-nowy@example.test` | Rejestruje autor w kroku 01.1 |
+
+### Instrukcja dla autora
+
+Klikasz według ściągacza (42 kroki, przycisk „Wyskakujące okno”). Uwagi zapisują się do `../odbior-narzedzia/testerB0/uwagi-b0.md`. Okna: osobne profile Chrome **U**, **W** i **P** (W i P mogą być kolejno w jednym), incognito **N**, potem **G**, oraz osobne okno **E**. Link z Mailpit otwieraj w oknie tej samej osoby.
+
+| ID | Cel użytkownika | Początek | Kroki (skrót; pełne napisy w ściągaczu) | Oczekiwany wynik |
+| --- | --- | --- | --- | --- |
+| 80.1–80.2 | Widzę nazwę produktu i wiem, co aplikacja zapisuje | G | Strona główna, regulamin, logowanie, polityka, PL i EN | Wszędzie „Wspólna Droga”; polityka opisuje publiczne preferencje i nie wspomina o potwierdzeniu telefonu |
+| 01.1–01.3 | Po rejestracji wiem, co z adresem | N, `/register` | Rejestracja → „Moje konto” → „Adres e-mail” | Brak potwierdzenia, przycisk, „3 z 3”; nic o potwierdzaniu telefonu |
+| 02.1–02.8 | Mimo odmowy szybko publikuję i zgłaszam się | U | Zgłoszenie i publikacja → baner → „Wyślij link potwierdzający” → Mailpit → powrót → ponowienie | Baner z licznikiem, temat „Wspólna Droga: potwierdź adres e-mail”, baner sam zmienia się na potwierdzony, obie akcje się udają |
+| 03.1–03.6 | Zamawiam link kilka razy | W | 3 wysyłki, odświeżenie, najstarszy link, najnowszy dwa razy | Przycisk zablokowany z odliczaniem, działa tylko najnowszy link i tylko raz |
+| 04.1–04.2 | Oceniam wiarygodność osoby | G | Profil Uli i Poli | Data dołączenia u obu, etykieta tylko u Uli, bez adresu i telefonu |
+| 05.1–05.5 | Pokazuję, jak podróżuję | U + G | Wstęp → trzy pola → „Zapisz” → profil → wyczyszczenie | Przed zapisem wiadomo, że pola są publiczne; na profilu są tylko wypełnione |
+| 06.1–06.6 | Decyduję o dawnych prywatnych odpowiedziach | P + G | Zmiana bez zgody → zgoda → usunięcie i nowa odpowiedź | Nic nie staje się publiczne bez „Pokaż ją na moim profilu publicznym” |
+| 07.1–07.5 | To samo po angielsku i na telefonie | E, G, 390 px | Baner, link, publikacja, preferencje, profil, błędny link | Teksty EN, bez poziomego przewijania |
+| D-1, D-2, UX | Decyzje i ocena | — | Wymóg w dev, temat e-maila moderacji, pięć pytań o UX | Odpowiedzi autora |
+
+**Uwagi autora:** w ściągaczu przy każdym kroku; „✘ Problem” wymaga opisu. Gdy brakuje warunku wstępnego, wpisz „pominięto: …”.
+
+**Miejsce zatrzymania.** Po ostatnim kroku kliknij „Zapisz uwagi do pliku” i napisz „przeczytaj uwagi” albo potwierdź odbiór. Etap B1 nie czeka na ten odbiór.

@@ -1,6 +1,6 @@
 # Plan do wersji beta — Travel Buddy
 
-Wersja 1.0 — 21 grudnia 2026. Podstawa: tabela „Zakres pierwszego wydania” (uzgodniona z autorem 21 XII), `PLAN.md` 1.2, `PLAN-8.md` 1.2, `FEATURES.md`, `STATUS.md` i kod (migracje V1–V26).
+Wersja 1.1 — 22 grudnia 2026. Podstawa: tabela „Zakres pierwszego wydania” (uzgodniona z autorem 21 XII), `PLAN.md` 1.2, `PLAN-8.md` 1.2, `FEATURES.md`, `STATUS.md` i kod (migracje V1–V26).
 
 ## 0. Jak korzystać z tego planu
 
@@ -10,14 +10,13 @@ Wersja 1.0 — 21 grudnia 2026. Podstawa: tabela „Zakres pierwszego wydania”
 
 ### 0.1. Cykl jednego etapu
 
-Każdy etap przechodzi te same kroki. Następny etap zaczyna się dopiero po odbiorze poprzedniego przez autora.
+Każdy etap przechodzi kroki 1–4. Następny etap może się zacząć, gdy poprzedni jest zaimplementowany i zweryfikowany technicznie. Ręczne odbiory są odłożone i połączone w jeden wspólny odbiór, najpóźniej przed B7 (decyzja autora z 23 XII 2026, `DECISIONS.md`).
 
 1. **Implementacja.** Claude Code realizuje wyłącznie wskazany etap (polecenie na końcu etapu).
 2. **Testy automatyczne.** Backend: `@QuarkusTest` na PostgreSQL. Frontend: `npm run typecheck`, `npm run build`, Playwright PL/EN dla nowych przepływów. Słowniki PL i EN mają identyczny zestaw kluczy.
 3. **Weryfikacja przez Claude Code.** Próba w prawdziwej przeglądarce na lokalnym frontendzie, backendzie i PostgreSQL, według `docs/INSTRUKCJE-ODBIORU.md` („Próba funkcjonalna przed odbiorem autora”). Do tego kontrola prywatności: anonimowy HTML, payload SSR, publiczne DTO i logi nie zawierają prywatnych danych.
-4. **Przygotowanie ręcznego odbioru.** Skill `/odbior-etapu <etap>` zapisuje w `docs/ACCEPTANCE.md` instrukcję klikania, opartą na scenariuszach z sekcji „Odbiór ręczny” danego etapu.
-5. **Odbiór autora.** Autor przechodzi scenariusze i zgłasza uwagi albo potwierdza odbiór.
-6. **Zamknięcie.** Aktualizacja `STATUS.md`, `FEATURES.md`, `DECISIONS.md`, README (jeśli zmieniły się polecenia) i tabeli statusów w części 1 tego pliku (`Brak` → `Gotowe`).
+4. **Zamknięcie implementacji.** Aktualizacja `STATUS.md`, `FEATURES.md`, `DECISIONS.md`, README (jeśli zmieniły się polecenia) i tabeli statusów w części 1 tego pliku (`Brak` → `Gotowe` z dopiskiem *(odbiór odłożony)*). Krótkie scenariusze ręczne trafiają do sekcji „Odłożone odbiory” w `docs/ACCEPTANCE.md`.
+5. **Wspólny odbiór autora, najpóźniej przed B7.** Na polecenie autora powstaje jeden ściągacz dla wszystkich odłożonych etapów. Autor zgłasza uwagi albo potwierdza odbiór; dopiero wtedy znika dopisek *(odbiór odłożony)*.
 
 ### 0.2. Polecenie bazowe dla Claude Code
 
@@ -31,11 +30,12 @@ i to, co już istnieje w kodzie. Nie dodawaj funkcji z kolejnych etapów.
 Dodaj migracje Flyway i testy zachowań. Uruchom sprawdzenia; nie deklaruj testów,
 których nie uruchomiłeś. Przejdź główną ścieżkę etapu w przeglądarce (PL i EN).
 Zaktualizuj README, DECISIONS.md, STATUS.md i FEATURES.md.
-Zakończ listą zmian, wynikami testów, instrukcją ręcznej weryfikacji i ograniczeniami.
+Dopisz krótkie scenariusze do „Odłożonych odbiorów” w docs/ACCEPTANCE.md.
+Zakończ listą zmian, wynikami testów i ograniczeniami.
 Bez automatycznego commita, pushowania i wdrożenia.
 ```
 
-Po zakończeniu implementacji: `/odbior-etapu <ETAP>`.
+Skill `/odbior-etapu` uruchamiamy dopiero dla wspólnego odbioru, na polecenie autora.
 
 ### 0.3. Zasady wspólne (skrót z PLAN-8 §4 i AGENTS.md)
 
@@ -51,7 +51,7 @@ Po zakończeniu implementacji: `/odbior-etapu <ETAP>`.
 
 ## 1. Stan funkcji
 
-`Gotowe` oznacza, że kod istnieje. Pozycje oznaczone *(DRAFT)* mają kod, ale czekają na odbiór autora w etapie B0.
+`Gotowe` oznacza, że kod istnieje. Pozycje oznaczone *(odbiór odłożony)* mają kod i są zweryfikowane technicznie, ale czekają na wspólny ręczny odbiór autora przed B7. *(DRAFT, ukryte)* oznacza kod wyłączony flagą.
 
 ### 1.1. Niezbędne do wypuszczenia aplikacji — podstawowe funkcje
 
@@ -99,8 +99,9 @@ Po zakończeniu implementacji: `/odbior-etapu <ETAP>`.
 | Jako użytkownik mogę usunąć konto, a moje dane są usuwane zgodnie z zasadami retencji | Gotowe | — |
 | Jako użytkownik mogę przeczytać regulamin, politykę prywatności i politykę cookies | Gotowe | — |
 | Jako użytkownik mogę korzystać z aplikacji po polsku albo po angielsku | Gotowe | — |
-| Jako użytkownik muszę potwierdzić e-mail, zanim opublikuję wyprawę albo się na nią zgłoszę | Gotowe *(DRAFT)* | B0 |
-| Jako użytkownik widzę na profilu innej osoby, od kiedy jest na platformie i czy potwierdziła e-mail | Gotowe *(DRAFT)* | B0 |
+| Jako użytkownik muszę potwierdzić e-mail, zanim opublikuję wyprawę albo się na nią zgłoszę | Gotowe *(odbiór odłożony)* | B0 |
+| Jako użytkownik widzę na profilu innej osoby, od kiedy jest na platformie i czy potwierdziła e-mail | Gotowe *(odbiór odłożony)* | B0 |
+| Jako użytkownik mogę opisać w profilu, jak podróżuję (opcjonalne pola, widoczne publicznie) | Gotowe *(odbiór odłożony)* | B0 |
 | Jako zablokowany użytkownik mogę odwołać się od blokady konta | Brak | B4 |
 
 ### 1.3. Do wdrożenia później
@@ -163,21 +164,30 @@ Szacunki są orientacyjne i obejmują implementację oraz weryfikację techniczn
    - poprawna odmiana nazwy produktu w temacie e-maila;
    - E2E PL/EN: odmowa publikacji i zgłoszenia → link z Mailpit → powodzenie obu akcji.
 4. **8A2** (potwierdzenie telefonu) — funkcja odłożona na później. Ukryj ją za flagą konfiguracyjną (np. `app.features.phone-verification=false` w backendzie i odpowiednik w Nuxt), wyłączoną domyślnie. Endpointy przy wyłączonej fladze zwracają 404, a sekcja w ustawieniach i etykieta na profilu się nie pokazują. Kod i migracja V24 zostają.
-5. **8B cz. 1** (preferencje „Jak podróżuję”) — decyzja autora (patrz §4, D-1). Do czasu decyzji preferencje pozostają w kodzie bez zmian.
+5. **8B cz. 1** (preferencje „Jak podróżuję”) — zostają na start, z ukrytą opcją „tylko do porównań” (decyzja D-1, 22 XII 2026):
+   - edytor profilu nie pokazuje przełącznika „Publiczne / Tylko do porównań”. Sekcja jasno informuje, że wypełnione pola są widoczne na profilu publicznym, a wszystkie są opcjonalne;
+   - pole wypełnione i zapisane w tym edytorze trafia do `public_preferences`, wyczyszczone z niego znika;
+   - wartości zapisane wcześniej jako „tylko do porównań” nie stają się publiczne po cichu: bez migracji zmieniającej widoczność, a edytor oznacza takie pola i publikuje je dopiero po wyraźnym potwierdzeniu użytkownika;
+   - model danych i API z widocznością per pole zostają bez zmian. Przełącznik jest za flagą (np. `app.features.compare-only-preferences=false`) i wraca w P7;
+   - polityka prywatności PL/EN opisuje stan faktyczny na start.
 
 **Poza zakresem.** Nowe funkcje.
 
-**Testy.** Istniejące testy backendu i frontendu przechodzą. Nowe: E2E 8A1, test flagi telefonu (wyłączona → 404 i brak UI; włączona → dotychczasowe zachowanie).
+**Testy.** Istniejące testy backendu i frontendu przechodzą. Nowe: E2E 8A1, test flagi telefonu (wyłączona → 404 i brak UI; włączona → dotychczasowe zachowanie). Preferencje: zapisane pole widać na profilu publicznym, wyczyszczone znika, wcześniejsza wartość „tylko do porównań” nie pojawia się w publicznym DTO ani HTML bez potwierdzenia, przełącznika nie widać przy wyłączonej fladze.
 
-**Odbiór ręczny.** Scenariusze 8.0 i 8A1 z `ACCEPTANCE.md`, uzupełnione o baner przy odmowie i temat e-maila. Dodatkowo: na koncie i profilu nie widać nic o telefonie.
+**Odbiór ręczny.** Scenariusze 8.0 i 8A1 z `ACCEPTANCE.md`, uzupełnione o baner przy odmowie i temat e-maila. Dodatkowo: na koncie i profilu nie widać nic o telefonie. Preferencje: wypełnienie kilku pól „Jak podróżuję”, podgląd profilu z drugiego konta, wyczyszczenie pola; czy przed zapisem jest jasne, że te dane zobaczą inni?
 
-**DoD.** 8.0 i 8A1 odebrane, telefon ukryty, decyzje zapisane w `DECISIONS.md`.
+**DoD.** 8.0, 8A1 i 8B cz. 1 zaimplementowane i zweryfikowane technicznie, telefon i opcja „tylko do porównań” ukryte, decyzje zapisane w `DECISIONS.md`.
+
+**Stan (23 XII 2026):** zaimplementowany, ręczny odbiór odłożony.
 
 ```text
 Wykonaj etap B0 z docs/PLAN-BETA.md: zapisz decyzję o starcie bety w DECISIONS.md,
 dokończ luki 8A1 (baner z przyciskiem i licznikiem przy EMAIL_NOT_VERIFIED,
 odmiana nazwy w temacie e-maila, E2E PL/EN), ukryj potwierdzenie telefonu za flagą
-wyłączoną domyślnie. Nie zmieniaj preferencji 8B cz. 1.
+wyłączoną domyślnie. Preferencje „Jak podróżuję” (8B cz. 1) zostaw, ale ukryj za
+flagą opcję „tylko do porównań”: wypełnione pola są publiczne i UI o tym informuje,
+a wcześniejsze wartości prywatne nie stają się publiczne bez potwierdzenia.
 ```
 
 ### Etap B1 — Powiadomienia o zgłoszeniach
@@ -371,6 +381,8 @@ ze zbiorczym powiadomieniem. Testy z kontrolowanym zegarem. Model kontaktów bez
 
 **Cel.** Sprawdzić całość tak, jak zobaczy ją pierwszy użytkownik.
 
+**Warunek startu.** Zakończony wspólny odbiór etapów z sekcji „Odłożone odbiory” w `ACCEPTANCE.md`.
+
 **Zakres.**
 - Regresja całej głównej ścieżki E2E PL/EN na świeżej bazie: rejestracja → potwierdzenie e-maila → profil i kontakty → utworzenie i publikacja wyprawy → wyszukanie wyprawy i profilu → zgłoszenie → powiadomienia → akceptacja z terminem → umowa podróży → potwierdzenie → kontakty w grupie → propozycja zmiany i nowa wersja umowy → rezygnacja → usunięcie konta.
 - Moderacja: zgłoszenie, ukrycie wyprawy, blokada, odwołanie, odblokowanie.
@@ -425,7 +437,7 @@ Opis skrócony. Przed rozpoczęciem każdego etapu P Claude Code rozpisuje go w 
 | P4 | Odbyte podróże na profilu: dodawane samodzielnie (także sprzed aplikacji) i odbyte przez aplikację, wyróżnione | nowe; zakończenie wyjazdu z P3 | P3 |
 | P5 | Opinie po wyjeździe: potwierdzenie wspólnej podróży, opinie obu osób ujawniane jednocześnie, jednorazowa odpowiedź | PLAN-8 §12 (8F) | P3 |
 | P6 | Potwierdzenie ostatecznego składu; lista oczekujących i rezerwowa, szukanie wypraw potrzebujących zastępstwa; przekazanie roli organizatora; historia wszystkich rezygnacji z oznaczeniem późnych | PLAN-8 §10 (8D2) bez głosowania nad zastępcą i przy spadku poniżej minimum | B6, P1 |
-| P7 | Kompatybilność z innym użytkownikiem pod względem stylu podróżowania | PLAN-8 §13 (8G), uproszczone | decyzja D-1 |
+| P7 | Kompatybilność z innym użytkownikiem pod względem stylu podróżowania | PLAN-8 §13 (8G), uproszczone; wraca opcja „tylko do porównań” ukryta w B0 | B0 |
 | P8 | Kosztorys z wariantami i kosztem na osobę; prywatne przygotowania; wbudowany kalkulator rozliczeń (kto ile zapłacił, kto komu oddaje, przypomnienia), bez integracji ze Splitwise | PLAN-8 §14 (8H1, 8H2) | B5 |
 | P9 | Lista marzeń, dostępność, kompletność profilu | PLAN-8 §7 (8B cz. 3) bez krajów odwiedzonych (są w P4) | — |
 
@@ -439,7 +451,7 @@ Opis skrócony. Przed rozpoczęciem każdego etapu P Claude Code rozpisuje go w 
 
 | ID | Pytanie | Propozycja | Kiedy potrzebna |
 | --- | --- | --- | --- |
-| D-1 | Co z preferencjami „Jak podróżuję” (8B cz. 1, DRAFT)? Nie ma ich w tabeli, a kompatybilność (P7) będzie ich potrzebować. | Zostawić w kodzie i odebrać w B0, albo ukryć flagą do P7. | B0 |
+| D-1 | Co z preferencjami „Jak podróżuję” (8B cz. 1, DRAFT)? | **Podjęta 22 XII 2026:** zostają na start, opcja „tylko do porównań” ukryta do P7. | — |
 | D-2 | Reguły usuwania wyprawy (B2): czy wyprawę z oczekującymi zgłoszeniami można usunąć od razu? | Tak, z automatycznym odrzuceniem i e-mailem do zgłaszających. Bez przyjętych uczestników. | B2 |
 | D-3 | Czy przed betą potrzebne jest wyłączanie e-maili o zgłoszeniach w ustawieniach? | Nie — to e-maile transakcyjne. Wyłączanie dodać razem z powiadomieniami o pasujących wyprawach. | B1 |
 | D-4 | Czy wyszukiwarka profili ma być dostępna dla gości? | Nie, tylko dla zalogowanych. | B3 |

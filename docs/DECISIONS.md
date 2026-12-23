@@ -617,3 +617,26 @@ Przyjęte według R: telefon opcjonalny (K1), bez płci (K2), jedno opcjonalne z
 
 Szacunek etapu 8 po decyzjach: 274–402 h. Istniejąca implementacja (1–7B, 8.0, 8A1, 8A2, 8B cz. 1) nie wymaga zmian przed kolejnymi podetapami.
 
+## 23 grudnia 2026 — start bety po etapach B0–B8 (PLAN-BETA)
+
+Zamknięta beta startuje po etapach B0–B8 z `docs/PLAN-BETA.md`, a nie po odbiorze całego 8A–8H, jak zakładał `PLAN.md` (etap 9). `PLAN-BETA.md` jest nadrzędny wobec `PLAN.md` i `PLAN-8.md` w sprawie zakresu i kolejności prac. Tamte dokumenty pozostają źródłem szczegółów technicznych (model, reguły, testy). Funkcje spoza B0–B8 wchodzą po starcie (etapy P w części 3 PLAN-BETA). Zasada „następny etap dopiero po odbiorze poprzedniego” została tego samego dnia zastąpiona decyzją o odłożonych odbiorach (niżej).
+
+## 23 grudnia 2026 — etap B0: flagi, baner potwierdzenia e-maila, publiczne preferencje
+
+**Flagi funkcji.** Kod gotowy, ale niewchodzący do startu, jest ukryty flagą wyłączoną domyślnie, bez usuwania kodu i migracji. `app.features.phone-verification` (`APP_FEATURES_PHONE_VERIFICATION`) w backendzie i `NUXT_PUBLIC_FEATURES_PHONE_VERIFICATION` we frontendzie włącza się razem. Backend jest źródłem prawdy: przy wyłączonej fladze trzy endpointy telefonu zwracają `404 NOT_FOUND`, `phoneLast2` jest puste, a etykieta `PHONE` znika z publicznych DTO także u osób, które potwierdziły numer wcześniej. Ich wiersze w `phone_verifications` zostają i znikają z kontem. Frontend ukrywa sekcję na koncie i akapit `legal.phone` w polityce.
+
+**Preferencje „Jak podróżuję” (D-1 z PLAN-BETA).** Zostają na start, a każde wypełnione pole jest publiczne. Przełącznik „publiczne / tylko do porównań” ukrywa flaga `NUXT_PUBLIC_FEATURES_COMPARE_ONLY_PREFERENCES`. Istnieje tylko we frontendzie, bo model danych i API z widocznością per pole się nie zmieniły i backend nie miałby czego sprawdzać. Zastępuje to na czas bety regułę „domyślnie niejawne” z 8 XII: decyduje edytor, który wysyła w `publicPreferences` wszystkie wypełnione pola.
+
+**Wcześniejsze wartości prywatne.** Bez migracji widoczności. Pole, które przy wczytaniu ma wartość, a nie jest na liście publicznej, edytor oznacza jako niepubliczne i publikuje dopiero po zaznaczeniu „Pokaż ją na moim profilu publicznym”. Sama zmiana wartości takiego pola nie jest potwierdzeniem. Po wyczyszczeniu i zapisaniu pole traci to oznaczenie i kolejna odpowiedź jest publiczna jak każda inna. Przed włączeniem flagi w P7 trzeba ponownie zmienić akapit `legal.preferences`, bo opisuje on stan na start.
+
+**Baner przy `EMAIL_NOT_VERIFIED`.** Odmowa publikacji lub zgłoszenia pokazuje baner z przyciskiem wysyłki, licznikiem i linkiem do konta; ten sam komponent działa na koncie. Licznik pochodzi z serwera: `GET /me/email-verification` i odpowiedź `202` na wysyłkę zwracają `limit`, `remaining` i `retryAfterSeconds`. Odczyt nie zużywa próby. Po trzeciej wysyłce przycisk jest zablokowany do końca okna godzinnego, z odliczaniem. Limit nadal żyje w pamięci procesu, więc restart backendu go zeruje. Po powrocie na kartę baner sprawdza, czy adres został potwierdzony w innej karcie.
+
+**Temat e-maila.** Nazwa produktu jest konfigurowalna, więc kod nie może jej odmienić. Polski temat ma formę „{nazwa}: potwierdź adres e-mail”, z nazwą w mianowniku. Temat angielski bez zmian.
+
+**Proxy Nuxta.** `server/api/v1/[...path].ts` przepuszcza tylko wymienione ścieżki. Endpointów 8A1 i 8A2 nigdy na niej nie było, więc wysyłka i potwierdzenie linku z przeglądarki kończyły się 404, mimo zielonych testów backendu. B0 dodaje je do listy. Każdy nowy endpoint wymaga dopisania do tej listy i przejścia w przeglądarce albo E2E.
+
+## 23 grudnia 2026 — ręczne odbiory odłożone do wspólnego odbioru
+
+Decyzja autora: ręczny odbiór B0 jest odłożony. Odbiory B0 i kolejnych etapów połączymy w jeden wspólny ściągacz, najpóźniej przed B7. Etap może się zacząć, gdy poprzedni jest zaimplementowany i zweryfikowany technicznie; odbiór autora nie jest już warunkiem.
+
+Etap bez odbioru ma status „zaimplementowany, ręczny odbiór odłożony” i nie jest oznaczany jako odebrany. Lista tego, co zostało do sprawdzenia, jest w `ACCEPTANCE.md`, sekcja „Odłożone odbiory”. Osobnych seedów, ściągaczy i środowisk dla pojedynczych etapów nie przygotowujemy. Narzędzia B0 (`scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, `../odbior-narzedzia/testerB0`) zostają jako materiał do wspólnego odbioru; nie były jeszcze uruchomione.

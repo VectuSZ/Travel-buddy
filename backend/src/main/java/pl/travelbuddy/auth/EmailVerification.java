@@ -15,7 +15,10 @@ import java.util.UUID;
 @ApplicationScoped
 public class EmailVerification {
  static final String PURPOSE = "EMAIL_VERIFY";
+ public static final int SEND_LIMIT = 3;
+ static final Duration SEND_WINDOW = Duration.ofHours(1);
  @Inject Mailer mailer;
+ @Inject RateLimiter limiter;
  @Inject DataClock clock;
  @ConfigProperty(name = "auth.frontend-url") String frontendUrl;
  @ConfigProperty(name = "app.name") String appName;
@@ -29,7 +32,16 @@ public class EmailVerification {
   if (required && user.emailVerifiedAt == null) throw new AuthProblem(403, "EMAIL_NOT_VERIFIED");
  }
 
+ /** State for the resend button and its limit counter; retryAfterSeconds is 0 while a link can still be sent. */
+ public record Status(boolean verified, boolean required, int limit, int remaining, long retryAfterSeconds) {}
+ private static String limitKey(User user) { return "verify-request:" + user.id; }
+ public Status status(User user) {
+  var usage = limiter.usage(limitKey(user), SEND_LIMIT);
+  return new Status(user.emailVerifiedAt != null, required, SEND_LIMIT, usage.remaining(), usage.remaining() > 0 ? 0 : usage.resetSeconds());
+ }
+
  @Transactional public void request(User session) {
+  limiter.check(limitKey(session), SEND_LIMIT, SEND_WINDOW);
   User user = User.findById(session.id, LockModeType.PESSIMISTIC_WRITE);
   if (user == null || !"ACTIVE".equals(user.status)) throw new AuthProblem(401, "UNAUTHENTICATED");
   User.getEntityManager().refresh(user);
@@ -43,13 +55,18 @@ public class EmailVerification {
   // Fragment keeps the token out of HTTP request lines, access logs and Referer headers.
   String url = frontendUrl + (en ? "/en" : "") + "/verify-email#token=" + raw;
   try {
-   mailer.send(Mail.withText(user.email, en ? "Confirm your " + appName + " email address" : "Potwierdź adres e-mail w " + appName,
+   mailer.send(Mail.withText(user.email, subject(appName, en),
     (en ? "Open this link within 24 hours to confirm your email address. If you did not create an account, ignore this message.\n"
         : "Otwórz ten link w ciągu 24 godzin, aby potwierdzić adres e-mail. Jeśli nie zakładasz konta, zignoruj tę wiadomość.\n") + url));
   } catch (RuntimeException e) {
    org.jboss.logging.Logger.getLogger(EmailVerification.class).warn("Email verification delivery failed");
    throw new AuthProblem(503, "MAIL_UNAVAILABLE");
   }
+ }
+
+ /** The product name is configurable, so the Polish subject keeps it in the nominative instead of declining it. */
+ static String subject(String appName, boolean en) {
+  return en ? "Confirm your " + appName + " email address" : appName + ": potwierdź adres e-mail";
  }
 
  @Transactional public void confirm(String token) {

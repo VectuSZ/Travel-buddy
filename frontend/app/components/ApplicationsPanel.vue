@@ -33,7 +33,8 @@ onMounted(load)
 </script>
 <template><section><ConfirmDialog ref="confirmation"/>
 <h2 v-if="organizer">{{ t(organizer?'applications.incoming':'applications.mine') }}</h2>
-<FormNotice v-if="error" :key="notice"><p role="alert">{{ t(error==='TRIP_FULL'&&organizer?'applications.fullDecision':'applications.errors.'+(['session','PROFILE_CONTACT_REQUIRED','TRIP_FULL','ALREADY_APPLIED','TRIP_CLOSED','OWN_TRIP','CONTACT_FORBIDDEN','APPLICATION_STATE','INVALID_MESSAGE','APPLICATION_LIMIT','PROPOSAL_PENDING','EMAIL_NOT_VERIFIED'].includes(error)?error:'error')) }} <NuxtLink v-if="error==='session'" :to="path('/login')">{{ t('auth.login') }}</NuxtLink><NuxtLink v-if="error==='PROFILE_CONTACT_REQUIRED'" :to="path('/account')">{{ t('auth.account') }}</NuxtLink><NuxtLink v-if="error==='EMAIL_NOT_VERIFIED'" :to="path('/account')+'#email'">{{ t('verify.goToAccount') }}</NuxtLink></p></FormNotice>
+<EmailVerificationBanner v-if="error==='EMAIL_NOT_VERIFIED'" :key="'verify'+notice" :message="t('applications.errors.EMAIL_NOT_VERIFIED')"/>
+<FormNotice v-else-if="error" :key="notice"><p role="alert">{{ t(error==='TRIP_FULL'&&organizer?'applications.fullDecision':'applications.errors.'+(['session','PROFILE_CONTACT_REQUIRED','TRIP_FULL','ALREADY_APPLIED','TRIP_CLOSED','OWN_TRIP','CONTACT_FORBIDDEN','APPLICATION_STATE','INVALID_MESSAGE','APPLICATION_LIMIT','PROPOSAL_PENDING'].includes(error)?error:'error')) }} <NuxtLink v-if="error==='session'" :to="path('/login')">{{ t('auth.login') }}</NuxtLink><NuxtLink v-if="error==='PROFILE_CONTACT_REQUIRED'" :to="path('/account')">{{ t('auth.account') }}</NuxtLink></p></FormNotice>
 <template v-if="ready">
 <form v-if="tripId&&tripStatus==='OPEN'&&(remainingPlaces||0)>0&&!organizer&&visible.every(row=>row.retryAllowed)" @submit.prevent="action('apply')">
 <p>{{ t('applications.notice') }}</p>

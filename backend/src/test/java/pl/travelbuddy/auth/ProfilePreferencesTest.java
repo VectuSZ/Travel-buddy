@@ -56,6 +56,17 @@ class ProfilePreferencesTest {
   assertFalse(pub.contains("togetherScale"));
  }
 
+ /** B0: the editor publishes filled fields, but values stored earlier as comparison-only stay private until confirmed. */
+ @Test void clearedFieldDisappearsAndEarlierPrivateValueStaysHidden() {
+  patch(0, Map.of("preferences", Map.of("pace", "calm", "spendingLevel", "saving"), "publicPreferences", List.of())).then().statusCode(200);
+  given().get("/api/v1/profiles/" + userId).then().statusCode(200).body("preferences", anEmptyMap());
+  patch(1, Map.of("preferences", Map.of("pace", "calm", "spendingLevel", "saving", "groupSize", "two"), "publicPreferences", List.of("groupSize"))).then().statusCode(200);
+  String pub = given().get("/api/v1/profiles/" + userId).then().body("preferences.keySet()", contains("groupSize")).extract().asString();
+  assertFalse(pub.contains("calm") || pub.contains("saving"));
+  patch(2, Map.of("preferences", Map.of("pace", "calm", "spendingLevel", "saving"), "publicPreferences", List.of("pace"))).then().statusCode(200);
+  given().get("/api/v1/profiles/" + userId).then().body("preferences.keySet()", contains("pace"));
+ }
+
  @Test void invalidCodesAreRejected() {
   patch(0, Map.of()).then().statusCode(200);
   patch(1, Map.of("preferences", Map.of("pace", "fast"))).then().statusCode(400).body("code", is("INVALID_PREFERENCE_PACE"));

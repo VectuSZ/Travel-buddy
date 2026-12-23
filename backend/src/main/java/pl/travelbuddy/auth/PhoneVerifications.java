@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import pl.travelbuddy.shared.Features;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -92,8 +93,9 @@ public class PhoneVerifications {
 
  @Transactional public void remove(User session) { PhoneVerification.deleteById(session.id); }
 
- /** Last two digits of the confirmed number, or null; never the full number. */
+ /** Last two digits of the confirmed number, or null; never the full number. Hidden together with the feature. */
  public static String verifiedLast2(UUID user) {
+  if (!Features.enabled(Features.PHONE_VERIFICATION)) return null;
   PhoneVerification v = PhoneVerification.findById(user);
   return v == null || v.verifiedAt == null ? null : v.verifiedLast2;
  }

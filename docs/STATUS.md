@@ -1,5 +1,20 @@
 # Status projektu
 
+## 23 grudnia 2026 — etap B0 zaimplementowany, ręczny odbiór odłożony
+
+Beta startuje po etapach B0–B8 z [PLAN-BETA.md](PLAN-BETA.md), a nie po całym 8A–8H (DECISIONS.md). **Etap B0** (z 8.0, 8A1 i 8B cz. 1) jest zaimplementowany i zweryfikowany technicznie, ale nieodebrany: autor odłożył ręczny odbiór do wspólnego odbioru przed B7. Bez nowych migracji (schemat pozostaje na V26).
+
+- **8A1:** odmowa publikacji lub zgłoszenia pokazuje baner z przyciskiem wysyłki i licznikiem limitu, a po trzeciej wysyłce odliczanie. Polski temat e-maila: „{nazwa}: potwierdź adres e-mail”. Nowy `GET /api/v1/me/email-verification`.
+- **Naprawiony błąd 8A1/8A2:** proxy Nuxta odrzucało endpointy potwierdzenia e-maila i telefonu (404), więc z przeglądarki nie dało się wysłać ani potwierdzić linku. Wykryły to dopiero nowe E2E.
+- **8A2:** ukryte flagą wyłączoną domyślnie (API 404, brak sekcji, etykiety i akapitu w polityce). Dane i V24 zostają.
+- **8B cz. 1:** wypełnione pola są publiczne i edytor o tym informuje. Przełącznik „tylko do porównań” ukryty flagą. Wcześniejsze wartości prywatne są oznaczone i publikowane dopiero po potwierdzeniu.
+
+**Wyniki (macOS, Docker Postgres 17.6):** backend 100/100 na nowej bazie, `npm run typecheck` i `npm run build` zaliczone, słowniki PL/EN 527/527. E2E na zbudowanym Nuxt, świeże bazy `travel_buddy_b0_e2e_*_1223`: nowe `verification.spec.ts` 4/4 (z nazwą „Wspólna Droga”) i `preferences.spec.ts` 2/2, dotychczasowe testy 15/15. Sześć z nich przeszło dopiero w powtórce: auth EN, trips PL i EN przy przeciążonym komputerze; paginacja wyszukiwarki przez wyścig w samym teście (czyta adres zaraz po kliknięciu „Następna”, nie poprawiono); deletion-relations bez wymaganego `-Dprivacy.cleanup-interval=5s`; moderation na spakowanym JAR-ze, w którym symulator Turnstile celowo nie działa (przeszedł na `quarkus:dev`). Próba w Chromium PL (1100 px) i EN (390 px): baner, limit, oznaczone pole, konto bez telefonu; osobno z włączonymi flagami: pełny przepływ telefonu i 11 przełączników widoczności.
+
+**Narzędzia odbioru (zachowane, nieuruchomione):** `scripts/odbior-b0.sh` (całe środowisko jednym poleceniem), `scripts/seed-stageb0.mjs` (5 kont, 4 wyprawy), ściągacz `../odbior-narzedzia/testerB0` (port 3196, 42 kroki), baza `travel_buddy_b0_manual_1223`, backend 8100, frontend 3170. Tych narzędzi jeszcze nie uruchomiono, sprawdzono je statycznie. Zastępują odbiór 8.0/8A1 z 18 XII.
+
+**Punkt wznowienia:** etap B1. Zakres odłożonego odbioru: ACCEPTANCE.md, sekcja „Odłożone odbiory”. Do decyzji przy wspólnym odbiorze: wymóg potwierdzenia e-maila w profilu dev, temat e-maila moderacji.
+
 ## 18 grudnia 2026 — przygotowany odbiór 8.0 i 8A1
 
 MVP (1–7B) odebrane (7B: 15 XII). Przygotowano ręczny odbiór DRAFT-ów **8.0** (nazwa produktu z konfiguracji, `NotificationService`, `shared.Vocabulary`, uzupełniona polityka) i **8A1** (potwierdzenie e-maila, „Na platformie od”, etykieta na profilu). Opis zakresu, ocena wymagań, plan testów T1–T4, symulacja S1–S4, środowisko i instrukcja: ACCEPTANCE.md, sekcja „Etapy 8.0 i 8A1”. Nowe narzędzia: seed `scripts/seed-stage8a1.mjs`, ściągacz `../odbior-narzedzia/tester8a1` (port 3198, 32 kroki). Środowisko: baza `travel_buddy_8a1_manual_1218`, backend 8099 z `-Dauth.email-verification.required=true` i `APP_NAME="Wspólna Droga"`, frontend 3169. **Niczego nie uruchomiono** (sprawdzono tylko składnię skryptów). Luki: brak E2E przepływu 8A1, przy odmowie jest tylko komunikat z linkiem do konta (bez banera z przyciskiem i licznikiem), temat e-maila źle odmienia nazwę. **Punkt wznowienia: autor czyta instrukcję i pisze „uruchom środowisko 8A1”, potem wykonuje odbiór w ściągaczu.**
@@ -113,15 +128,15 @@ Etapy 8A–8H rozwijają bezpieczeństwo, zaufanie, dopasowanie i organizację p
 
 | Etap | Zakres | Status |
 | --- | --- | --- |
-| 8A | Wiarygodność konta | 8A1 i 8A2 jako DRAFT; odbiór 8.0 i 8A1 przygotowany 18 XII |
-| 8B | Profile, preferencje i filtry | Część 1 jako DRAFT, części 2–3 planowane |
+| 8A | Wiarygodność konta | 8A1 w B0, ręczny odbiór odłożony; 8A2 ukryte flagą na start |
+| 8B | Profile, preferencje i filtry | Część 1 w B0 (pola publiczne), ręczny odbiór odłożony; części 2–3 po starcie bety |
 | 8C | Rozmowy i blokowanie | Planowany |
 | 8D | Potwierdzenie wspólnej podróży | Planowany |
 | 8E | Centrum bezpieczeństwa | Planowany |
 | 8F | Opinie i reputacja | Planowany |
 | 8G | Porównywanie preferencji i kandydatów | Planowany |
 | 8H | Przygotowania i kosztorys | Planowany |
-| 9 | Wdrożenie i zamknięta beta | Planowany po odbiorze etapu 8 i decyzji autora |
+| 9 | Wdrożenie i zamknięta beta | Etap B8 z PLAN-BETA, po odbiorze B0–B7 i decyzji autora |
 
 ## Archiwalne przekazanie do nowej sesji Codex — 2026-11-19
 
