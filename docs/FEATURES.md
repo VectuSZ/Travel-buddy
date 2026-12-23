@@ -7,7 +7,7 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 **Oznaczenia statusu:**
 
 - ✅ — zaimplementowane i odebrane przez autora (etapy 1–7B, MVP),
-- 🟡 — zaimplementowane i zweryfikowane technicznie, ręczny odbiór odłożony do wspólnego odbioru przed B7 (B0 z 8.0, 8A1 i 8B cz. 1); 8A2 jest dodatkowo ukryte flagą,
+- 🟡 — zaimplementowane i zweryfikowane technicznie, ręczny odbiór odłożony do wspólnego odbioru przed B7 (B0 z 8.0, 8A1 i 8B cz. 1 oraz B1); 8A2 jest dodatkowo ukryte flagą,
 - 📋 — zaplanowane, jeszcze niezaimplementowane (8A3, 8B cz. 2–3, 8C–8H, 9),
 - 💡 — backlog po etapie 8 (bez terminu),
 - ⏸ — decyzja podjęta, wdrożenie odłożone jako osobne zadanie.
@@ -224,6 +224,12 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 - Jako organizator lub uczestnik dostaję w dzwonku (PL/EN) powiadomienia o propozycjach zmian: nowa propozycja, zatwierdzona, odrzucona, anulowana, unieważniona. Dzwonek odświeża się co 30 s. Mogę oznaczyć pojedyncze powiadomienie albo wszystkie jako przeczytane.
 - E-maile transakcyjne (reset hasła, decyzje moderacji) trafiają lokalnie do Mailpit.
 
+### 🟡 Zaimplementowane w B1, ręczny odbiór odłożony
+
+- Jako organizator dostaję w dzwonku i e-mailem powiadomienie o nowym zgłoszeniu i o rezygnacji przyjętego uczestnika. Link prowadzi do zgłoszeń wyprawy.
+- Jako zgłaszający dostaję w dzwonku i e-mailem powiadomienie o przyjęciu, odrzuceniu i zamknięciu naboru przed rozpatrzeniem zgłoszenia. Link prowadzi do „Moich zgłoszeń”.
+- E-mail przychodzi w języku mojego konta i zawiera tylko tytuł wyprawy i link. Nie można go wyłączyć (D-3).
+
 ### 🟡 DRAFT (8.0)
 
 - Wspólny `NotificationService` dla przyszłych zdarzeń (idempotentny, pomija nieaktywnych odbiorców).
@@ -328,7 +334,7 @@ Wszystko w tej sekcji ma status 📋.
 
 ### 🟡 DRAFT (8.0, 8A1, 8A2, 8B cz. 1)
 
-- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, propozycje i głosowania, dane zgłaszającego, weryfikację e-maila, publiczne preferencje, limity prób i Turnstile. Akapit o telefonie pokazuje się tylko przy włączonej fladze.
+- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, e-maile o zgłoszeniach (B1), propozycje i głosowania, dane zgłaszającego, weryfikację e-maila, publiczne preferencje, limity prób i Turnstile. Akapit o telefonie pokazuje się tylko przy włączonej fladze.
 
 ### 📋 Zaplanowane
 

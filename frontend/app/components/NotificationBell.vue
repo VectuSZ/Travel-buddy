@@ -4,6 +4,13 @@ const {t,locale}=useI18n(),path=useLocalePath(),{write}=useTripApi()
 const items=ref<Item[]>([]),open=ref(false),failed=ref(false)
 const unread=computed(()=>items.value.filter(item=>item.unread).length)
 const url='/api/v1/me/notifications'
+// The notice in the query remounts the target page, so its list is fresh even when it is already open.
+function target(item:Item){
+ const query={notice:item.id}
+ if(['application_received','participant_withdrew'].includes(item.kind))return {path:path('/my-trips/applications/'+item.tripId),query}
+ if(item.kind.startsWith('application_'))return {path:path('/my-applications'),query}
+ return {path:path('/my-trips'),query,hash:'#trip-'+item.tripId}
+}
 async function load(){
  try{items.value=await $fetch<Item[]>(url,{cache:'no-store',retry:0});failed.value=false}
  catch{failed.value=true}
@@ -21,7 +28,7 @@ onUnmounted(()=>clearInterval(timer))
 <button v-if="unread" @click="mark()">{{ t('updates.readAll') }}</button>
 <p v-if="!items.length && !failed">{{ t('updates.empty') }}</p>
 <ul><li v-for="item in items" :key="item.id">
-<NuxtLink :to="{path:path('/my-trips'),query:{notice:item.id},hash:'#trip-'+item.tripId}" @click="open=false">{{ item.title }} · {{ t('updates.'+item.kind) }}</NuxtLink>
+<NuxtLink :to="target(item)" @click="open=false">{{ item.title }} · {{ t('updates.'+item.kind) }}</NuxtLink>
 <time :datetime="item.createdAt">{{ new Date(item.createdAt).toLocaleString(locale) }}</time>
 <button v-if="item.unread" @click="mark(item.id)">{{ t('updates.read') }}</button>
 </li></ul></section></template>

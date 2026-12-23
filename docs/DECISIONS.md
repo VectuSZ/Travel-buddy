@@ -640,3 +640,19 @@ Zamknięta beta startuje po etapach B0–B8 z `docs/PLAN-BETA.md`, a nie po odbi
 Decyzja autora: ręczny odbiór B0 jest odłożony. Odbiory B0 i kolejnych etapów połączymy w jeden wspólny ściągacz, najpóźniej przed B7. Etap może się zacząć, gdy poprzedni jest zaimplementowany i zweryfikowany technicznie; odbiór autora nie jest już warunkiem.
 
 Etap bez odbioru ma status „zaimplementowany, ręczny odbiór odłożony” i nie jest oznaczany jako odebrany. Lista tego, co zostało do sprawdzenia, jest w `ACCEPTANCE.md`, sekcja „Odłożone odbiory”. Osobnych seedów, ściągaczy i środowisk dla pojedynczych etapów nie przygotowujemy. Narzędzia B0 (`scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, `../odbior-narzedzia/testerB0`) zostają jako materiał do wspólnego odbioru; nie były jeszcze uruchomione.
+
+## 23 grudnia 2026 — etap B1: powiadomienia o zgłoszeniach
+
+**D-3: bez wyłączania e-maili.** E-maile o zgłoszeniach są transakcyjne, więc przed betą nie ma ustawienia, które je wyłącza. Wyłączanie wejdzie razem z powiadomieniami o pasujących wyprawach. Polityka prywatności mówi o tym wprost.
+
+**Jedno miejsce na oba kanały.** `ApplicationNotices.record` zapisuje wpis przez `NotificationService` w transakcji zmiany stanu, a e-mail wysyła po jej zatwierdzeniu. E-mail powstaje tylko wtedy, gdy powstał wpis, więc wycofana transakcja, powtórzenie i nieaktywny odbiorca nie dostają niczego. `eventKey` to id zgłoszenia. Bez migracji: `notifications.kind` jest tekstem bez listy dozwolonych wartości.
+
+**Wysyłka nie blokuje odpowiedzi.** Decyzja jest już zapisana, więc aplikacja nie czeka na serwer pocztowy. Nieudana wysyłka zostawia w logu ostrzeżenie bez adresu i nie jest ponawiana; wpis w dzwonku zostaje.
+
+**Piąty rodzaj `application_closed`.** Odrzucenie przez zamknięcie naboru ma mieć osobny tekst, więc dostało osobny rodzaj zamiast `application_rejected`. Tekst brzmi „Nabór został zamknięty…”, a nie „Organizator zamknął nabór”, bo ten sam komunikat wysyła automatyczne zamknięcie po dacie wyjazdu. `TripService.close` nie jest już statyczne.
+
+**Treść e-maila.** Temat ma formę „{nazwa}: …” w PL i EN. Treść zawiera tylko tytuł wyprawy i link, bez pseudonimu, wiadomości i kontaktów. Organizator trafia do zgłoszeń wyprawy, zgłaszający do „Moich zgłoszeń”.
+
+**Linki z dzwonka.** Kliknięcie odświeża listę także wtedy, gdy ta strona jest już otwarta. Strona zgłoszeń otwarta z e-maila bez sesji prosi o zalogowanie; wcześniej pisała, że wyprawy nie znaleziono.
+
+**Bez nowych endpointów**, więc lista w proxy Nuxta się nie zmieniła.

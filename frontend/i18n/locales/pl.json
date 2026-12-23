@@ -440,7 +440,8 @@
     "public": "Publiczne są pola profilu podróżnika, opublikowana wyprawa i lista zaakceptowanych uczestników. Każdy może otworzyć ich publiczne adresy.",
     "private": "Po akceptacji udział będzie publiczny. Organizator i zaakceptowane osoby na tej wyprawie zobaczą Twoje prywatne kontakty. Osoby przyjęte wcześniej decydują o udostępnieniu kontaktów pozostałym uczestnikom osobno. Adres logowania pozostaje prywatny.",
     "photos": "Zdjęcia: profil może mieć jedno zdjęcie, a wyprawa do pięciu. Przyjmujemy pliki JPEG, PNG i WebP do 5 MB i zapisujemy wyłącznie nową kopię JPEG (najwyżej 1600 px), bez metadanych pliku źródłowego, np. lokalizacji z aparatu. Zdjęcie ma tę samą widoczność co profil lub wyprawa: szkic widzi tylko autor, opublikowaną treść — każdy. Pliki, które przestały być używane, usuwamy automatycznie w ciągu kilku godzin, także po usunięciu wyprawy lub konta.",
-    "notifications": "Powiadomienia: dzwonek zapisuje odbiorcę, wyprawę, rodzaj zdarzenia (np. nowa propozycja zmian lub jej wynik) oraz czas utworzenia i odczytania. Widzi je tylko odbiorca. Wpisy znikają razem z kontem odbiorcy albo wyprawą, także przy jej usunięciu po upływie okresu retencji.",
+    "notifications": "Powiadomienia: dzwonek zapisuje odbiorcę, wyprawę, rodzaj zdarzenia (np. nowe zgłoszenie, decyzja organizatora lub propozycja zmian) oraz czas utworzenia i odczytania. Widzi je tylko odbiorca. Wpisy znikają razem z kontem odbiorcy albo wyprawą, także przy jej usunięciu po upływie okresu retencji.",
+    "applicationMail": "E-maile o zgłoszeniach: na adres logowania wysyłamy wiadomość o nowym zgłoszeniu i rezygnacji uczestnika (do organizatora) oraz o przyjęciu, odrzuceniu i zamknięciu naboru (do zgłaszającego). Są częścią obsługi zgłoszeń, a nie marketingiem, dlatego nie można ich osobno wyłączyć. Wiadomość zawiera tytuł wyprawy i link, bez treści zgłoszenia, pseudonimów i kontaktów. Adres e-mail odbiorcy nie jest pokazywany drugiej stronie.",
     "proposals": "Propozycje zmian: gdy wyprawa ma zaakceptowanych uczestników, proponowana treść jest widoczna dla organizatora i tych uczestników. Organizator widzi, kto już zaakceptował aktywną propozycję. Historię oddanych decyzji (akceptacja albo odrzucenie, z datą) przechowujemy razem z wyprawą; usuwamy ją wraz z wyprawą lub kontem głosującej osoby.",
     "reporter": "Dane zgłaszającego: przy zgłoszeniu bez konta podajesz imię lub pseudonim i adres e-mail, a zalogowane zgłoszenie wiąże się z kontem. Służą do rozpatrzenia sprawy i wysłania informacji o decyzji. Nie przekazujemy ich osobie ani autorowi zgłoszonej treści. Okres przechowywania opisuje sekcja o retencji.",
     "deletion": "W ustawieniach konta potwierdź hasło lub tożsamość Google i wybierz usunięcie. Wszystkie sesje tracą dostęp, profil i wyprawy znikają publicznie. Zadanie w działającej aplikacji usuwa konto, kontakty, identyfikatory, tokeny, własne wyprawy i powiązane zgłoszenia wraz z wiadomościami. Po błędzie zadanie zostaje ponowione.",
@@ -471,7 +472,12 @@
     "approved": "Grupa zaakceptowała propozycję",
     "declined": "Propozycja odrzucona",
     "cancelled": "Propozycja anulowana",
-    "invalidated": "Propozycja utraciła ważność"
+    "invalidated": "Propozycja utraciła ważność",
+    "application_received": "Nowe zgłoszenie na wyprawę",
+    "application_accepted": "Organizator przyjął Twoje zgłoszenie",
+    "application_rejected": "Organizator odrzucił Twoje zgłoszenie",
+    "application_closed": "Nabór został zamknięty przed rozpatrzeniem Twojego zgłoszenia",
+    "participant_withdrew": "Uczestnik zrezygnował z wyprawy"
   },
   "trust": {
     "memberSince": "Na platformie od: {date}",

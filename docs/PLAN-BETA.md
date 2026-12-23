@@ -79,10 +79,10 @@ Skill `/odbior-etapu` uruchamiamy dopiero dla wspólnego odbioru, na polecenie a
 | Jako przyjęty uczestnik widzę listę osób w grupie i kontakty organizatora; kontakty innego uczestnika widzę, gdy oboje zgodziliśmy się na wymianę kontaktów w grupie | Gotowe | — |
 | Jako uczestnik widzę „umowę podróży”: aktualne ustalenia wyjazdu i historię ich zmian | Brak | B5 |
 | Jako przyjęty uczestnik jestem najpierw „zainteresowany”, a do terminu organizatora potwierdzam udział i staję się „potwierdzony” | Brak | B6 |
-| Jako organizator dostaję powiadomienie (w dzwonku i e-mailem) o nowym zgłoszeniu | Brak | B1 |
-| Jako użytkownik dostaję powiadomienie o przyjęciu mojego zgłoszenia | Brak | B1 |
-| Jako użytkownik dostaję powiadomienie o odrzuceniu zgłoszenia, także automatycznym przy zamknięciu naboru | Brak | B1 |
-| Jako organizator dostaję powiadomienie, gdy uczestnik zrezygnuje z wyprawy | Brak | B1 |
+| Jako organizator dostaję powiadomienie (w dzwonku i e-mailem) o nowym zgłoszeniu | Gotowe *(odbiór odłożony)* | B1 |
+| Jako użytkownik dostaję powiadomienie o przyjęciu mojego zgłoszenia | Gotowe *(odbiór odłożony)* | B1 |
+| Jako użytkownik dostaję powiadomienie o odrzuceniu zgłoszenia, także automatycznym przy zamknięciu naboru | Gotowe *(odbiór odłożony)* | B1 |
+| Jako organizator dostaję powiadomienie, gdy uczestnik zrezygnuje z wyprawy | Gotowe *(odbiór odłożony)* | B1 |
 
 ### 1.2. Niezbędne do wypuszczenia aplikacji — pozostałe funkcje
 
@@ -216,6 +216,8 @@ a wcześniejsze wartości prywatne nie stają się publiczne bez potwierdzenia.
 **Odbiór ręczny.** Dwa okna (organizator i podróżnik), Mailpit w trzeciej karcie. Scenariusze: nowe zgłoszenie, przyjęcie, odrzucenie, zamknięcie naboru z oczekującym zgłoszeniem, rezygnacja. Przy każdym: czy autor rozumie treść powiadomienia i czy link prowadzi we właściwe miejsce.
 
 **DoD.** Cztery historyjki działają w dzwonku i e-mailu, PL/EN.
+
+**Stan (23 XII 2026):** zaimplementowany, ręczny odbiór odłożony. Zamknięcie naboru ma piąty rodzaj `application_closed` z neutralnym tekstem (`DECISIONS.md`).
 
 ```text
 Wykonaj etap B1 z docs/PLAN-BETA.md: powiadomienia w dzwonku i e-mailem o nowym
@@ -453,6 +455,6 @@ Opis skrócony. Przed rozpoczęciem każdego etapu P Claude Code rozpisuje go w 
 | --- | --- | --- | --- |
 | D-1 | Co z preferencjami „Jak podróżuję” (8B cz. 1, DRAFT)? | **Podjęta 22 XII 2026:** zostają na start, opcja „tylko do porównań” ukryta do P7. | — |
 | D-2 | Reguły usuwania wyprawy (B2): czy wyprawę z oczekującymi zgłoszeniami można usunąć od razu? | Tak, z automatycznym odrzuceniem i e-mailem do zgłaszających. Bez przyjętych uczestników. | B2 |
-| D-3 | Czy przed betą potrzebne jest wyłączanie e-maili o zgłoszeniach w ustawieniach? | Nie — to e-maile transakcyjne. Wyłączanie dodać razem z powiadomieniami o pasujących wyprawach. | B1 |
+| D-3 | Czy przed betą potrzebne jest wyłączanie e-maili o zgłoszeniach w ustawieniach? | **Podjęta 23 XII 2026:** nie, to e-maile transakcyjne. Wyłączanie dodamy razem z powiadomieniami o pasujących wyprawach. | — |
 | D-4 | Czy wyszukiwarka profili ma być dostępna dla gości? | Nie, tylko dla zalogowanych. | B3 |
 | D-5 | Ostateczna nazwa produktu (lokalnie testowana „Wspólna Droga”). | — | B8 |

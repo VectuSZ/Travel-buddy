@@ -12,7 +12,57 @@
 
 ## Odłożone odbiory
 
-Etapy zaimplementowane i zweryfikowane technicznie, ale jeszcze nieodebrane przez autora. Połączymy je w jeden wspólny ściągacz, najpóźniej przed B7 (DECISIONS.md, 23 XII 2026).
+Etapy zaimplementowane i zweryfikowane technicznie, ale jeszcze nieodebrane przez autora. Odbierasz je razem, jednym ściągaczem, najpóźniej przed B7 (DECISIONS.md, 23 XII 2026).
+
+### Jak uruchomić wspólny odbiór (B0 i B1)
+
+Uruchom Docker Desktop, potem w katalogu projektu:
+
+```sh
+./scripts/odbior-beta.sh
+```
+
+Po około minucie pojawi się „GOTOWE.”. Otwórz ściągacz: **http://localhost:3196** i kliknij „Wyskakujące okno”.
+
+- 33 kroki: przygotowanie, 28 kroków jednej historii i 4 decyzje. Szacunkowo 60–75 minut (około 2 minuty na krok), można przerwać w dowolnym miejscu.
+- Aplikacja: http://localhost:3170 (backend 8100). Mailpit: http://localhost:8025. Nazwa produktu w odbiorze: „Wspólna Droga”.
+- Dwa okna: zwykłe Chrome (Nina, potem Pola i Emma) oraz incognito (Wiktor, przez cały odbiór).
+- Ctrl+C zatrzymuje aplikację i ściągacz. Ponowny start tym samym poleceniem zachowuje dane, postęp i uwagi; zeruje tylko limity trzymane w pamięci. Kontenery PostgreSQL i Mailpit działają dalej.
+- Przy przerwie nie usuwaj kontenera Mailpit: trzyma wiadomości tylko w pamięci.
+- Uwagi: `../odbior-narzedzia/testerBeta/uwagi-beta.md`, postęp: `postep.json` obok. „Zacznij od nowa” odkłada je do kopii, ale nie cofa zmian w aplikacji.
+- Baza `travel_buddy_beta_manual`, zdjęcia `backend/.travel-buddy-photos-beta`, logi `../odbior-narzedzia/testerBeta/logs`.
+
+Hasło wszystkich kont: `OdbiorBeta-Haslo-Testowe!` (fikcyjne).
+
+| Konto | E-mail | Stan początkowy |
+| --- | --- | --- |
+| Nina | `beta-nina@example.test` | Nie istnieje. Rejestruje ją autor w kroku B0.3 |
+| Wiktor | `beta-wiktor@example.test` | Potwierdzony organizator: „Tatry na weekend”, „Bieszczady jesienią”, „Porto walking days” |
+| Pola | `beta-pola@example.test` | Potwierdzona. Czekające zgłoszenia na Tatry i Bieszczady; wydatki i motywacje dawniej „tylko do porównań” |
+| Emma | `beta-emma@example.test` | EN, niepotwierdzona. Szkic „Lake Como walk” |
+
+Po ostatnim kroku napisz „przeczytaj uwagi”.
+
+**Próba narzędzi (23 XII)** na osobnej, już usuniętej bazie, portach i Mailpit: pierwszy start, drugi start przed odbiorem i po nim (seed nie zmienił kont, wypraw ani zgłoszeń, postęp i uwagi bez zmian), start przy zajętym porcie (odmowa, działające środowisko bez szkody), Ctrl+C po starcie i w jego trakcie (porty wolne). W Chromium przeszły wszystkie kroki z klikaniem: linki, napisy i wyniki się zgadzają. Skrypt próby sam wywołał powrót do karty z banerem (B0.9 i B0.13). Domyślnych portów i budowania frontendu przez skrypt nie próbowano; sprawdzono tylko warunek, który o budowaniu decyduje.
+
+### Czego nie ma w ściągaczu
+
+Pokrywają to testy automatyczne:
+
+| Pominięte | Test |
+| --- | --- |
+| Drugie użycie tego samego linku, wygaśnięcie linku | `EmailVerificationTest` |
+| Limit wysyłek po odświeżeniu strony | `verification.spec.ts` |
+| Wyczyszczenie pola preferencji, zmiana dawnej wartości bez zgody | `preferences.spec.ts`, `ProfilePreferencesTest` |
+| Telefon ukryty flagą (API 404, brak sekcji) | `PhoneVerificationDisabledTest`, `preferences.spec.ts` |
+| Wycofanie oczekującego zgłoszenia nie wysyła powiadomień, brak podwójnych powiadomień | `ApplicationNoticesTest` |
+| Brak kontaktów i adresów w publicznym API | `ProfileResourceTest` |
+
+Poza ściągaczem są też: pełne przejście po angielsku na komputerze i po polsku na telefonie (jest krótka próbka EN na 390 px) oraz awaria serwera poczty (sprawdzona technicznie przy B1).
+
+### Dopisanie kolejnego etapu
+
+Dopisz konta, wyprawy i zgłoszenia do list w `scripts/seed-beta.mjs` oraz około 10 kroków do tablicy `S` w `testerBeta/index.html`, w pasującym miejscu historii. Nie zmieniaj istniejących `id` kroków, adresów kont ani tytułów wypraw: po nich narzędzia rozpoznają postęp i dane autora. Wiktor ma już 3 publikacje dziennie (limit) i 3 z 5 otwartych wypraw.
 
 ### B0 — start bety (z 8.0, 8A1 i 8B cz. 1)
 
@@ -24,7 +74,20 @@ Do sprawdzenia ręcznie:
 5. „Jak podróżuję”: przed zapisem wiadomo, że pola są publiczne; wyczyszczone pole znika; dawne wartości prywatne wymagają zgody.
 6. To samo po angielsku i na ekranie 390 px.
 
-Narzędzia (**żadnego jeszcze nie uruchomiono**): `scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, ściągacz `../odbior-narzedzia/testerB0`. Konta i pełny opis: [Etap B0](#etap-b0--start-bety-przygotowanie-23-xii-2026).
+Kroki ściągacza: B0.1–B0.14 oraz decyzje D.1, D.2 i D.4. Punkt 3 (link działa tylko raz) i znikanie wyczyszczonego pola z punktu 5 pokrywają testy.
+
+### B1 — powiadomienia o zgłoszeniach
+
+Dwa konta w osobnych oknach (organizator i podróżnik) oraz Mailpit. Do sprawdzenia ręcznie:
+1. Podróżnik wysyła zgłoszenie. Organizator widzi je w dzwonku i w e-mailu, a oba linki otwierają zgłoszenia tej wyprawy.
+2. Organizator przyjmuje. Podróżnik dostaje wpis i e-mail; link prowadzi do „Moich zgłoszeń”, skąd widać kontakty grupy.
+3. Organizator odrzuca inne zgłoszenie. Czy treść jest zrozumiała i uprzejma?
+4. Organizator zamyka nabór z oczekującym zgłoszeniem. Czy jest jasne, że to nie ocena osoby?
+5. Przyjęty uczestnik rezygnuje: organizator dostaje wpis i e-mail. Wycofanie oczekującego zgłoszenia nie wysyła niczego.
+6. Konto z językiem angielskim dostaje angielski e-mail i link do angielskiej strony.
+7. Link z e-maila otwarty bez logowania prosi o zalogowanie.
+
+Kroki ściągacza: B1.1–B1.14 oraz decyzje D.3 i D.4. Pokrycie automatyczne: `ApplicationNoticesTest`, `notifications.spec.ts`.
 
 ## Etap 1 — 19 listopada 2026
 
@@ -1529,7 +1592,9 @@ Kroki klikasz w ściągaczu (http://localhost:3198, przycisk „Wyskakujące okn
 
 **Etap B0: zaimplementowany, ręczny odbiór odłożony** do wspólnego odbioru przed B7 ([Odłożone odbiory](#odłożone-odbiory)). Obejmuje 8.0, 8A1 z uzupełnieniami, 8B cz. 1 z publicznymi polami i ukryty telefon (8A2). Zakres zmian: STATUS.md, wpis z 23 XII.
 
-**Skryptu startowego, seeda i ściągacza jeszcze nie uruchomiono.** Sprawdzono składnię (`bash -n`, `node --check`, `new Function`), zgodność wywołań seeda z API i proxy przez czytanie kodu oraz cytowane w ściągaczu napisy ze słownikami PL/EN.
+**Narzędzia i instrukcja z tej sekcji są zastąpione** wspólnym odbiorem: `scripts/odbior-beta.sh`, `scripts/seed-beta.mjs`, `testerBeta` ([Odłożone odbiory](#odłożone-odbiory)). Pliki B0 zostają tylko jako historia; nie uruchamiaj ich.
+
+**Skryptu startowego, seeda i ściągacza B0 nigdy nie uruchomiono.** Sprawdzono składnię (`bash -n`, `node --check`, `new Function`), zgodność wywołań seeda z API i proxy przez czytanie kodu oraz cytowane w ściągaczu napisy ze słownikami PL/EN.
 
 ### Ocena wymagań
 
@@ -1550,7 +1615,7 @@ Flaga „tylko do porównań” działa tylko w interfejsie; API nadal przyjmuje
 
 **Nie uruchomiono:** `scripts/odbior-b0.sh`, `scripts/seed-stageb0.mjs`, ściągacz `testerB0`. Plan próby przed odbiorem, jeśli autor o nią poprosi: start na innej bazie i portach, drugi start (seed nie może niczego zmienić), Ctrl+C (porty 8100, 3170 i 3196 wolne, kontenery działają), kroki ściągacza w Chromium.
 
-### Środowisko
+### Środowisko B0 (zastąpione)
 
 Uruchom Docker Desktop, potem w katalogu projektu:
 
@@ -1575,7 +1640,7 @@ Skrypt uruchamia PostgreSQL i Mailpit, tworzy bazę `travel_buddy_b0_manual_1223
 | E EmmaB0 | `odbiorb0-en@example.test` | EN, niepotwierdzona. Szkic „Odbiór B0 Lake walk draft”; wielkość grupy dawniej „tylko do porównań” |
 | N | `odbiorb0-nowy@example.test` | Rejestruje autor w kroku 01.1 |
 
-### Instrukcja dla autora
+### Instrukcja dla autora B0 (zastąpiona)
 
 Klikasz według ściągacza (42 kroki, przycisk „Wyskakujące okno”). Uwagi zapisują się do `../odbior-narzedzia/testerB0/uwagi-b0.md`. Okna: osobne profile Chrome **U**, **W** i **P** (W i P mogą być kolejno w jednym), incognito **N**, potem **G**, oraz osobne okno **E**. Link z Mailpit otwieraj w oknie tej samej osoby.
 

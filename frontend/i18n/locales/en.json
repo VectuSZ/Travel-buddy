@@ -440,7 +440,8 @@
     "public": "Traveler profile fields, published trips and lists of accepted participants are public. Anyone can open their public URLs.",
     "private": "After acceptance your participation is public. The organizer and accepted members of this trip will see your private contacts. Previously accepted members choose separately whether to share with other participants. Your login email remains private.",
     "photos": "Photos: a profile can have one photo and a trip up to five. We accept JPEG, PNG and WebP files up to 5 MB and store only a new JPEG copy (at most 1600 px) without the source file metadata, such as camera location. A photo has the same visibility as its profile or trip: only the author sees a draft, and anyone can see published content. Files that are no longer used are deleted automatically within a few hours, including after a trip or account is deleted.",
-    "notifications": "Notifications: the bell stores the recipient, the trip, the event type (e.g. a new change proposal or its outcome) and when it was created and read. Only the recipient can see it. Entries are removed with the recipient’s account or the trip, including when the trip is deleted after the retention period.",
+    "notifications": "Notifications: the bell stores the recipient, the trip, the event type (e.g. a new application, the organizer’s decision or a change proposal) and when it was created and read. Only the recipient can see it. Entries are removed with the recipient’s account or the trip, including when the trip is deleted after the retention period.",
+    "applicationMail": "Application emails: we email your sign-in address about a new application or a participant leaving (to the organizer) and about acceptance, rejection or closed applications (to the applicant). They are part of handling applications, not marketing, so they cannot be turned off separately. The message contains the trip title and a link, without the application text, nicknames or contacts. The recipient’s email address is not shown to the other side.",
     "proposals": "Change proposals: when a trip has accepted participants, the proposed content is visible to the organizer and those participants. The organizer sees who has already approved the active proposal. The history of decisions (approve or decline, with a date) is kept with the trip and deleted with the trip or the voter’s account.",
     "reporter": "Reporter data: without an account you provide a name or nickname and an email address; a signed-in report is linked to your account. We use this to handle the case and send you the decision. We do not share it with the reported person or the author of the reported content. The retention section describes how long it is kept.",
     "deletion": "In account settings confirm your password or Google identity and request deletion. All sessions lose access and your profile and trips disappear from public view. While the app is running, a background job deletes the account, contacts, identities, tokens, owned trips and related applications including messages. Failed jobs are retried.",
@@ -471,7 +472,12 @@
     "approved": "Group approved the proposal",
     "declined": "Proposal declined",
     "cancelled": "Proposal cancelled",
-    "invalidated": "Proposal invalidated"
+    "invalidated": "Proposal invalidated",
+    "application_received": "New application to your trip",
+    "application_accepted": "The organizer accepted your application",
+    "application_rejected": "The organizer rejected your application",
+    "application_closed": "Applications closed before yours was considered",
+    "participant_withdrew": "A participant left your trip"
   },
   "trust": {
     "memberSince": "Member since: {date}",

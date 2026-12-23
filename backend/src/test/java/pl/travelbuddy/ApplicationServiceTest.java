@@ -152,7 +152,7 @@ class ApplicationServiceTest extends ApplicationFixture {
    if(action.equals("decline"))assertThrows(AuthProblem.class,()->service.decide(a,ad.id(),"accept"));
   }
   var inboxB=io.restassured.RestAssured.given().cookie("session",token).get(inbox);
-  assertEquals(List.of("approved","proposed","declined","proposed"),inboxB.jsonPath().getList("kind"));
+  assertEquals(List.of("approved","proposed","declined","proposed","application_accepted"),inboxB.jsonPath().getList("kind"));
   var csrf=io.restassured.RestAssured.given().get("/api/v1/auth/csrf");
   var notice=inboxB.jsonPath().getLong("[0].id");
   for(String reader:List.of(out,token)){

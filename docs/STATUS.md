@@ -1,5 +1,31 @@
 # Status projektu
 
+## 23 grudnia 2026 — narzędzia wspólnego odbioru B0 i B1 gotowe
+
+Na polecenie autora (PLAN-BETA.md §0.1) powstał jeden zestaw do odbioru odłożonych etapów: `scripts/odbior-beta.sh`, `scripts/seed-beta.mjs` i ściągacz `../odbior-narzedzia/testerBeta` (port 3196, 33 kroki). Zastępują narzędzia B0, które zostają jako historia. Kod aplikacji bez zmian. Etapy B0 i B1 nadal **nieodebrane**.
+
+**Próba (macOS, osobna baza, porty i Mailpit, już usunięte):** pierwszy start 67 s, kolejne 52–58 s bez budowania frontendu; ponowny start nie zmienia kont, wypraw, zgłoszeń, postępu ani uwag (ubywa tylko zużytych tokenów, dochodzą sesje); Ctrl+C zwalnia porty także w trakcie startu; w Chromium przeszły wszystkie kroki z klikaniem. Pełnych testów backendu i E2E nie uruchamiano ponownie. Środowisko wyłączone, bazy autora `travel_buddy_beta_manual` jeszcze nie utworzono.
+
+**Znalezione w aplikacji (nie poprawiano):** żadnego błędu, który blokuje główną ścieżkę. Drobne:
+- strona zgłoszeń organizatora przez chwilę pokazuje „0/4” zamiast „1/4”: licznik ma wartość 0, dopóki nie przyjdzie druga odpowiedź API (`my-trips/applications/[id].vue`, `load`);
+- pole „Wiadomość do organizatora” ma domyślny rozmiar przeglądarki (dwie krótkie linijki), choć przyjmuje 2000 znaków;
+- w banerze potwierdzenia e-maila przycisk × stoi w osobnym wierszu pod treścią zamiast w rogu.
+
+**Punkt wznowienia:** autor uruchamia `./scripts/odbior-beta.sh` i odbiera B0 i B1 w ściągaczu albo zleca B2. Instrukcja, konta i zakres: ACCEPTANCE.md, „Odłożone odbiory”.
+
+## 23 grudnia 2026 — etap B1 zaimplementowany, ręczny odbiór odłożony
+
+Powiadomienia w dzwonku i e-mailem (PL/EN) o nowym zgłoszeniu, przyjęciu, odrzuceniu, zamknięciu naboru i rezygnacji uczestnika. Bez migracji (schemat V26) i bez nowych endpointów. Decyzje, w tym D-3: DECISIONS.md.
+
+**Wyniki (macOS, Docker Postgres 17.6):** backend 108/108, uruchomiony w dwóch równoległych częściach (59 + 49) na świeżych bazach. `npm run typecheck` i `npm run build` zaliczone, słowniki PL/EN 533/533. E2E na zbudowanym Nuxt: nowe `notifications.spec.ts` PL i EN 2/2, regresja `applications.spec.ts` PL i EN 2/2. EN przeszedł dopiero w powtórce: za pierwszym razem przeciążony komputer nie zdążył pokazać panelu propozycji w 5 s. Próba w Chromium (PL 1100 px, EN 390 px) z Mailpit: treści, linki, brak prywatnych danych w anonimowym HTML i adresów w logach. Przy wyłączonym serwerze poczty zgłoszenia działały normalnie. Pozostałych plików E2E nie uruchamiano.
+
+**Ograniczenia:**
+- nieudany e-mail nie jest ponawiany;
+- usunięcie konta przez uczestnika i jego blokada przez moderację nie powiadamiają organizatora (plan B1 ich nie obejmuje);
+- po zalogowaniu z linku w e-mailu trzeba otworzyć zgłoszenia ponownie, bo logowanie nie wraca na poprzednią stronę.
+
+**Punkt wznowienia:** etap B2, na polecenie autora. Zmiany B1 nie są zacommitowane. Scenariusze ręczne: ACCEPTANCE.md, „Odłożone odbiory”.
+
 ## 23 grudnia 2026 — etap B0 zaimplementowany, ręczny odbiór odłożony
 
 Beta startuje po etapach B0–B8 z [PLAN-BETA.md](PLAN-BETA.md), a nie po całym 8A–8H (DECISIONS.md). **Etap B0** (z 8.0, 8A1 i 8B cz. 1) jest zaimplementowany i zweryfikowany technicznie, ale nieodebrany: autor odłożył ręczny odbiór do wspólnego odbioru przed B7. Bez nowych migracji (schemat pozostaje na V26).
@@ -11,9 +37,9 @@ Beta startuje po etapach B0–B8 z [PLAN-BETA.md](PLAN-BETA.md), a nie po całym
 
 **Wyniki (macOS, Docker Postgres 17.6):** backend 100/100 na nowej bazie, `npm run typecheck` i `npm run build` zaliczone, słowniki PL/EN 527/527. E2E na zbudowanym Nuxt, świeże bazy `travel_buddy_b0_e2e_*_1223`: nowe `verification.spec.ts` 4/4 (z nazwą „Wspólna Droga”) i `preferences.spec.ts` 2/2, dotychczasowe testy 15/15. Sześć z nich przeszło dopiero w powtórce: auth EN, trips PL i EN przy przeciążonym komputerze; paginacja wyszukiwarki przez wyścig w samym teście (czyta adres zaraz po kliknięciu „Następna”, nie poprawiono); deletion-relations bez wymaganego `-Dprivacy.cleanup-interval=5s`; moderation na spakowanym JAR-ze, w którym symulator Turnstile celowo nie działa (przeszedł na `quarkus:dev`). Próba w Chromium PL (1100 px) i EN (390 px): baner, limit, oznaczone pole, konto bez telefonu; osobno z włączonymi flagami: pełny przepływ telefonu i 11 przełączników widoczności.
 
-**Narzędzia odbioru (zachowane, nieuruchomione):** `scripts/odbior-b0.sh` (całe środowisko jednym poleceniem), `scripts/seed-stageb0.mjs` (5 kont, 4 wyprawy), ściągacz `../odbior-narzedzia/testerB0` (port 3196, 42 kroki), baza `travel_buddy_b0_manual_1223`, backend 8100, frontend 3170. Tych narzędzi jeszcze nie uruchomiono, sprawdzono je statycznie. Zastępują odbiór 8.0/8A1 z 18 XII.
+**Narzędzia odbioru B0 (zastąpione przez `odbior-beta.sh`, nigdy nieuruchomione):** `scripts/odbior-b0.sh` (całe środowisko jednym poleceniem), `scripts/seed-stageb0.mjs` (5 kont, 4 wyprawy), ściągacz `../odbior-narzedzia/testerB0` (port 3196, 42 kroki), baza `travel_buddy_b0_manual_1223`, backend 8100, frontend 3170. Tych narzędzi jeszcze nie uruchomiono, sprawdzono je statycznie. Zastępują odbiór 8.0/8A1 z 18 XII.
 
-**Punkt wznowienia:** etap B1. Zakres odłożonego odbioru: ACCEPTANCE.md, sekcja „Odłożone odbiory”. Do decyzji przy wspólnym odbiorze: wymóg potwierdzenia e-maila w profilu dev, temat e-maila moderacji.
+Zakres odłożonego odbioru: ACCEPTANCE.md, sekcja „Odłożone odbiory”. Do decyzji przy wspólnym odbiorze: wymóg potwierdzenia e-maila w profilu dev, temat e-maila moderacji.
 
 ## 18 grudnia 2026 — przygotowany odbiór 8.0 i 8A1
 

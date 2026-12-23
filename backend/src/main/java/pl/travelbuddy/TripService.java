@@ -14,6 +14,7 @@ public class TripService {
  @Inject PhotoStore photoStore;
  @Inject ProfileService profiles;
  @Inject EmailVerification verification;
+ @Inject ApplicationNotices notices;
  @org.eclipse.microprofile.config.inject.ConfigProperty(name="trips.publish-per-day",defaultValue="3") int perDay;
  @org.eclipse.microprofile.config.inject.ConfigProperty(name="trips.max-open",defaultValue="5") int maxOpen;
  static void bad(String field) { throw new AuthProblem(400,"INVALID_"+field); }
@@ -151,9 +152,11 @@ public class TripService {
   if(t.receivedApplication || TripApplication.count("tripId",id)>0)throw new AuthProblem(409,"TRIP_HAS_APPLICATIONS");
   t.status="DRAFT"; t.updatedAt=Instant.now(); Trip.getEntityManager().flush(); return view(t);
  }
- public static void close(Trip t,Instant now) {
+ @Transactional(Transactional.TxType.MANDATORY) public void close(Trip t,Instant now) {
   TripProposal.delete("tripId",t.id);
   t.status="CLOSED";t.closedAt=now;t.updatedAt=now;
+  List<TripApplication> pending=TripApplication.list("tripId = ?1 and status = 'PENDING' order by createdAt",t.id);
   TripApplication.update("status = 'REJECTED', decidedAt = ?1, updatedAt = ?1 where tripId = ?2 and status = 'PENDING'",now,t.id);
+  for(TripApplication a:pending)notices.record(ApplicationNotices.Kind.CLOSED,t,a.applicantId,a.id);
  }
 }

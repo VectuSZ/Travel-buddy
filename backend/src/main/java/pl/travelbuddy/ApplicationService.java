@@ -11,6 +11,7 @@ import java.time.*;
 public class ApplicationService {
  @Inject ProfileService profiles;
  @Inject EmailVerification verification;
+ @Inject ApplicationNotices notices;
  public record View(UUID id,UUID tripId,String tripTitle,UUID organizerId,UUID applicantId,String displayName,String message,String status,String tripStatus,boolean retryAllowed){}
  void fail(int code,String message){throw new AuthProblem(code,message);}
  public Trip locked(UUID id){Trip t=Trip.findById(id,LockModeType.PESSIMISTIC_WRITE);if(t==null)fail(404,"TRIP_NOT_FOUND");return t;}
@@ -34,7 +35,8 @@ public class ApplicationService {
   if(TripApplication.count("tripId = ?1 and applicantId = ?2 and retryAllowed = false",id,u.id)>0)fail(409,"ALREADY_APPLIED");
   space(t);
   if(TripApplication.count("applicantId = ?1 and createdAt >= ?2",u.id,LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC))>=20)fail(429,"APPLICATION_LIMIT");
-  TripApplication a=new TripApplication();a.id=UUID.randomUUID();a.tripId=id;a.applicantId=u.id;a.groupConsent=input.path("groupConsent").asBoolean(false);a.message=message;a.status="PENDING";a.createdAt=a.updatedAt=Instant.now();a.persist();t.receivedApplication=true;return view(a);
+  TripApplication a=new TripApplication();a.id=UUID.randomUUID();a.tripId=id;a.applicantId=u.id;a.groupConsent=input.path("groupConsent").asBoolean(false);a.message=message;a.status="PENDING";a.createdAt=a.updatedAt=Instant.now();a.persist();t.receivedApplication=true;
+  notices.record(ApplicationNotices.Kind.RECEIVED,t,t.organizerId,a.id);return view(a);
  }
  @Transactional public List<View> mine(User u){return TripApplication.<TripApplication>list("applicantId = ?1 order by createdAt desc",u.id).stream().map(this::view).toList();}
  @Transactional public List<View> incoming(User u,UUID id){Trip t=Trip.findById(id);if(t==null||!u.id.equals(t.organizerId))fail(404,"TRIP_NOT_FOUND");return TripApplication.<TripApplication>list("tripId = ?1 and status <> 'REMOVED' order by createdAt",id).stream().map(this::view).toList();}
@@ -51,6 +53,8 @@ public class ApplicationService {
   if(action.equals("withdraw")){
    if(!found.applicantId.equals(u.id))fail(404,"APPLICATION_NOT_FOUND");
    if(!Set.of("PENDING","ACCEPTED").contains(found.status))fail(409,"APPLICATION_STATE");
+   // Only a participant leaving the group matters to the organizer; a pending application just disappears.
+   if("ACCEPTED".equals(found.status))notices.record(ApplicationNotices.Kind.WITHDREW,t,t.organizerId,found.id);
    found.retryAllowed="PENDING".equals(found.status);found.status="WITHDRAWN";
   }else{
    if(!t.organizerId.equals(u.id))fail(404,"APPLICATION_NOT_FOUND");
@@ -59,6 +63,7 @@ public class ApplicationService {
    if(action.equals("accept")){if(TripProposal.findById(t.id)!=null)fail(409,"PROPOSAL_PENDING");space(t);found.status="ACCEPTED";if(t.firstAcceptedAt==null)t.firstAcceptedAt=Instant.now();}
    else found.status="REJECTED";
    found.decidedAt=Instant.now();
+   notices.record("ACCEPTED".equals(found.status)?ApplicationNotices.Kind.ACCEPTED:ApplicationNotices.Kind.REJECTED,t,found.applicantId,found.id);
   }
   found.updatedAt=Instant.now();return view(found);
  }

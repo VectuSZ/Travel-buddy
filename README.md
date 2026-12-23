@@ -92,9 +92,11 @@ Migracja V25 wykona się przy pierwszym uruchomieniu backendu z tego katalogu (d
 
 Przełącznik „publiczne / tylko do porównań” jest ukryty do etapu P7. Do prób: `NUXT_PUBLIC_FEATURES_COMPARE_ONLY_PREFERENCES=true` przy starcie frontendu.
 
-### Ręczny odbiór etapu B0
+### Wspólny ręczny odbiór etapów beta (B0, B1)
 
-Przy działającym Docker Desktop: `./scripts/odbior-b0.sh`. Skrypt tworzy osobną bazę, buduje i uruchamia aplikację (http://localhost:3170), zakłada fikcyjne konta oraz wyprawy i uruchamia ściągacz (http://localhost:3196). Ctrl+C zatrzymuje aplikację, a dane zostają. [Opis i konta](docs/ACCEPTANCE.md#etap-b0--start-bety-przygotowanie-23-xii-2026)
+Przy działającym Docker Desktop: `./scripts/odbior-beta.sh`. Skrypt tworzy osobną bazę, uruchamia aplikację (http://localhost:3170), zakłada fikcyjne konta, wyprawy i zgłoszenia oraz uruchamia ściągacz (http://localhost:3196). Frontend buduje tylko po zmianie kodu. Ctrl+C zatrzymuje aplikację, a dane, postęp i uwagi zostają. [Opis i konta](docs/ACCEPTANCE.md#odłożone-odbiory)
+
+`scripts/odbior-b0.sh` i `scripts/seed-stageb0.mjs` są zastąpione; nie uruchamiaj ich.
 
 ### Testy E2E etapu B0
 
@@ -104,6 +106,15 @@ Każdy plik i język uruchamiaj na świeżej bazie i świeżym backendzie (limit
 cd frontend
 E2E_BASE_URL=http://localhost:3000 E2E_EMAIL_VERIFICATION=1 npx playwright test tests/verification.spec.ts
 E2E_BASE_URL=http://localhost:3000 npx playwright test tests/preferences.spec.ts
+```
+
+### Testy E2E etapu B1
+
+`notifications.spec.ts` sprawdza dzwonek i e-maile o zgłoszeniach. Wymaga Mailpit i zbudowanego frontendu. Każdy język zakłada 4 konta, a limit to 5 rejestracji na godzinę, dlatego backend uruchom z `-Dauth.rate.register-ip=100`. Test tworzy własne konta i wyprawy, więc nie używaj bazy ręcznego odbioru.
+
+```sh
+cd frontend
+E2E_BASE_URL=http://localhost:3000 npx playwright test tests/notifications.spec.ts
 ```
 
 ### Robocza nazwa produktu
