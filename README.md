@@ -117,6 +117,16 @@ cd frontend
 E2E_BASE_URL=http://localhost:3000 npx playwright test tests/notifications.spec.ts
 ```
 
+### Testy E2E etapu B2
+
+`password.spec.ts` sprawdza zmianę hasła, `trip-deletion.spec.ts` usuwanie wypraw i widok moderatora. Warunki jak przy B1 (Mailpit, zbudowany frontend, `-Dauth.rate.register-ip=100`). Drugi test nadaje rolę ADMIN utworzonemu przez siebie kontu, więc wymaga `E2E_SETUP_ADMIN=1` i backendu w trybie dev; `E2E_POSTGRES_DB` wskazuje bazę tego backendu.
+
+```sh
+cd frontend
+E2E_BASE_URL=http://localhost:3000 npx playwright test tests/password.spec.ts
+E2E_BASE_URL=http://localhost:3000 E2E_SETUP_ADMIN=1 E2E_POSTGRES_DB=<baza_backendu> npx playwright test tests/trip-deletion.spec.ts
+```
+
 ### Robocza nazwa produktu
 
 Nazwa „Travel Buddy” jest robocza i pochodzi z konfiguracji, a nie z kodu. Backend czyta `APP_NAME` (np. temat e-maila moderacji), domyślnie „Travel Buddy”; w `.env` wpisz ją w cudzysłowie. Frontend czyta `NUXT_PUBLIC_APP_NAME` przy starcie, np.:

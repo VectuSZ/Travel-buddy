@@ -35,5 +35,9 @@ public class DataRetention {
   var cutoff=clock.now().atZone(java.time.ZoneId.of("Europe/Warsaw")).minusMonths(moderationMonths).toInstant();
   em.createNativeQuery("DELETE FROM {h-schema}moderation_actions WHERE id IN (SELECT id FROM {h-schema}moderation_actions WHERE created_at < :cutoff ORDER BY created_at LIMIT :batch)").setParameter("cutoff",cutoff).setParameter("batch",batch).executeUpdate();
   em.createNativeQuery("DELETE FROM {h-schema}reports WHERE id IN (SELECT id FROM {h-schema}reports WHERE status <> 'OPEN' AND resolved_at < :cutoff ORDER BY resolved_at LIMIT :batch)").setParameter("cutoff",cutoff).setParameter("batch",batch).executeUpdate();
+  // V27 traces of deleted trips: needed until the publication day (UTC) ends and as long as a report or an audit entry refers to them.
+  em.createNativeQuery("DELETE FROM {h-schema}removed_trips WHERE trip_id IN (SELECT t.trip_id FROM {h-schema}removed_trips t WHERE (t.published_at IS NULL OR t.published_at < :today) "
+    +"AND NOT EXISTS (SELECT 1 FROM {h-schema}reports r WHERE r.removed_trip_id=t.trip_id) AND NOT EXISTS (SELECT 1 FROM {h-schema}moderation_actions a WHERE a.removed_trip_id=t.trip_id) ORDER BY t.removed_at LIMIT :batch)")
+    .setParameter("today",clock.now().truncatedTo(java.time.temporal.ChronoUnit.DAYS)).setParameter("batch",batch).executeUpdate();
  }
 }

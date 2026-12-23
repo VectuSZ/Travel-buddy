@@ -45,6 +45,8 @@ public class TripResource {
  @GET @Path("/me/trips/{id}") public TripView mine(@PathParam("id") UUID id){return service.mine(user(),id);}
  @POST @Path("/trips") @Consumes("application/json") public jakarta.ws.rs.core.Response create(JsonNode n){return jakarta.ws.rs.core.Response.status(201).entity(service.create(user(),n)).build();}
  @PATCH @Path("/trips/{id}") @Consumes("application/json") public TripView patch(@PathParam("id") UUID id,JsonNode n){return service.patch(user(),id,n);}
+ /** The answer is the same whether or not the trip was reported. */
+ @DELETE @Path("/trips/{id}") public jakarta.ws.rs.core.Response delete(@PathParam("id") UUID id){service.delete(user(),id);return jakarta.ws.rs.core.Response.noContent().build();}
  @POST @Path("/trips/{id}/publish") @Consumes("application/json") public TripView publish(@PathParam("id") UUID id,JsonNode n){return service.transition(user(),id,n,true);}
  @POST @Path("/trips/{id}/unpublish") @Consumes("application/json") public TripView unpublish(@PathParam("id") UUID id,JsonNode n){return service.unpublish(user(),id,n);}
  @POST @Path("/trips/{id}/close") @Consumes("application/json") public TripView close(@PathParam("id") UUID id,JsonNode n){return service.transition(user(),id,n,false);}

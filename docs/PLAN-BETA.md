@@ -1,6 +1,6 @@
 # Plan do wersji beta — Travel Buddy
 
-Wersja 1.1 — 22 grudnia 2026. Podstawa: tabela „Zakres pierwszego wydania” (uzgodniona z autorem 21 XII), `PLAN.md` 1.2, `PLAN-8.md` 1.2, `FEATURES.md`, `STATUS.md` i kod (migracje V1–V26).
+Wersja 1.1 — 22 grudnia 2026. Podstawa: tabela „Zakres pierwszego wydania” (uzgodniona z autorem 21 XII), `PLAN.md` 1.2, `PLAN-8.md` 1.2, `FEATURES.md`, `STATUS.md` i kod (migracje V1–V27).
 
 ## 0. Jak korzystać z tego planu
 
@@ -39,7 +39,7 @@ Skill `/odbior-etapu` uruchamiamy dopiero dla wspólnego odbioru, na polecenie a
 
 ### 0.3. Zasady wspólne (skrót z PLAN-8 §4 i AGENTS.md)
 
-- Migracje Flyway od **V27**, addytywne i zgodne wstecz, sprawdzone na kopii schematu z danymi poprzedniego etapu i z walidacją Hibernate. Numery w tym planie są orientacyjne.
+- Migracje Flyway od **V28** (V27 dodał etap B2), addytywne i zgodne wstecz, sprawdzone na kopii schematu z danymi poprzedniego etapu i z walidacją Hibernate. Numery w tym planie są orientacyjne.
 - Prywatne endpointy: sesja, aktywne konto, kontrola relacji przy każdym żądaniu, osobne DTO, `Cache-Control: private, no-store`, CSRF i Origin przy zapisie.
 - Nowe powiadomienia w dzwonku: `NotificationService.notify(recipient, tripId, eventKey, kind)` w tej samej transakcji co zmiana stanu. Każdy nowy `kind` ma zdefiniowanych odbiorców, etykiety PL/EN i link docelowy.
 - Zdarzenia zależne od czasu (przypomnienia, wygaśnięcia) obsługuje harmonogram z `DataRetention` z `DataClock`, żeby dało się je testować kontrolowanym zegarem.
@@ -60,14 +60,14 @@ Skill `/odbior-etapu` uruchamiamy dopiero dla wspólnego odbioru, na polecenie a
 | Jako nowy użytkownik mogę założyć konto e-mailem i hasłem albo przez Google | Gotowe | — |
 | Jako użytkownik mogę się zalogować i wylogować | Gotowe | — |
 | Jako użytkownik mogę zresetować zapomniane hasło linkiem z e-maila | Gotowe | — |
-| Jako zalogowany użytkownik mogę zmienić hasło w ustawieniach konta | Brak | B2 |
+| Jako zalogowany użytkownik mogę zmienić hasło w ustawieniach konta | Gotowe *(odbiór odłożony)* | B2 |
 | Jako użytkownik mogę uzupełnić profil: pseudonim, wiek, języki, style podróżowania, bio i zdjęcie | Gotowe | — |
 | Jako użytkownik mogę wyszukać inne osoby po pseudonimie i wybrać z listy pasujących profili tego, kogo szukam | Brak | B3 |
 | Jako użytkownik mogę podać prywatne kontakty (e-mail, Instagram, WhatsApp), które zobaczy tylko moja grupa po akceptacji | Gotowe | — |
 | Jako organizator mogę utworzyć wyprawę i dodać do niej do 5 zdjęć | Gotowe | — |
 | Jako organizator mogę edytować wyprawę | Gotowe | — |
 | Jako organizator mogę opublikować wyprawę, cofnąć publikację (dopóki nikt się nie zgłosił) i zamknąć nabór | Gotowe | — |
-| Jako organizator mogę usunąć szkic albo wyprawę, której już nie chcę | Brak | B2 |
+| Jako organizator mogę usunąć szkic albo wyprawę, której już nie chcę | Gotowe *(odbiór odłożony)* | B2 |
 | Jako organizator widzę „Moje wyprawy”: szkice, otwarte, zamknięte i te, w których jestem uczestnikiem | Gotowe | — |
 | Jako organizator widzę listę zgłoszeń na moją wyprawę z wiadomościami kandydatów | Gotowe | — |
 | Jako użytkownik mogę przeglądać listę wypraw i filtrować ją po kraju, terminie, budżecie i stylu | Gotowe | — |
@@ -239,7 +239,7 @@ szablony PL/EN, nowe rodzaje w dzwonku z linkami.
 - Te same wymagania co przy rejestracji (min. 12 znaków, Argon2id), limit prób jak przy ponownym uwierzytelnieniu, CSRF i Origin.
 - Po zmianie wszystkie inne sesje użytkownika są unieważniane, bieżąca zostaje. E-mail z informacją o zmianie hasła (bez linku do zmiany).
 
-**Reguły — usuwanie wyprawy (propozycja, do potwierdzenia, §4 D-2).**
+**Reguły — usuwanie wyprawy (zatwierdzone 23 XII 2026, §4 D-2).**
 - `DELETE /trips/{id}` tylko dla organizatora.
 - Szkic (DRAFT) można usunąć zawsze, o ile nie ma w nim przyjętych uczestników.
 - Wyprawę OPEN albo CLOSED można usunąć, gdy nie ma przyjętych uczestników. Oczekujące zgłoszenia są wtedy odrzucane z powiadomieniem z B1 (`kind` z osobnym tekstem: „Organizator usunął wyprawę”). Ponieważ `notifications` ma `ON DELETE CASCADE` na `trips`, wpis w dzwonku zniknąłby razem z wyprawą, więc zgłaszający dostają e-mail.
@@ -252,6 +252,8 @@ szablony PL/EN, nowe rodzaje w dzwonku z linkami.
 **Odbiór ręczny.** Zmiana hasła i logowanie nowym hasłem w drugim oknie (stara sesja wylogowana). Usunięcie szkicu, usunięcie otwartej wyprawy z oczekującym zgłoszeniem (e-mail u zgłaszającego), próba usunięcia wyprawy z przyjętym uczestnikiem (czytelny komunikat).
 
 **DoD.** Obie funkcje działają, polityka prywatności i regulamin uzupełnione, jeśli zmienia się opis usuwania danych.
+
+**Stan (23 XII 2026):** zaimplementowany, ręczny odbiór odłożony. Migracja V27 przechowuje ślad usuniętej wyprawy dla moderacji i dziennego limitu publikacji (`DECISIONS.md`).
 
 ```text
 Wykonaj etap B2 z docs/PLAN-BETA.md: zmiana hasła po zalogowaniu (unieważnienie
@@ -454,7 +456,7 @@ Opis skrócony. Przed rozpoczęciem każdego etapu P Claude Code rozpisuje go w 
 | ID | Pytanie | Propozycja | Kiedy potrzebna |
 | --- | --- | --- | --- |
 | D-1 | Co z preferencjami „Jak podróżuję” (8B cz. 1, DRAFT)? | **Podjęta 22 XII 2026:** zostają na start, opcja „tylko do porównań” ukryta do P7. | — |
-| D-2 | Reguły usuwania wyprawy (B2): czy wyprawę z oczekującymi zgłoszeniami można usunąć od razu? | Tak, z automatycznym odrzuceniem i e-mailem do zgłaszających. Bez przyjętych uczestników. | B2 |
+| D-2 | Reguły usuwania wyprawy (B2): czy wyprawę z oczekującymi zgłoszeniami można usunąć od razu? | **Podjęta 23 XII 2026:** tak, od razu, a zgłaszający dostają e-mail. Wyprawy z przyjętym uczestnikiem usunąć nie można. | — |
 | D-3 | Czy przed betą potrzebne jest wyłączanie e-maili o zgłoszeniach w ustawieniach? | **Podjęta 23 XII 2026:** nie, to e-maile transakcyjne. Wyłączanie dodamy razem z powiadomieniami o pasujących wyprawach. | — |
 | D-4 | Czy wyszukiwarka profili ma być dostępna dla gości? | Nie, tylko dla zalogowanych. | B3 |
 | D-5 | Ostateczna nazwa produktu (lokalnie testowana „Wspólna Droga”). | — | B8 |

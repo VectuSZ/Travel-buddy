@@ -10,6 +10,8 @@ public class AuthService {
  @Inject Passwords passwords;
  @Inject SessionService sessions;
  @Inject ResetMailer mailer;
+ @Inject AccountDeletion accounts;
+ @Inject jakarta.enterprise.event.Event<ResetMailer.PasswordChanged> passwordChanged;
  static String email(String email) { return email.toLowerCase(Locale.ROOT); }
  static void confirmation(String password, String confirmation) {
   if (!password.equals(confirmation)) throw new AuthProblem(400,"PASSWORD_MISMATCH");
@@ -29,6 +31,18 @@ public class AuthService {
   boolean valid=passwords.verify(r.password(),u==null?null:u.passwordHash);
   if (!valid || !"ACTIVE".equals(u.status)) throw new AuthProblem(401,"INVALID_CREDENTIALS");
   return sessions.create(u);
+ }
+ /** Stage B2: keeps only the session that made the change; pending reset links stop working as well. */
+ @Transactional public void changePassword(String token, String current, String next) {
+  // Locks the user first, like login and reset, and checks the session again under that lock.
+  Session session=accounts.session(token);
+  User u=session.user;
+  if (u.passwordHash==null) throw new AuthProblem(409,"PASSWORD_NOT_SET");
+  if (!passwords.verify(current,u.passwordHash)) throw new AuthProblem(401,"INVALID_CREDENTIALS");
+  u.passwordHash=passwords.hash(next); u.updatedAt=Instant.now();
+  Session.delete("user = ?1 and id <> ?2",u,session.id);
+  AuthToken.update("consumedAt = ?1 where user = ?2 and purpose = ?3 and consumedAt is null",u.updatedAt,u,"PASSWORD_RESET");
+  passwordChanged.fire(new ResetMailer.PasswordChanged(u.email,"en".equals(u.uiLocale)));
  }
  @Transactional public void requestReset(String email) {
   User u=User.find("lower(email) = ?1",email(email)).withLock(LockModeType.PESSIMISTIC_WRITE).firstResult();

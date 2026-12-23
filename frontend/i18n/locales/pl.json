@@ -221,7 +221,14 @@
     "photoHint": "Dodaj JPEG, PNG lub WebP do 5 MB",
     "photoError": "Sprawdź format, rozmiar i liczbę zdjęć.",
     "removePhoto": "Usuń zdjęcie",
-    "emailNotVerified": "Przed publikacją potwierdź adres e-mail."
+    "emailNotVerified": "Przed publikacją potwierdź adres e-mail.",
+    "delete": "Usuń wyprawę",
+    "confirmDelete": "Usunąć tę wyprawę na zawsze?",
+    "deleteEffect": "Usuniemy ogłoszenie, zdjęcia oraz wszystkie zgłoszenia podróżnych razem z wiadomościami. Osoby z oczekującym zgłoszeniem dostaną e-mail. Tej operacji nie można cofnąć. Wyprawa opublikowana dzisiaj nadal liczy się do limitu 3 publikacji dziennie.",
+    "deleteDraftEffect": "Usuniemy szkic razem ze zdjęciami. Tej operacji nie można cofnąć.",
+    "deleted": "Usunięto wyprawę: {title}",
+    "deleteFailed": "Nie udało się usunąć wyprawy. Spróbuj ponownie.",
+    "hasParticipants": "Nie można usunąć wyprawy, bo ma przyjętych uczestników. Będzie to możliwe, gdy wszyscy zrezygnują z udziału."
   },
   "search": {
     "filters": "Filtry",
@@ -407,7 +414,10 @@
     },
     "moderatorBadge": "Moderator serwisu",
     "moderatorExplain": "Konto administratora serwisu. Uwagi do jego działań kieruj na adres kontaktowy z polityki prywatności.",
-    "removedText": "Treść usunięta wraz z kontem"
+    "removedText": "Treść usunięta wraz z kontem",
+    "REMOVED": "Usunięta przez organizatora",
+    "tripRemoved": "Organizator usunął tę wyprawę. Zachowaliśmy jej tytuł i opis na potrzeby tej sprawy.",
+    "organizer": "Organizator"
   },
   "deletion": {
     "title": "Usuń konto",
@@ -440,12 +450,12 @@
     "public": "Publiczne są pola profilu podróżnika, opublikowana wyprawa i lista zaakceptowanych uczestników. Każdy może otworzyć ich publiczne adresy.",
     "private": "Po akceptacji udział będzie publiczny. Organizator i zaakceptowane osoby na tej wyprawie zobaczą Twoje prywatne kontakty. Osoby przyjęte wcześniej decydują o udostępnieniu kontaktów pozostałym uczestnikom osobno. Adres logowania pozostaje prywatny.",
     "photos": "Zdjęcia: profil może mieć jedno zdjęcie, a wyprawa do pięciu. Przyjmujemy pliki JPEG, PNG i WebP do 5 MB i zapisujemy wyłącznie nową kopię JPEG (najwyżej 1600 px), bez metadanych pliku źródłowego, np. lokalizacji z aparatu. Zdjęcie ma tę samą widoczność co profil lub wyprawa: szkic widzi tylko autor, opublikowaną treść — każdy. Pliki, które przestały być używane, usuwamy automatycznie w ciągu kilku godzin, także po usunięciu wyprawy lub konta.",
-    "notifications": "Powiadomienia: dzwonek zapisuje odbiorcę, wyprawę, rodzaj zdarzenia (np. nowe zgłoszenie, decyzja organizatora lub propozycja zmian) oraz czas utworzenia i odczytania. Widzi je tylko odbiorca. Wpisy znikają razem z kontem odbiorcy albo wyprawą, także przy jej usunięciu po upływie okresu retencji.",
-    "applicationMail": "E-maile o zgłoszeniach: na adres logowania wysyłamy wiadomość o nowym zgłoszeniu i rezygnacji uczestnika (do organizatora) oraz o przyjęciu, odrzuceniu i zamknięciu naboru (do zgłaszającego). Są częścią obsługi zgłoszeń, a nie marketingiem, dlatego nie można ich osobno wyłączyć. Wiadomość zawiera tytuł wyprawy i link, bez treści zgłoszenia, pseudonimów i kontaktów. Adres e-mail odbiorcy nie jest pokazywany drugiej stronie.",
+    "notifications": "Powiadomienia: dzwonek zapisuje odbiorcę, wyprawę, rodzaj zdarzenia (np. nowe zgłoszenie, decyzja organizatora lub propozycja zmian) oraz czas utworzenia i odczytania. Widzi je tylko odbiorca. Wpisy znikają razem z kontem odbiorcy albo wyprawą, także gdy usunie ją organizator albo minie okres retencji.",
+    "applicationMail": "E-maile o zgłoszeniach: na adres logowania wysyłamy wiadomość o nowym zgłoszeniu i rezygnacji uczestnika (do organizatora) oraz o przyjęciu, odrzuceniu, zamknięciu naboru i usunięciu wyprawy (do zgłaszającego). Są częścią obsługi zgłoszeń, a nie marketingiem, dlatego nie można ich osobno wyłączyć. Wiadomość zawiera tytuł wyprawy i link, bez treści zgłoszenia, pseudonimów i kontaktów. Adres e-mail odbiorcy nie jest pokazywany drugiej stronie.",
     "proposals": "Propozycje zmian: gdy wyprawa ma zaakceptowanych uczestników, proponowana treść jest widoczna dla organizatora i tych uczestników. Organizator widzi, kto już zaakceptował aktywną propozycję. Historię oddanych decyzji (akceptacja albo odrzucenie, z datą) przechowujemy razem z wyprawą; usuwamy ją wraz z wyprawą lub kontem głosującej osoby.",
     "reporter": "Dane zgłaszającego: przy zgłoszeniu bez konta podajesz imię lub pseudonim i adres e-mail, a zalogowane zgłoszenie wiąże się z kontem. Służą do rozpatrzenia sprawy i wysłania informacji o decyzji. Nie przekazujemy ich osobie ani autorowi zgłoszonej treści. Okres przechowywania opisuje sekcja o retencji.",
     "deletion": "W ustawieniach konta potwierdź hasło lub tożsamość Google i wybierz usunięcie. Wszystkie sesje tracą dostęp, profil i wyprawy znikają publicznie. Zadanie w działającej aplikacji usuwa konto, kontakty, identyfikatory, tokeny, własne wyprawy i powiązane zgłoszenia wraz z wiadomościami. Po błędzie zadanie zostaje ponowione.",
-    "retention": "Wygasłe sesje i tokeny są sprzątane co godzinę. Po dniu końca wyprawy (Europe/Warsaw) zamykamy nabór. Zamknięte wyprawy i zgłoszenia usuwamy po 12 miesiącach od końca podróży. Po usunięciu konta usuwamy zgłoszenia dotyczące tej osoby i jej wypraw, a w pozostałych sprawach moderacyjnych usuwamy jej dane identyfikujące i tekst. Zgłoszenia wyprawy usuniętej po okresie retencji usuwamy razem z nią. Metadane zakończonych raportów i audyt przechowujemy przez 12 miesięcy od decyzji lub akcji. Otwarte raporty czekają na rozpatrzenie.",
+    "retention": "Wygasłe sesje i tokeny są sprzątane co godzinę. Po dniu końca wyprawy (Europe/Warsaw) zamykamy nabór. Zamknięte wyprawy i zgłoszenia usuwamy po 12 miesiącach od końca podróży. Po usunięciu konta usuwamy zgłoszenia dotyczące tej osoby i jej wypraw, a w pozostałych sprawach moderacyjnych usuwamy jej dane identyfikujące i tekst. Zgłoszenia nadużyć dotyczące wyprawy usuniętej po okresie retencji usuwamy razem z nią, a dotyczące wyprawy usuniętej przez organizatora pozostają do rozpatrzenia. Metadane zakończonych raportów i audyt przechowujemy przez 12 miesięcy od decyzji lub akcji. Otwarte raporty czekają na rozpatrzenie.",
     "rights": "Obsługa konta i wypraw służy wykonaniu umowy, a bezpieczeństwo i moderacja ochronie użytkowników (uzasadniony interes). O dostęp, kopię, sprostowanie, usunięcie, ograniczenie, przeniesienie danych lub sprzeciw możesz wystąpić do administratora. Możesz też złożyć skargę do organu nadzorczego. Lokalnie poczta trafia do Mailpit. Google jest używane przy logowaniu przez Google.",
     "necessary": "Lokalnie session utrzymuje logowanie do 7 dni, a csrf-token chroni operacje zmieniające dane. Przy logowaniu Google krótkotrwałe google-flow i ciasteczko stanu OIDC wiążą odpowiedź z rozpoczętym logowaniem. Po obsłudze odpowiedzi aplikacja usuwa q_session.",
     "essential": "Działają tylko mechanizmy niezbędne. Nie używamy reklam ani analityki marketingowej. Nie musisz dokonywać wyboru.",
@@ -456,7 +466,8 @@
     "verification": "Potwierdzenie adresu e-mail: na żądanie wysyłamy jednorazowy link ważny 24 godziny (najwyżej 3 wysyłki na godzinę; nowy link unieważnia poprzedni). Zapisujemy skrót linku i datę potwierdzenia. Profil publiczny pokazuje miesiąc i rok dołączenia oraz etykietę „Potwierdzony adres e-mail”, nigdy sam adres. Etykieta oznacza dostęp do skrzynki, nie weryfikację tożsamości. Wygasłe i zużyte linki są sprzątane co godzinę.",
     "phone": "Potwierdzenie telefonu (opcjonalne): numer przechowujemy wyłącznie jako skrót HMAC oraz dwie ostatnie cyfry, żeby jeden numer potwierdzał tylko jedno konto. Kod SMS jest ważny 10 minut, dopuszcza 5 prób, a wysyłki są ograniczone (3 na godzinę, 5 na dobę), także dla numeru. Profil pokazuje tylko etykietę „Potwierdzony telefon”. Lokalnie SMS trafiają do testowej skrzynki Mailpit; dostawca SMS zostanie wskazany przed publikacją serwisu. Usunięcie potwierdzenia lub konta usuwa te dane.",
     "preferences": "Preferencje podróżnicze (opcjonalne): tempo, aktywność, doświadczenie, motywacje, sposób organizacji, rola w grupie, czas razem, wielkość grupy, sposób poznania grupy, poziom wydatków i standard noclegu. Pola, które wypełnisz i zapiszesz, widzi każdy na profilu podróżnika. Odpowiedzi zapisane wcześniej jako „tylko do porównań” pozostają niepubliczne: widzisz je tylko Ty, dopóki nie potwierdzisz ich publikacji w edytorze profilu. Każdą odpowiedź możesz zmienić lub usunąć w każdej chwili; wszystkie znikają razem z kontem.",
-    "security": "Bezpieczeństwo: aby ograniczać nadużycia, serwer liczy próby rejestracji, logowania, resetu i potwierdzeń hasła, wysyłki linków potwierdzających oraz zgłoszeń dla adresu IP lub konta. Liczniki istnieją wyłącznie w pamięci działającej aplikacji i znikają po upływie okna limitu (od 15 minut do godziny) albo po jej restarcie. Gdy włączona jest weryfikacja Cloudflare Turnstile, formularz zgłoszenia nadużycia przekazuje Cloudflare dane potrzebne do sprawdzenia, że wysyła go człowiek (m.in. adres IP i informacje o przeglądarce). Lokalnie działa symulator bez połączenia z Cloudflare."
+    "security": "Bezpieczeństwo: aby ograniczać nadużycia, serwer liczy próby rejestracji, logowania, resetu i potwierdzeń hasła, wysyłki linków potwierdzających oraz zgłoszeń dla adresu IP lub konta. Liczniki istnieją wyłącznie w pamięci działającej aplikacji i znikają po upływie okna limitu (od 15 minut do godziny) albo po jej restarcie. O zmianie hasła w ustawieniach konta informujemy e-mailem na adres logowania. Gdy włączona jest weryfikacja Cloudflare Turnstile, formularz zgłoszenia nadużycia przekazuje Cloudflare dane potrzebne do sprawdzenia, że wysyła go człowiek (m.in. adres IP i informacje o przeglądarce). Lokalnie działa symulator bez połączenia z Cloudflare.",
+    "tripDeletion": "Usunięcie wyprawy: organizator może usunąć szkic albo wyprawę, która nie ma przyjętych uczestników. Od razu usuwamy wtedy ogłoszenie, zgłoszenia podróżnych wraz z wiadomościami i powiadomienia, a zdjęcia w ciągu kilku godzin. Osoby z oczekującym zgłoszeniem dostają e-mail z tytułem wyprawy. Do końca dnia (UTC) przechowujemy datę publikacji, żeby działał dzienny limit. Jeśli wyprawa jest częścią sprawy moderacyjnej, zachowujemy jej tytuł, opis i wskazanie organizatora tak długo jak zapisy tej sprawy; widzi je tylko moderator. Usunięcie konta organizatora usuwa także te dane."
   },
   "updates": {
     "save": "Zapisz",
@@ -627,5 +638,21 @@
     "publicIntro": "Wszystkie pola są opcjonalne. Pola, które wypełnisz i zapiszesz, zobaczy każdy na Twoim profilu publicznym. Żeby coś ukryć, wybierz „Nie podaję” albo odznacz odpowiedzi i zapisz.",
     "heldBack": "Ta odpowiedź została zapisana wcześniej jako niepubliczna. Widzisz ją tylko Ty.",
     "publish": "Pokaż ją na moim profilu publicznym"
+  },
+  "password": {
+    "title": "Zmień hasło",
+    "hint": "Po zmianie wylogujemy Cię na wszystkich innych urządzeniach i wyślemy e-mail z informacją.",
+    "current": "Aktualne hasło",
+    "next": "Nowe hasło",
+    "confirmation": "Powtórz nowe hasło",
+    "submit": "Zmień hasło",
+    "done": "Hasło zostało zmienione. Inne urządzenia zostały wylogowane.",
+    "errors": {
+      "INVALID_CREDENTIALS": "Aktualne hasło jest nieprawidłowe. Hasło nie zostało zmienione.",
+      "PASSWORD_LENGTH": "Nowe hasło musi mieć od 12 do 1024 znaków.",
+      "PASSWORD_MISMATCH": "Nowe hasła muszą być takie same.",
+      "RATE_LIMITED": "Zbyt wiele prób. Spróbuj ponownie później.",
+      "UNKNOWN": "Nie udało się zmienić hasła. Spróbuj ponownie."
+    }
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ConfirmDialog from './ConfirmDialog.vue'
 interface Reporter {kind:'USER'|'GUEST'|'NONE';userId:string|null;name:string|null;email:string|null}
-interface Report {id:string;targetTripId:string|null;targetUserId:string|null;targetLabel:string;targetContent:string;targetStatus:string;targetUrl:string;category:string;description:string;status:string;resolutionReason:string|null;reporter:Reporter}
+interface Report {id:string;targetTripId:string|null;targetUserId:string|null;targetLabel:string;targetContent:string;targetStatus:string;targetUrl:string;category:string;description:string;status:string;resolutionReason:string|null;reporter:Reporter;removedTripOrganizer:{userId:string;name:string|null}|null}
 type Tab='trips'|'users'
 const {t}=useI18n(),{write}=useTripApi(),route=useRoute(),router=useRouter(),localePath=useLocalePath()
 const confirmation=ref<InstanceType<typeof ConfirmDialog>>()
@@ -93,6 +93,7 @@ async function act(row:Report,action:string){
  </p>
  <details><summary>{{ t('moderation.target') }}</summary><p>{{ row.targetContent }}</p></details>
  <NuxtLink v-if="row.targetTripId||row.targetUserId" :to="row.targetUrl">{{ t('moderation.target') }}</NuxtLink>
+ <p v-else-if="row.removedTripOrganizer">{{ t('moderation.tripRemoved') }} {{ t('moderation.organizer') }}: <NuxtLink :to="localePath('/profiles/'+row.removedTripOrganizer.userId)">{{ row.removedTripOrganizer.name||t('moderation.reporter.noProfile') }}</NuxtLink></p>
  <p v-else>{{ t('moderation.targetRemoved') }}</p>
  <p v-if="row.resolutionReason"><strong>{{ t('moderation.reason') }}:</strong> {{ shown(row.resolutionReason) }}</p>
  <div class="actions">

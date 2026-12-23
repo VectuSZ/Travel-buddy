@@ -16,6 +16,7 @@ import java.util.UUID;
  * Stage B1: bell entry and e-mail for every step of an application.
  * The bell entry joins the caller's transaction; the e-mail leaves only after that transaction commits
  * and only when the entry was created, so rollbacks, repeats and inactive recipients send nothing.
+ * Stage B2: a deleted trip takes its bell entries with it, so its pending applicants get the e-mail alone.
  */
 @ApplicationScoped
 public class ApplicationNotices {
@@ -35,7 +36,11 @@ public class ApplicationNotices {
    "trip applications are closed", "Applications to the trip \"%s\" closed before yours was considered. This is not a judgement of you. Your applications:"),
   WITHDREW("participant_withdrew", true,
    "uczestnik zrezygnował z wyprawy", "Przyjęty uczestnik zrezygnował z wyprawy „%s”. Zobacz zgłoszenia:",
-   "a participant left your trip", "An accepted participant left your trip \"%s\". See the applications:");
+   "a participant left your trip", "An accepted participant left your trip \"%s\". See the applications:"),
+  /** E-mail only: never stored as a bell entry. */
+  TRIP_DELETED(null, false,
+   "organizator usunął wyprawę", "Organizator usunął wyprawę „%s”, a razem z nią Twoje oczekujące zgłoszenie. To nie jest ocena Twojej osoby. Inne wyprawy:",
+   "the organizer deleted the trip", "The organizer deleted the trip \"%s\" together with your pending application. This is not a judgement of you. Other trips:");
 
   final String code;
   final boolean organizer;
@@ -60,6 +65,13 @@ public class ApplicationNotices {
   committed.fire(new Notice(user.email, "en".equals(user.uiLocale), kind, trip.id, trip.title));
  }
 
+ /** For a trip about to be deleted in the caller's transaction. Sent after commit, also only to active accounts. */
+ @Transactional(Transactional.TxType.MANDATORY)
+ public void tripDeleted(Trip trip, UUID applicant) {
+  User user = User.findById(applicant);
+  if ("ACTIVE".equals(user.status)) committed.fire(new Notice(user.email, "en".equals(user.uiLocale), Kind.TRIP_DELETED, trip.id, trip.title));
+ }
+
  /** Does not wait for the mail server: the decision is already saved and must not depend on delivery. */
  void send(@Observes(during = TransactionPhase.AFTER_SUCCESS) Notice notice) {
   mailer.send(mail(notice)).subscribe().with(sent -> {},
@@ -70,7 +82,8 @@ public class ApplicationNotices {
   Kind kind = notice.kind();
   boolean en = notice.english();
   String title = notice.tripTitle().replaceAll("\\s+", " ");
-  String url = frontendUrl + (en ? "/en" : "") + (kind.organizer ? "/my-trips/applications/" + notice.tripId() : "/my-applications");
+  String url = kind == Kind.TRIP_DELETED ? frontendUrl + (en ? "/en/trips" : "/pl/wyprawy")
+   : frontendUrl + (en ? "/en" : "") + (kind.organizer ? "/my-trips/applications/" + notice.tripId() : "/my-applications");
   // The product name is configurable, so it stays in the nominative in front of the subject.
   return Mail.withText(notice.email(), appName + ": " + (en ? kind.subjectEn : kind.subjectPl),
    (en ? kind.textEn : kind.textPl).formatted(title) + "\n" + url);

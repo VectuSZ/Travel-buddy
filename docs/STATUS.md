@@ -1,5 +1,21 @@
 # Status projektu
 
+## 23 grudnia 2026 — etap B2 zaimplementowany, ręczny odbiór odłożony
+
+Zmiana hasła po zalogowaniu i usuwanie wyprawy przez organizatora (PL/EN), według PLAN-BETA i zatwierdzonej decyzji D-2. Nowa migracja **V27** (`removed_trips`). Nowe endpointy `POST /me/password` i `DELETE /trips/{id}` są w proxy Nuxta. Decyzje: DECISIONS.md.
+
+**Poprawki z próby B0/B1:** strona zgłoszeń organizatora pokazuje licznik dopiero, gdy zna obie wartości; „Wiadomość do organizatora” ma 5 wierszy i pełną szerokość; × stoi w rogu we wszystkich pływających komunikatach. Ściągacz `testerBeta` nie opisywał tych szczegółów, więc nie wymagał zmian.
+
+**Wyniki (macOS, Docker Postgres 17.6):** backend 124/124 na nowej bazie, w tym nowe `TripDeletionTest` (11) i `PasswordChangeTest` (5). V27 zastosowana na kopii bazy `travel_buddy_6_manual_1208`, z walidacją Hibernate i bez zmiany liczby rekordów. Typecheck i build zaliczone, słowniki PL/EN 556/556. E2E na zbudowanym Nuxt, PL i EN: `password.spec.ts`, `trip-deletion.spec.ts`, `applications.spec.ts`, `notifications.spec.ts`; dodatkowo `moderation.spec.ts` przed ostatnią drobną zmianą w „Moich wyprawach”. `applications.spec.ts` PL przeszedł dopiero w powtórce na nowej bazie: za pierwszym razem panel propozycji nie pokazał się w 5 s, w tym samym kroku co przy B1 (komputer był obciążony; przyczyny nie ustalono). Główna ścieżka przejrzana na zrzutach w Chromium (PL, 1100 px); baner także na 390 px, z odmową zasymulowaną w przeglądarce. Pozostałych plików E2E nie uruchamiano.
+
+**Ograniczenia:**
+- moderator nie zobaczy zdjęć usuniętej wyprawy, bo pliki znikają w ciągu kilku godzin;
+- z panelu nie da się zablokować organizatora usuniętej wyprawy; jest tylko link do jego profilu;
+- nieudany e-mail nie jest ponawiany, a po usunięciu wyprawy nie ma też wpisu w dzwonku;
+- wyprawę usuwa się z listy „Moje wyprawy”; w edytorze nie ma takiego przycisku.
+
+**Punkt wznowienia:** etap B3, na polecenie autora. Zmiany B2 nie są zacommitowane (B1 i narzędzia odbioru: commit `b2abc68`). Scenariusze ręczne: ACCEPTANCE.md, „Odłożone odbiory”. Seeda i ściągacza nie rozbudowano o B2.
+
 ## 23 grudnia 2026 — narzędzia wspólnego odbioru B0 i B1 gotowe
 
 Na polecenie autora (PLAN-BETA.md §0.1) powstał jeden zestaw do odbioru odłożonych etapów: `scripts/odbior-beta.sh`, `scripts/seed-beta.mjs` i ściągacz `../odbior-narzedzia/testerBeta` (port 3196, 33 kroki). Zastępują narzędzia B0, które zostają jako historia. Kod aplikacji bez zmian. Etapy B0 i B1 nadal **nieodebrane**.

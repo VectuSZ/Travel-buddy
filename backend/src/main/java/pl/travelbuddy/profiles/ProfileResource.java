@@ -25,6 +25,17 @@ public class ProfileResource {
   verification.request(u); return jakarta.ws.rs.core.Response.accepted(verification.status(u)).build();
  }
  @GET @Path("/me/email-verification") public EmailVerification.Status verificationStatus() { return verification.status(user()); }
+ @Inject AuthService auth;
+ @org.eclipse.microprofile.config.inject.ConfigProperty(name="auth.rate.login-window",defaultValue="PT15M") java.time.Duration passwordWindow;
+ public record PasswordChange(@jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Size(max=1024) String currentPassword,
+  @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Size(min=12,max=1024) String newPassword) {}
+ @POST @Path("/me/password") @Consumes("application/json") public jakarta.ws.rs.core.Response password(@jakarta.validation.constraints.NotNull @jakarta.validation.Valid PasswordChange input) {
+  user();
+  // One counter with /auth/reauthenticate: both answer whether the current password is right.
+  limiter.check("reauth:"+routing.request().remoteAddress().hostAddress(),10,passwordWindow);
+  auth.changePassword(routing.request().getCookie(sessions.cookieName()).getValue(),input.currentPassword(),input.newPassword());
+  return jakarta.ws.rs.core.Response.noContent().build();
+ }
  @Inject PhoneVerifications phones;
  public record PhoneRequest(String phone) {}
  public record PhoneCode(String code) {}

@@ -9,6 +9,7 @@ public class ModerationAction extends PanacheEntityBase {
  @Column(name="admin_id") public UUID adminId;
  @Column(name="report_id") public UUID reportId;
  @Column(name="target_trip_id") public UUID targetTripId;
+ @Column(name="removed_trip_id") public UUID removedTripId;
  @Column(name="target_user_id") public UUID targetUserId;
  @Column(name="action") public String action;
  @Column(name="reason") public String reason;

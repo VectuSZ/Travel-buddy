@@ -38,7 +38,7 @@ onMounted(load)
 <template v-if="ready">
 <form v-if="tripId&&tripStatus==='OPEN'&&(remainingPlaces||0)>0&&!organizer&&visible.every(row=>row.retryAllowed)" @submit.prevent="action('apply')">
 <p>{{ t('applications.notice') }}</p>
-<label>{{ t('applications.message') }}<textarea v-model="message" name="applicationMessage" required maxlength="2000" /></label>
+<label>{{ t('applications.message') }}<textarea v-model="message" name="applicationMessage" required maxlength="2000" rows="5" /></label>
 <label><input v-model="ack" type="checkbox" name="applicationConsent" required>{{ t('applications.ack') }}</label>
 <button type="submit" :disabled="busy||!ack">{{ t('applications.apply') }}</button>
 </form>
@@ -52,3 +52,4 @@ onMounted(load)
 <button v-if="!organizer&&['PENDING','ACCEPTED'].includes(row.status)" :disabled="busy" @click="action('withdraw',row)">{{ t('applications.withdraw') }}</button>
 <template v-if="row.status==='ACCEPTED'&&!organizer"><NuxtLink :to="path('/group/'+row.tripId)">{{ t('applications.group') }}</NuxtLink></template>
 </article></section></template></template></section></template>
+<style scoped>textarea{display:block;box-sizing:border-box;width:100%;padding:10px;border:1px solid #82998f;border-radius:6px;font:inherit}</style>

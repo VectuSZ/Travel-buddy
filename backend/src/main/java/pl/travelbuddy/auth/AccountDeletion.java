@@ -58,11 +58,13 @@ public class AccountDeletion {
         if(user==null) return;
         if(!"DELETION_PENDING".equals(user.status)) throw new IllegalStateException("Account is not pending deletion");
         // Free text cannot be reliably anonymized: remove it completely on records about the person or their trips.
-        String about="target_user_id = :id OR target_trip_id IN (SELECT id FROM {h-schema}trips WHERE organizer_id = :id)";
+        // Trips the person deleted earlier (V27) count as theirs; their trace itself goes with the account (FK).
+        String theirTrips="target_trip_id IN (SELECT id FROM {h-schema}trips WHERE organizer_id = :id) OR removed_trip_id IN (SELECT trip_id FROM {h-schema}removed_trips WHERE organizer_id = :id)";
+        String about="target_user_id = :id OR "+theirTrips;
         String byReporter="reporter_id = :id OR lower(reporter_email) = (SELECT lower(email) FROM {h-schema}users WHERE id = :id)";
         // Audit entries stay (minimized) until moderation retention removes them.
-        execute("UPDATE {h-schema}moderation_actions SET reason = '[removed]', admin_id = NULL, target_user_id = NULL, target_trip_id = NULL "
-                + "WHERE admin_id = :id OR target_user_id = :id OR target_trip_id IN (SELECT id FROM {h-schema}trips WHERE organizer_id = :id) "
+        execute("UPDATE {h-schema}moderation_actions SET reason = '[removed]', admin_id = NULL, target_user_id = NULL, target_trip_id = NULL, removed_trip_id = NULL "
+                + "WHERE admin_id = :id OR "+about+" "
                 + "OR report_id IN (SELECT id FROM {h-schema}reports WHERE "+about+")",id);
         // Stage 7A re-acceptance (gap 2): when the person only filed the report, remove their identity and text
         // but keep the link to a target that still exists, so moderators can still act on it.

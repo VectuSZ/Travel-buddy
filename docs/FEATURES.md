@@ -1,13 +1,13 @@
 # Funkcje produktu — stan i plan
 
-Stan na 23 grudnia 2026. Zakres i kolejność prac do bety: `PLAN-BETA.md`. Źródła: kod (`backend/`, `frontend/`, migracje V1–V26), `PLAN.md`, `PLAN-8.md` (wersja 1.2, decyzje D1–D15 i K1–K16), `DECISIONS.md`, `STATUS.md`.
+Stan na 23 grudnia 2026. Zakres i kolejność prac do bety: `PLAN-BETA.md`. Źródła: kod (`backend/`, `frontend/`, migracje V1–V27), `PLAN.md`, `PLAN-8.md` (wersja 1.2, decyzje D1–D15 i K1–K16), `DECISIONS.md`, `STATUS.md`.
 
 Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i modelu danych są w planach i decyzjach.
 
 **Oznaczenia statusu:**
 
 - ✅ — zaimplementowane i odebrane przez autora (etapy 1–7B, MVP),
-- 🟡 — zaimplementowane i zweryfikowane technicznie, ręczny odbiór odłożony do wspólnego odbioru przed B7 (B0 z 8.0, 8A1 i 8B cz. 1 oraz B1); 8A2 jest dodatkowo ukryte flagą,
+- 🟡 — zaimplementowane i zweryfikowane technicznie, ręczny odbiór odłożony do wspólnego odbioru przed B7 (B0 z 8.0, 8A1 i 8B cz. 1, B1 oraz B2); 8A2 jest dodatkowo ukryte flagą,
 - 📋 — zaplanowane, jeszcze niezaimplementowane (8A3, 8B cz. 2–3, 8C–8H, 9),
 - 💡 — backlog po etapie 8 (bez terminu),
 - ⏸ — decyzja podjęta, wdrożenie odłożone jako osobne zadanie.
@@ -28,6 +28,10 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 - Jako użytkownik jestem chroniony przez CSRF, kontrolę Origin i limity prób: logowania, rejestracji, resetu hasła, ponownego uwierzytelnienia.
 - Jako użytkownik mogę usunąć konto po ponownym uwierzytelnieniu (hasło albo świeże logowanie Google). Konto od razu przechodzi w DELETION_PENDING, sesje znikają, a fizyczne kasowanie wykonuje zadanie ponawiane w tle. Na koniec widzę stronę `/account-deleted`.
 - Jako ostatni administrator nie mogę usunąć swojego konta (`409 LAST_ADMIN`).
+
+### 🟡 Zaimplementowane w B2, ręczny odbiór odłożony
+
+- Jako użytkownik z hasłem lokalnym zmieniam hasło w ustawieniach konta po podaniu aktualnego. Inne urządzenia są wylogowane, a ja dostaję e-mail z informacją. Konto wyłącznie Google nie ma tej sekcji.
 
 ### 🟡 DRAFT (8A1, 8A2)
 
@@ -99,6 +103,11 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 - Jako organizator widzę „Moje wyprawy”: szkice, otwarte, zamknięte i ukryte, oraz wyprawy, w których jestem uczestnikiem, z oznaczeniem roli.
 - Jako organizator zmniejszam limit miejsc od razu (do liczby zajętych). Gdy nikt nie jest przyjęty, zmieniam wszystko sam.
 - Jako organizator wyprawy z przyjętymi uczestnikami zmieniam treść (tytuł, plan, daty, budżet, trasa, zdjęcia, zwiększenie limitu itd.) przez **propozycję zmian**. Grupa musi ją jednomyślnie zatwierdzić, a do tego czasu obowiązują dotychczasowe warunki. Jest jedna aktywna propozycja, nowa rewizja resetuje głosy, a ja widzę decyzje uczestników i mogę anulować propozycję.
+
+### 🟡 Zaimplementowane w B2, ręczny odbiór odłożony
+
+- Jako organizator usuwam szkic albo wyprawę (otwartą lub zamkniętą), która nie ma przyjętych uczestników. Oczekujący zgłaszający dostają e-mail. Usunięcie nie zwalnia dziennego limitu publikacji.
+- Jako organizator wyprawy z przyjętymi uczestnikami widzę, dlaczego nie mogę jej usunąć.
 
 ### 📋 Zaplanowane
 
@@ -259,6 +268,7 @@ Dokument zbiera funkcje z perspektywy użytkownika. Szczegóły reguł, API i mo
 - Jako administrator blokuję i odblokowuję konto z uzasadnieniem. Blokada od razu kończy sesje i odbiera kontakty, a udział w cudzych wyprawach kończy się statusem REMOVED. Odblokowanie nie przywraca udziału.
 - Każda decyzja ma potwierdzenie w oknie dialogowym, obowiązkowy powód, wpis w audycie (autor, cel, powód, czas) i e-mail do właściciela celu. Przyciski zależą od stanu celu, a zmiana na ten sam stan zwraca `409`.
 - Rolę ADMIN nadaje się tylko lokalnie SQL-em. Konta moderatora nie można zgłosić.
+- 🟡 (B2) Jako moderator widzę zgłoszenie także po usunięciu wyprawy przez organizatora: jej tytuł, opis i organizatora, i mogę je rozstrzygnąć.
 
 ### ⏸ Decyzje bez wdrożenia
 
@@ -334,7 +344,7 @@ Wszystko w tej sekcji ma status 📋.
 
 ### 🟡 DRAFT (8.0, 8A1, 8A2, 8B cz. 1)
 
-- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, e-maile o zgłoszeniach (B1), propozycje i głosowania, dane zgłaszającego, weryfikację e-maila, publiczne preferencje, limity prób i Turnstile. Akapit o telefonie pokazuje się tylko przy włączonej fladze.
+- Polityka prywatności uzupełniona o: zdjęcia, powiadomienia, e-maile o zgłoszeniach (B1), usuwanie wyprawy i e-mail o zmianie hasła (B2), propozycje i głosowania, dane zgłaszającego, weryfikację e-maila, publiczne preferencje, limity prób i Turnstile. Akapit o telefonie pokazuje się tylko przy włączonej fladze.
 
 ### 📋 Zaplanowane
 

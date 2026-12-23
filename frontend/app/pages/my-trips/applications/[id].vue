@@ -4,9 +4,9 @@ useHead({meta:[{name:"robots",content:"noindex"}]})
 const id=String(useRoute().params.id),path=useLocalePath()
 const trip=ref<{title:string;targetPeople:number}|null>(null),occupied=ref(0),failed=ref(false),signedOut=ref(false)
 async function load(){
- try{trip.value=await $fetch<{title:string;targetPeople:number}>('/api/v1/me/trips/'+id,{cache:'no-store'})
- const inventory=await $fetch<{remainingPlaces:number}>('/api/v1/trips/'+id)
- occupied.value=trip.value.targetPeople-inventory.remainingPlaces;failed.value=false}
+ // Both answers first: showing the trip earlier flashed "0/4" before the real number.
+ try{const [own,inventory]=await Promise.all([$fetch<{title:string;targetPeople:number}>('/api/v1/me/trips/'+id,{cache:'no-store'}),$fetch<{remainingPlaces:number}>('/api/v1/trips/'+id)])
+ trip.value=own;occupied.value=own.targetPeople-inventory.remainingPlaces;failed.value=false}
  catch(e){signedOut.value=(e as {statusCode?:number}).statusCode===401;failed.value=true}
 }
 onMounted(load)

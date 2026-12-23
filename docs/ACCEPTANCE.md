@@ -89,6 +89,20 @@ Dwa konta w osobnych oknach (organizator i podróżnik) oraz Mailpit. Do sprawdz
 
 Kroki ściągacza: B1.1–B1.14 oraz decyzje D.3 i D.4. Pokrycie automatyczne: `ApplicationNoticesTest`, `notifications.spec.ts`.
 
+### B2 — zmiana hasła i usuwanie wypraw
+
+Jeszcze bez kroków w ściągaczu. Do sprawdzenia ręcznie:
+1. Zmiana hasła w „Moim koncie”, gdy to samo konto jest otwarte w drugim oknie. Drugie okno po odświeżeniu prosi o logowanie; działa tylko nowe hasło.
+2. Złe aktualne hasło i zbyt krótkie nowe. Czy komunikat mówi, co poprawić?
+3. E-mail o zmianie hasła. Czy wiadomo, co zrobić, jeśli to nie ja?
+4. Usunięcie szkicu: najpierw „Anuluj”, potem potwierdzenie. Czy okno jasno mówi, czego nie da się cofnąć?
+5. Usunięcie otwartej wyprawy z oczekującym zgłoszeniem. Zgłaszający dostaje e-mail, a zgłoszenie znika z „Moich zgłoszeń”. Czy treść jest uprzejma i zrozumiała?
+6. Wyprawa z przyjętym uczestnikiem: przycisk nieaktywny z wyjaśnieniem. Po rezygnacji uczestnika i odświeżeniu usunięcie działa.
+7. Zgłoszenie nadużycia na wyprawę, którą organizator potem usuwa. Moderator widzi tytuł, opis i organizatora, a organizator nie dowiaduje się o zgłoszeniu.
+8. Trzy publikacje jednego dnia i usunięcie jednej wyprawy: czwarta publikacja nadal jest odrzucona.
+
+Pokrycie automatyczne: `TripDeletionTest`, `PasswordChangeTest`, `password.spec.ts`, `trip-deletion.spec.ts`.
+
 ## Etap 1 — 19 listopada 2026
 
 **Etap 1 odebrany 24 listopada 2026.** Autor potwierdził poprawne działanie po pięciu poprawkach. Poniższe wpisy z 19 listopada dokumentują przebieg audytu.

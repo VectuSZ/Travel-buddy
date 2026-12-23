@@ -221,7 +221,14 @@
     "photoHint": "Add JPEG, PNG or WebP up to 5 MB",
     "photoError": "Check the image format, size and photo count.",
     "removePhoto": "Remove photo",
-    "emailNotVerified": "Confirm your email address before publishing."
+    "emailNotVerified": "Confirm your email address before publishing.",
+    "delete": "Delete trip",
+    "confirmDelete": "Delete this trip permanently?",
+    "deleteEffect": "We will delete the listing, its photos and all traveler applications with their messages. People with a pending application will get an email. This cannot be undone. A trip published today still counts toward the limit of 3 publications per day.",
+    "deleteDraftEffect": "We will delete the draft and its photos. This cannot be undone.",
+    "deleted": "Trip deleted: {title}",
+    "deleteFailed": "Could not delete the trip. Try again.",
+    "hasParticipants": "This trip cannot be deleted because it has accepted participants. You can delete it once all of them have left."
   },
   "search": {
     "filters": "Filters",
@@ -407,7 +414,10 @@
     },
     "moderatorBadge": "Site moderator",
     "moderatorExplain": "Site administrator account. Send concerns about its actions to the contact address in the privacy policy.",
-    "removedText": "Content removed with the account"
+    "removedText": "Content removed with the account",
+    "REMOVED": "Deleted by the organizer",
+    "tripRemoved": "The organizer deleted this trip. Its title and description were kept for this case.",
+    "organizer": "Organizer"
   },
   "deletion": {
     "title": "Delete account",
@@ -440,12 +450,12 @@
     "public": "Traveler profile fields, published trips and lists of accepted participants are public. Anyone can open their public URLs.",
     "private": "After acceptance your participation is public. The organizer and accepted members of this trip will see your private contacts. Previously accepted members choose separately whether to share with other participants. Your login email remains private.",
     "photos": "Photos: a profile can have one photo and a trip up to five. We accept JPEG, PNG and WebP files up to 5 MB and store only a new JPEG copy (at most 1600 px) without the source file metadata, such as camera location. A photo has the same visibility as its profile or trip: only the author sees a draft, and anyone can see published content. Files that are no longer used are deleted automatically within a few hours, including after a trip or account is deleted.",
-    "notifications": "Notifications: the bell stores the recipient, the trip, the event type (e.g. a new application, the organizer’s decision or a change proposal) and when it was created and read. Only the recipient can see it. Entries are removed with the recipient’s account or the trip, including when the trip is deleted after the retention period.",
-    "applicationMail": "Application emails: we email your sign-in address about a new application or a participant leaving (to the organizer) and about acceptance, rejection or closed applications (to the applicant). They are part of handling applications, not marketing, so they cannot be turned off separately. The message contains the trip title and a link, without the application text, nicknames or contacts. The recipient’s email address is not shown to the other side.",
+    "notifications": "Notifications: the bell stores the recipient, the trip, the event type (e.g. a new application, the organizer’s decision or a change proposal) and when it was created and read. Only the recipient can see it. Entries are removed with the recipient’s account or the trip, including when the organizer deletes the trip or the retention period ends.",
+    "applicationMail": "Application emails: we email your sign-in address about a new application or a participant leaving (to the organizer) and about acceptance, rejection, closed applications or a deleted trip (to the applicant). They are part of handling applications, not marketing, so they cannot be turned off separately. The message contains the trip title and a link, without the application text, nicknames or contacts. The recipient’s email address is not shown to the other side.",
     "proposals": "Change proposals: when a trip has accepted participants, the proposed content is visible to the organizer and those participants. The organizer sees who has already approved the active proposal. The history of decisions (approve or decline, with a date) is kept with the trip and deleted with the trip or the voter’s account.",
     "reporter": "Reporter data: without an account you provide a name or nickname and an email address; a signed-in report is linked to your account. We use this to handle the case and send you the decision. We do not share it with the reported person or the author of the reported content. The retention section describes how long it is kept.",
     "deletion": "In account settings confirm your password or Google identity and request deletion. All sessions lose access and your profile and trips disappear from public view. While the app is running, a background job deletes the account, contacts, identities, tokens, owned trips and related applications including messages. Failed jobs are retried.",
-    "retention": "Expired sessions and tokens are cleaned hourly. Applications close after the last trip day (Europe/Warsaw). Closed trips and their applications are deleted 12 months after the trip ends. Account deletion removes reports about the person and their trips and removes their identifiers and free text from other moderation records. Reports about a trip removed after the retention period are deleted with it. Closed report metadata and audit records are kept for 12 months from the decision or action. Open reports await review.",
+    "retention": "Expired sessions and tokens are cleaned hourly. Applications close after the last trip day (Europe/Warsaw). Closed trips and their applications are deleted 12 months after the trip ends. Account deletion removes reports about the person and their trips and removes their identifiers and free text from other moderation records. Abuse reports about a trip removed after the retention period are deleted with it; reports about a trip deleted by its organizer remain for review. Closed report metadata and audit records are kept for 12 months from the decision or action. Open reports await review.",
     "rights": "We process account and trip data to perform the service contract. Security and moderation protect users (legitimate interest). Contact the controller to request access, a copy, correction, erasure, restriction or portability, or to object. You can also complain to a supervisory authority. Local email goes to Mailpit. Google is used for Google sign-in.",
     "necessary": "Locally, session keeps you signed in for up to seven days and csrf-token protects requests that change data. During Google sign-in, short-lived google-flow and an OIDC state cookie bind the response to the sign-in attempt. The app clears q_session after handling the response.",
     "essential": "Only essential technologies are active. We use no advertising or marketing analytics. No choice is required.",
@@ -456,7 +466,8 @@
     "verification": "Email confirmation: on request we send a one-time link valid for 24 hours (at most 3 emails per hour; a new link replaces the previous one). We store a hash of the link and the confirmation date. The public profile shows the month and year you joined and an “Email address confirmed” label, never the address itself. The label means access to the mailbox, not identity verification. Expired and used links are cleaned hourly.",
     "phone": "Phone confirmation (optional): we store the number only as an HMAC hash and its last two digits, so one number confirms only one account. The SMS code is valid for 10 minutes and allows 5 attempts; sending is limited (3 per hour, 5 per day), also per number. The profile shows only a “Phone confirmed” label. Locally, SMS messages go to the Mailpit test inbox; the SMS provider will be named before the service goes public. Removing the confirmation or the account deletes this data.",
     "preferences": "Travel preferences (optional): pace, activity, experience, motivations, organization style, group role, time together, group size, how to meet the group, spending level and accommodation standard. Anyone can see the fields you fill in and save on the traveler profile. Answers saved earlier as “comparison only” remain private: only you can see them until you confirm publication in the profile editor. You can change or remove any answer at any time; all of them are deleted with your account.",
-    "security": "Security: to limit abuse, the server counts registration, sign-in, password reset and confirmation attempts, confirmation link requests and reports per IP address or account. Counters exist only in the memory of the running app and disappear when the limit window ends (15 minutes to one hour) or when the app restarts. When Cloudflare Turnstile verification is enabled, the abuse report form sends Cloudflare the data needed to check that a person is submitting it (including IP address and browser information). Locally a simulator runs without contacting Cloudflare."
+    "security": "Security: to limit abuse, the server counts registration, sign-in, password reset and confirmation attempts, confirmation link requests and reports per IP address or account. Counters exist only in the memory of the running app and disappear when the limit window ends (15 minutes to one hour) or when the app restarts. When the password is changed in account settings, we send a notice to the sign-in address. When Cloudflare Turnstile verification is enabled, the abuse report form sends Cloudflare the data needed to check that a person is submitting it (including IP address and browser information). Locally a simulator runs without contacting Cloudflare.",
+    "tripDeletion": "Deleting a trip: the organizer can delete a draft or a trip without accepted participants. We then delete the listing, traveler applications with their messages and notifications right away, and photos within a few hours. People with a pending application get an email with the trip title. We keep the publication date until the end of the day (UTC) for the daily limit. If the trip is part of a moderation case, we keep its title, description and organizer for as long as the records of that case; only a moderator can see them. Deleting the organizer’s account deletes this data too."
   },
   "updates": {
     "save": "Save",
@@ -627,5 +638,21 @@
     "publicIntro": "All fields are optional. Anyone can see the fields you fill in and save on your public profile. To hide something, choose “Not specified” or untick your answers and save.",
     "heldBack": "You saved this answer earlier as not public. Only you can see it.",
     "publish": "Show it on my public profile"
+  },
+  "password": {
+    "title": "Change password",
+    "hint": "After the change we will sign you out on all other devices and send you an email about it.",
+    "current": "Current password",
+    "next": "New password",
+    "confirmation": "Repeat new password",
+    "submit": "Change password",
+    "done": "Your password has been changed. Other devices were signed out.",
+    "errors": {
+      "INVALID_CREDENTIALS": "The current password is incorrect. Your password was not changed.",
+      "PASSWORD_LENGTH": "The new password must be between 12 and 1024 characters.",
+      "PASSWORD_MISMATCH": "The new passwords must match.",
+      "RATE_LIMITED": "Too many attempts. Try again later.",
+      "UNKNOWN": "Could not change the password. Try again."
+    }
   }
 }

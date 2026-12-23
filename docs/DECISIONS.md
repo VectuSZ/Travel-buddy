@@ -656,3 +656,21 @@ Etap bez odbioru ma status „zaimplementowany, ręczny odbiór odłożony” i 
 **Linki z dzwonka.** Kliknięcie odświeża listę także wtedy, gdy ta strona jest już otwarta. Strona zgłoszeń otwarta z e-maila bez sesji prosi o zalogowanie; wcześniej pisała, że wyprawy nie znaleziono.
 
 **Bez nowych endpointów**, więc lista w proxy Nuxta się nie zmieniła.
+
+## 23 grudnia 2026 — etap B2: zmiana hasła i usuwanie wypraw
+
+**D-2 zatwierdzona przez autora.** Wyprawę z oczekującymi zgłoszeniami można usunąć od razu, a zgłaszający dostają e-mail. Wyprawy z przyjętym uczestnikiem usunąć nie można (`409 TRIP_HAS_PARTICIPANTS`), także zamkniętej; staje się to możliwe, gdy wszyscy zrezygnują. Dotyczy to też wyprawy ukrytej przez moderację. Przycisk jest wtedy nieaktywny, z wyjaśnieniem.
+
+**E-mail bez wpisu w dzwonku.** Wpis zniknąłby razem z wyprawą, więc `ApplicationNotices.tripDeleted` wysyła samą wiadomość, po zatwierdzeniu transakcji i tylko do aktywnych kont. Link prowadzi do listy wypraw, bo zgłoszenia już nie ma.
+
+**Zgłoszenia nadużyć i audyt (V27).** Reguła 7A „zgłoszenia bez celu są usuwane” działa w dwóch miejscach: przy usunięciu konta i przy retencji wyprawy. Usunięcie wyprawy przez organizatora do nich nie należy, bo pozwalałoby pozbyć się zgłoszenia. Samo `ON DELETE SET NULL` zostawiłoby jednak zgłoszenie bez tytułu, treści i autora. Dlatego tabela `removed_trips` zachowuje tytuł, opis (plan i „kogo szukam”) oraz organizatora, a `reports` i `moderation_actions` wskazują ją przez `removed_trip_id`. Moderator widzi zgłoszenie w zakładce wypraw jako „Usunięta przez organizatora” i może je rozstrzygnąć. Odpowiedź API i ekran organizatora są takie same bez względu na to, czy zgłoszenie istnieje; ogólną zasadę opisuje polityka prywatności.
+
+**Jak długo zostaje ślad.** Bez zgłoszeń i audytu zapisujemy tylko organizatora i czasy, i tylko gdy wyprawę opublikowano tego samego dnia (UTC). Retencja usuwa ślad po tym dniu, a przy sprawie moderacyjnej razem z jej ostatnim zapisem (12 miesięcy). Usunięcie konta organizatora działa jak dotąd: kasuje zgłoszenia o jego wyprawach, także usuniętych wcześniej, minimalizuje audyt i usuwa ślad.
+
+**Dzienny limit.** Do 3 publikacji liczą się też wyprawy usunięte tego dnia, również po cofnięciu do szkicu. Limit 5 otwartych wypraw zwalnia się od razu.
+
+**Współbieżność.** Usuwanie blokuje organizatora, potem wyprawę (`FOR UPDATE`), w tej samej kolejności co akceptacja. Druga operacja czeka i dostaje odmowę. Zapis zgłoszenia nadużycia i jego rozstrzygnięcie najpierw blokują wyprawę, więc równoczesne usunięcie nie zostawi zgłoszenia bez śladu.
+
+**Zmiana hasła.** `POST /me/password` ma wspólny licznik prób z `/auth/reauthenticate` (10 na 15 minut), bo oba sprawdzają aktualne hasło. Zmiana kończy pozostałe sesje i unieważnia wysłane wcześniej linki resetu. E-mail nie zawiera żadnego linku; odsyła słownie do „Nie pamiętam hasła”. Konto wyłącznie Google nie widzi sekcji, a API zwraca `409 PASSWORD_NOT_SET`.
+
+**Wersja regulaminu bez zmian** (`local-draft-2`). Ponowna akceptacja po zmianie treści to osobna funkcja (P2).

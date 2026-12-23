@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import pl.travelbuddy.auth.*;
+import pl.travelbuddy.moderation.*;
 import pl.travelbuddy.profiles.*;
 import java.time.*;
 import java.util.*;
@@ -36,15 +37,15 @@ public class TripService {
   TravelerProfile p=TravelerProfile.findById(t.organizerId);
   return TripView.of(t,p==null?null:profiles.publicProfile(t.organizerId));
  }
- public record Owned(@com.fasterxml.jackson.annotation.JsonUnwrapped TripView trip,boolean receivedApplication,String role,UUID applicationId){}
+ public record Owned(@com.fasterxml.jackson.annotation.JsonUnwrapped TripView trip,boolean receivedApplication,boolean hasParticipants,String role,UUID applicationId){}
  public List<Owned> mine(User u) {
   List<Owned> result=new ArrayList<>();
   for(Trip t:Trip.<Trip>list("organizerId = ?1 order by createdAt desc, id",u.id))
-   result.add(new Owned(view(t),t.receivedApplication,"ORGANIZER",null));
+   result.add(new Owned(view(t),t.receivedApplication,hasParticipants(t.id),"ORGANIZER",null));
   for(TripApplication app:TripApplication.<TripApplication>list("applicantId=?1 and status='ACCEPTED' order by createdAt desc",u.id)){
    Trip t=Trip.findById(app.tripId);
    if("VISIBLE".equals(t.moderationStatus) && User.count("id=?1 and status='ACTIVE'",t.organizerId)>0)
-    result.add(new Owned(view(t),true,"PARTICIPANT",app.id));
+    result.add(new Owned(view(t),true,true,"PARTICIPANT",app.id));
   }
   return result;
  }
@@ -141,7 +142,9 @@ public class TripService {
    var me=profiles.me(u);
    if(!me.profileComplete() && !me.hasContact())bad("PROFILE_CONTACT_REQUIRED");
    if(!me.profileComplete())bad("PROFILE_REQUIRED");if(!me.hasContact())bad("CONTACT_REQUIRED");complete(t,true);
-   if(Trip.count("organizerId = ?1 and publishedAt >= ?2",u.id,LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC))>=perDay || Trip.count("organizerId = ?1 and status = 'OPEN'",u.id)>=maxOpen)throw new AuthProblem(429,"TRIP_PUBLICATION_LIMIT");
+   // Deleted trips still count, so deleting does not give a publication back.
+   Instant today=LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC);
+   if(Trip.count("organizerId = ?1 and publishedAt >= ?2",u.id,today)+RemovedTrip.count("organizerId = ?1 and publishedAt >= ?2",u.id,today)>=perDay || Trip.count("organizerId = ?1 and status = 'OPEN'",u.id)>=maxOpen)throw new AuthProblem(429,"TRIP_PUBLICATION_LIMIT");
    t.status="OPEN";t.publishedAt=Instant.now();
   } else {close(t,Instant.now());}
   t.updatedAt=Instant.now();Trip.getEntityManager().flush();return view(t);
@@ -151,6 +154,32 @@ public class TripService {
   if(!"OPEN".equals(t.status))throw new AuthProblem(409,"TRIP_STATE_CONFLICT");
   if(t.receivedApplication || TripApplication.count("tripId",id)>0)throw new AuthProblem(409,"TRIP_HAS_APPLICATIONS");
   t.status="DRAFT"; t.updatedAt=Instant.now(); Trip.getEntityManager().flush(); return view(t);
+ }
+ boolean hasParticipants(UUID id) {return TripApplication.count("tripId = ?1 and status = 'ACCEPTED'",id)>0;}
+ /** Stage B2 (D-2): allowed until somebody is accepted; pending applicants learn about it by e-mail only. */
+ @Transactional public void delete(User u,UUID id) {
+  lock(u);
+  // FOR UPDATE (own() takes a weaker lock) also keeps out a report being filed right now: it either gets into the trace below or finds no trip.
+  var em=Trip.getEntityManager();
+  if(em.createNativeQuery("SELECT id FROM {h-schema}trips WHERE id = :id FOR UPDATE").setParameter("id",id).getResultList().isEmpty())throw new AuthProblem(404,"TRIP_NOT_FOUND");
+  Trip t=own(u,id);
+  if(hasParticipants(id))throw new AuthProblem(409,"TRIP_HAS_PARTICIPANTS");
+  for(TripApplication pending:TripApplication.<TripApplication>list("tripId = ?1 and status = 'PENDING' order by createdAt",id))notices.tripDeleted(t,pending.applicantId);
+  keepTrace(t);
+  // Locations, proposals, votes and bell entries go with the trip (FK); PhotoStore removes unused files.
+  TripApplication.delete("tripId",id);t.delete();em.flush();
+ }
+ private void keepTrace(Trip t) {
+  boolean moderated=Report.count("targetTripId",t.id)+ModerationAction.count("targetTripId",t.id)>0;
+  if(!moderated && (t.publishedAt==null || t.publishedAt.isBefore(LocalDate.now(ZoneOffset.UTC).atStartOfDay().toInstant(ZoneOffset.UTC))))return;
+  RemovedTrip trace=new RemovedTrip();trace.tripId=t.id;trace.organizerId=t.organizerId;trace.publishedAt=t.publishedAt;trace.removedAt=Instant.now();
+  if(moderated){
+   trace.title=t.title;
+   trace.content=java.util.stream.Stream.of(t.itinerary,t.lookingFor).filter(Objects::nonNull).collect(java.util.stream.Collectors.joining("\n\n"));
+  }
+  trace.persistAndFlush();
+  Report.update("removedTripId = ?1 where targetTripId = ?1",t.id);
+  ModerationAction.update("removedTripId = ?1 where targetTripId = ?1",t.id);
  }
  @Transactional(Transactional.TxType.MANDATORY) public void close(Trip t,Instant now) {
   TripProposal.delete("tripId",t.id);

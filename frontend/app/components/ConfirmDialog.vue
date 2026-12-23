@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Shared confirmation dialog. ask() keeps the original yes/no contract (closing a trip, leaving a group).
+// Shared confirmation dialog. ask() is a yes/no question (closing a trip, leaving a group), optionally with the target and the consequences.
 // askWithReason() adds the target, the consequences and a required justification (moderation, stage 6 remarks 2 and 11).
 interface ReasonOptions { title:string; action:string; target?:string; effect?:string; reasonLabel:string; reasonError:string }
 const dialog=ref<HTMLDialogElement>()
@@ -12,9 +12,9 @@ function open(){
  dialog.value!.showModal()
  return new Promise<boolean>(done=>{resolve=done})
 }
-function ask(message:string,action:string){
+function ask(message:string,action:string,details:{target?:string;effect?:string}={}){
  if(resolve)return Promise.resolve(false)
- question.value=message;label.value=action;withReason.value=false;target.value='';effect.value=''
+ question.value=message;label.value=action;withReason.value=false;target.value=details.target||'';effect.value=details.effect||''
  return open()
 }
 async function askWithReason(options:ReasonOptions):Promise<string|null>{

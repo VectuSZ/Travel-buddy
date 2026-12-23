@@ -8,6 +8,7 @@ public class Report extends PanacheEntityBase {
  @Id public UUID id;
  @Column(name="reporter_id") public UUID reporterId;
  @Column(name="target_trip_id") public UUID targetTripId;
+ @Column(name="removed_trip_id") public UUID removedTripId;
  @Column(name="target_user_id") public UUID targetUserId;
  @Column(name="resolved_by") public UUID resolvedBy;
  @Column(name="reporter_name") public String reporterName;

@@ -10,5 +10,6 @@ usePublicHead('auth.terms', 'legal.service', '/terms', '/en/terms')
 <p>{{ t('legal.reports') }}</p>
 <p>{{ t('legal.public') }}</p>
 <p>{{ t('legal.private') }}</p>
+<p>{{ t('legal.tripDeletion') }}</p>
 <p>{{ t('legal.deletion') }}</p>
 <small>local-draft-2</small></article></template>

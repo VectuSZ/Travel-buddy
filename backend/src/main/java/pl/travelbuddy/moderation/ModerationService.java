@@ -17,7 +17,9 @@ public class ModerationService {
  public record Email(@jakarta.validation.constraints.Email String value){}
  // Reporter fields are admin-only (UWAGA 7): this record is returned exclusively by /api/v1/admin/** (private, no-store).
  public record Reporter(String kind,UUID userId,String name,String email){}
- public record View(UUID id,UUID targetTripId,UUID targetUserId,String targetUrl,String targetLabel,String targetContent,String targetStatus,String category,String description,String status,String resolutionReason,Instant createdAt,Reporter reporter){}
+ public record View(UUID id,UUID targetTripId,UUID targetUserId,String targetUrl,String targetLabel,String targetContent,String targetStatus,String category,String description,String status,String resolutionReason,Instant createdAt,Reporter reporter,Organizer removedTripOrganizer){}
+ // Only for a trip its organizer deleted (V27): the link to the trip is dead, so the panel shows whose it was.
+ public record Organizer(UUID userId,String name){}
  public void admin(User user){User fresh=User.findById(user.id);if(fresh==null||!"ACTIVE".equals(fresh.status)||!"ADMIN".equals(fresh.role))throw new AuthProblem(403,"ADMIN_REQUIRED");}
  void fields(JsonNode n,Set<String> allowed){if(n==null||!n.isObject())bad();n.fieldNames().forEachRemaining(k->{if(!allowed.contains(k))bad();});}
  void bad(){throw new AuthProblem(400,"INVALID_REPORT");}
@@ -43,13 +45,16 @@ public class ModerationService {
   String email=user==null?text(n,"reporterEmail",254,true):null;
   if(email!=null&&!validator.validate(new Email(email)).isEmpty())bad();
   challenge.verify(text(n,"token",2048,true));
+  // The organizer may be deleting the trip right now: wait for that, so the report never points at nothing.
+  if(trip!=null&&Trip.getEntityManager().createNativeQuery("SELECT id FROM {h-schema}trips WHERE id=:id FOR KEY SHARE").setParameter("id",trip).getResultList().isEmpty())throw new AuthProblem(404,"TARGET_NOT_FOUND");
   Report r=new Report();r.id=UUID.randomUUID();r.reporterId=user==null?null:user.id;r.reporterName=name;r.reporterEmail=email;r.targetTripId=trip;r.targetUserId=target;r.targetUrl=url;r.category=category;r.description=description;r.goodFaith=true;r.status="OPEN";r.createdAt=r.updatedAt=Instant.now();r.persist();return r.id;
  }
  View view(Report r){
-  String label="",content="",status="";
+  String label="",content="",status="";Organizer organizer=null;
   if(r.targetTripId!=null){Trip t=Trip.findById(r.targetTripId);if(t!=null){label=t.title;content=t.itinerary;status=t.moderationStatus;}}
+  else if(r.removedTripId!=null){RemovedTrip t=RemovedTrip.findById(r.removedTripId);TravelerProfile p=TravelerProfile.findById(t.organizerId);label=t.title;content=t.content;status="REMOVED";organizer=new Organizer(t.organizerId,p==null?null:p.displayName);}
   else if(r.targetUserId!=null){TravelerProfile p=TravelerProfile.findById(r.targetUserId);User u=User.findById(r.targetUserId);if(p!=null){label=p.displayName;content=p.bio;}if(u!=null)status=u.status;}
-  return new View(r.id,r.targetTripId,r.targetUserId,r.targetUrl,label,content,status,r.category,r.description,r.status,r.resolutionReason,r.createdAt,reporter(r));
+  return new View(r.id,r.targetTripId,r.targetUserId,r.targetUrl,label,content,status,r.category,r.description,r.status,r.resolutionReason,r.createdAt,reporter(r),organizer);
  }
  Reporter reporter(Report r){
   if(r.reporterId!=null){TravelerProfile p=TravelerProfile.findById(r.reporterId);return new Reporter("USER",r.reporterId,p==null?null:p.displayName,null);}
@@ -58,7 +63,7 @@ public class ModerationService {
  }
  public List<View> list(User u,String status){return list(u,"ALL",status,"ALL");}
  // type: TRIP|USER|ALL; status: report status or ALL; target: current state of the target (UWAGA 3, 6, 8).
- // Reports whose target was removed (both ids empty) appear in both tabs, only under target=ALL.
+ // Reports whose target was removed (no ids left) appear in both tabs, only under target=ALL; a trip deleted by its organizer stays under trips.
  @Transactional public List<View> list(User u,String type,String status,String target){
   admin(u);
   if(!Set.of("TRIP","USER","ALL").contains(type)||!Set.of("OPEN","RESOLVED","DISMISSED","ALL").contains(status))bad();
@@ -66,18 +71,20 @@ public class ModerationService {
   if(!states.contains(target))bad();
   List<Report> rows=status.equals("ALL")?Report.<Report>find("order by createdAt,id").list():Report.<Report>find("status = ?1 order by createdAt,id",status).list();
   return rows.stream()
-   .filter(r->type.equals("ALL")||(r.targetTripId==null&&r.targetUserId==null)||(type.equals("TRIP")?r.targetTripId!=null:r.targetUserId!=null))
+   .filter(r->type.equals("ALL")||(r.targetTripId==null&&r.targetUserId==null&&r.removedTripId==null)||(type.equals("TRIP")?r.targetTripId!=null||r.removedTripId!=null:r.targetUserId!=null))
    .map(this::view)
    .filter(v->target.equals("ALL")||target.equals(v.targetStatus()))
    .toList();
  }
- void audit(User u,UUID report,UUID trip,UUID target,String action,String reason){ModerationAction a=new ModerationAction();a.id=UUID.randomUUID();a.adminId=u.id;a.reportId=report;a.targetTripId=trip;a.targetUserId=target;a.action=action;a.reason=reason;a.createdAt=Instant.now();a.persist();}
+ ModerationAction audit(User u,UUID report,UUID trip,UUID target,String action,String reason){ModerationAction a=new ModerationAction();a.id=UUID.randomUUID();a.adminId=u.id;a.reportId=report;a.targetTripId=trip;a.targetUserId=target;a.action=action;a.reason=reason;a.createdAt=Instant.now();a.persist();return a;}
  @Transactional public View resolve(User u,UUID id,JsonNode n){
   admin(u);fields(n,Set.of("status","reason"));String status=text(n,"status",16,true),reason=text(n,"reason",4000,true);
   if(!Set.of("RESOLVED","DISMISSED").contains(status))bad();
+  // Same order as deleting the trip: trip first, then its reports.
+  Trip.getEntityManager().createNativeQuery("SELECT t.id FROM {h-schema}trips t JOIN {h-schema}reports r ON r.target_trip_id=t.id WHERE r.id=:id FOR KEY SHARE OF t").setParameter("id",id).getResultList();
   Report r=Report.findById(id,LockModeType.PESSIMISTIC_WRITE);if(r==null)throw new AuthProblem(404,"REPORT_NOT_FOUND");
   if(!"OPEN".equals(r.status))throw new AuthProblem(409,"REPORT_STATE");
-  r.status=status;r.resolvedBy=u.id;r.resolutionReason=reason;r.resolvedAt=r.updatedAt=Instant.now();audit(u,id,r.targetTripId,r.targetUserId,status,reason);
+  r.status=status;r.resolvedBy=u.id;r.resolutionReason=reason;r.resolvedAt=r.updatedAt=Instant.now();audit(u,id,r.targetTripId,r.targetUserId,status,reason).removedTripId=r.removedTripId;
   User reporter=r.reporterId==null?null:User.findById(r.reporterId);
   String email=reporter==null?r.reporterEmail:reporter.email;
   if(email!=null)notifications.fire(new ModerationMail.Notice(email,reporter!=null&&"en".equals(reporter.uiLocale),status,reason));
